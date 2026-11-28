@@ -4,6 +4,26 @@ from typing import NamedTuple
 from transaction_paths import BoundEntry,open_parent,parent_identity
 P=pathlib.Path
 
+def semantic_flags(flags):
+ # UF_TRACKED is macOS document-identity bookkeeping, assigned asynchronously
+ # without a user edit. Every other flag remains part of the conflict contract.
+ if sys.platform=='darwin':
+  return flags & ~getattr(stat,'UF_TRACKED',0x40)
+ return flags
+
+def semantic_fingerprint(value):
+ """Normalize old saved fingerprints without touching config payloads."""
+ if not isinstance(value,dict) or value.get('kind') not in ('file','directory','link','absent'):
+  return value
+ result=dict(value)
+ if isinstance(value.get('metadata'),dict):
+  result['metadata']=dict(value['metadata'])
+  if 'flags' in result['metadata']:
+   result['metadata']['flags']=semantic_flags(result['metadata']['flags'])
+ if value.get('kind')=='directory' and isinstance(value.get('entries'),dict):
+  result['entries']={name:semantic_fingerprint(entry) for name,entry in value['entries'].items()}
+ return result
+
 class StagedFile(NamedTuple):
  stage: pathlib.Path
  baseline: dict
@@ -30,7 +50,7 @@ def raw_xattrs(path):
 def metadata(path):
  # macOS assigns com.apple.provenance to the new file identity during copy.
  # Do not overwrite that security tag to make a copy compare equal. All other
- # extended attributes, ACLs, flags, ownership and file bytes remain exact.
+ # extended attributes, ACLs, semantic flags, ownership and bytes remain exact.
  s=path.lstat();attrs={name:hashlib.sha256(value).hexdigest() for name,value in raw_xattrs(path).items() if name!='com.apple.provenance'}
  acl=''
  if sys.platform=='darwin':
@@ -41,7 +61,7 @@ def metadata(path):
    if raw:acl=ctypes.string_at(raw,length.value).decode();lib.acl_free(raw)
    lib.acl_free(handle)
   elif ctypes.get_errno() not in (0,errno.ENOENT):raise OSError(ctypes.get_errno(),'Cannot read filesystem ACL')
- return {'mode':stat.S_IMODE(s.st_mode),'uid':s.st_uid,'gid':s.st_gid,'flags':getattr(s,'st_flags',0),'xattrs':attrs,'acl_sha256':hashlib.sha256(acl.encode()).hexdigest()}
+ return {'mode':stat.S_IMODE(s.st_mode),'uid':s.st_uid,'gid':s.st_gid,'flags':semantic_flags(getattr(s,'st_flags',0)),'xattrs':attrs,'acl_sha256':hashlib.sha256(acl.encode()).hexdigest()}
 
 def fingerprint(path):
  path=P(path)
@@ -90,26 +110,35 @@ def copy(src,dest):
  elif src.is_dir():shutil.copytree(src,dest,symlinks=True)
  else:shutil.copy2(src,dest)
  if sys.platform=='darwin':
-  # ditto can omit UF_TRACKED on document files. Preserve native flags through
-  # the supported owner API; a denial fails the copy rather than being ignored.
+  # Preserve source semantic flags, retaining the destination identity's own
+  # tracking bit. Never force one document's UF_TRACKED onto another identity.
   nodes=sorted(src.rglob('*'),key=lambda p:len(p.parts),reverse=True)+[src] if src.is_dir() and not src.is_symlink() else [src]
   for node in nodes:
    target=dest/node.relative_to(src) if node!=src else dest
-   flags=node.lstat().st_flags
-   if target.lstat().st_flags!=flags:os.chflags(target,flags,follow_symlinks=False)
+   current=target.lstat().st_flags
+   flags=semantic_flags(node.lstat().st_flags)
+   if semantic_flags(current)!=flags:
+    os.chflags(target,flags|(current & getattr(stat,'UF_TRACKED',0x40)),follow_symlinks=False)
 
 def same(path,expected):
- if fingerprint(path)!=expected:raise ValueError('Concurrent change or rollback conflict at '+str(path))
+ if fingerprint(path)!=semantic_fingerprint(expected):raise ValueError('Concurrent change or rollback conflict at '+str(path))
 
 class Transaction:
  def __init__(self,run):
   self.run=P(run).resolve();self.run.mkdir(parents=True,exist_ok=True,mode=0o700);self.run.chmod(0o700);self.file=self.run/'journal.json';self.rows=[];self.held=False
  def save(self):atomic_json(self.file,self.rows)
+ def normalize_fingerprints(self):
+  for row in self.rows:
+   for field in ('before','after','rollback_expected','rollback_result'):
+    if field in row:
+     row[field]=semantic_fingerprint(row[field])
  @contextlib.contextmanager
  def lock(self):
   # All runs in one state/runs parent serialize the live profile, not just a run ID.
   with (self.run.parent/'.nstack-profile-writer.lock').open('a') as f:
-   fcntl.flock(f,fcntl.LOCK_EX);self.rows=json.loads(self.file.read_text()) if self.file.exists() else [];self.held=True
+   fcntl.flock(f,fcntl.LOCK_EX);self.rows=json.loads(self.file.read_text()) if self.file.exists() else []
+   self.normalize_fingerprints()
+   self.held=True
    try:yield
    finally:self.held=False
  def require_lock(self):
@@ -134,6 +163,8 @@ class Transaction:
     self.preserve_attempt(backup,'backup');copy(path,backup);same(backup,row['before']);same(path,row['before'])
   row['phase']='prepared';self.save()
  def prepare(self,path,desired,kind='replace',config=None,expected=None,parent=None):
+  desired=semantic_fingerprint(desired)
+  expected=semantic_fingerprint(expected)
   self.require_lock();path=P(path).absolute();opened=parent is not None
   if opened:
    # The caller already opened this directory under the writer lock. Persist
@@ -221,6 +252,7 @@ class Transaction:
   row.pop('rollback_result',None);row.pop('rollback_expected',None);row['phase']='applied';self.save()
  def rollback(self):
   self.require_lock()
+  self.normalize_fingerprints()
   # Refuse known namespace drift before restoring any otherwise valid target.
   for row in self.rows:
    if row['phase'] not in ('rolled-back','backup-preparing'):parent_identity(P(row['path']),row.get('parent'))

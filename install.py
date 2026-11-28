@@ -9,7 +9,7 @@ def require_python():
 require_python()
 sys.path.insert(0,str(ROOT/'lib'))
 import config_merge as cm
-from transaction import Transaction,atomic_json,fingerprint,copy,same
+from transaction import Transaction,atomic_json,fingerprint,copy,same,semantic_fingerprint
 
 def portable_files():
  provenance={}
@@ -108,6 +108,8 @@ def retirement_plan(args,user,tx=None):
  targets=[];expected={};plist_labels=set()
  import re
  for row in plan.get('retire',[]):
+  row=dict(row)
+  row['expected']=semantic_fingerprint(row['expected'])
   rel=P(row['relative_path'])
   allowed=str(rel) in ('.codex/hooks.json','.agents/.skill-lock.json') or (rel.parent==P('.codex') and bool(re.fullmatch(r'[a-zA-Z0-9-]+\.config\.toml',rel.name))) or (rel.parent==P('Library/LaunchAgents') and bool(re.fullmatch(r'[a-zA-Z0-9.-]+\.plist',rel.name)))
   if not allowed or rel.is_absolute() or '..' in rel.parts:raise ValueError('Retirement plan target outside explicit customization scope')
