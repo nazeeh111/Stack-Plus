@@ -2,6 +2,8 @@
 
 **Select 01 once and describe the outcome in your own words.** For everyday coding, the lead can make the edit and run its check directly. For a complex goal, it works backward from what the recipient needs, finds relevant expertise across your setup, and tests alternatives where the choice matters. When a requirement changes, the lead can bring in a new skill, tool or specialist, keep the work that still holds, and verify the revised handoff.
 
+For a measurable optimization, ask 01 to improve the result within a trial or time budget. It can use your project’s benchmark, check correctness separately, and replay the best eligible change. [Bounded autoresearch](addons/01/references/autoresearch.md)
+
 <a name="opencode"></a><a name="use-it-in-a-project"></a>
 
 | Codex | OpenCode | In either host |
