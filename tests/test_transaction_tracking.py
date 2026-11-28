@@ -28,7 +28,8 @@ class DocumentTracking(unittest.TestCase):
             tx.same(path, baseline)
             for change, restore in (
                 (lambda: path.write_text('concurrent'), lambda: path.write_text('original')),
-                (lambda: path.chmod(0o600), lambda: path.chmod(baseline['metadata']['mode'])),
+                (lambda: path.chmod(baseline['metadata']['mode'] ^ stat.S_IXUSR),
+                 lambda: path.chmod(baseline['metadata']['mode'])),
                 (lambda: os.chflags(path, path.stat().st_flags | stat.UF_NODUMP),
                  lambda: os.chflags(path, path.stat().st_flags & ~stat.UF_NODUMP)),
                 (lambda: subprocess.run(['/usr/bin/xattr', '-w', 'com.nstack.concurrent', 'edit', str(path)], check=True),
