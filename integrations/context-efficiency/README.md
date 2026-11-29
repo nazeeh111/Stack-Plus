@@ -1,6 +1,6 @@
 # Context and cost efficiency
 
-TokenEconomizer is a researched candidate, not an activated nstack integration. The
+TokenEconomizer is a researched candidate, not an activated Stack+ integration. The
 reviewed source is [Microsoft TokenEconomizer
 7042ea89](https://github.com/microsoft/TokenEconomizer/tree/7042ea89dd5e5ecbc67ad865ad6e256e61be8bf0),
 Apache-2.0. No plugin, hooks, learned history or settings were installed by this

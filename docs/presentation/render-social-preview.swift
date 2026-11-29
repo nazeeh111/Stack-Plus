@@ -101,7 +101,7 @@ let display = NSFont(name: "DINCondensed-Bold", size: 92) ?? NSFont.systemFont(o
 label("Stack+", x: 75, top: 92, font: NSFont.systemFont(ofSize: 62, weight: .heavy), shade: ink, spacing: -2.5)
 label("Change the plan.", x: 74, top: 201, font: display, shade: ink)
 label("Keep the work.", x: 74, top: 299, font: display, shade: ink)
-label("For Codex and OpenCode", x: 78, top: 461, font: NSFont.systemFont(ofSize: 36, weight: .semibold), shade: ink, spacing: -0.4)
+label("Adaptive workflows for AI agents", x: 78, top: 461, font: NSFont.systemFont(ofSize: 36, weight: .semibold), shade: ink, spacing: -0.4)
 label("Skill 01", x: 653, top: 251, font: NSFont.systemFont(ofSize: 40, weight: .bold), shade: paper, spacing: -0.7)
 NSGraphicsContext.restoreGraphicsState()
 

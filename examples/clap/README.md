@@ -6,14 +6,14 @@ and fit for an editable SVG, PDF, PNG and full CSV. The expected values are
 0.8 seconds and 1.1 seconds, within 4 milliseconds. These are synthetic tone
 decays, not calibrated room measurements.
 
-From this repository, with `nstack` on PATH:
+From this repository, use the checkout launcher:
 
 ```sh
-nstack search room clap decay
-nstack show P318
-nstack show P112
-nstack commission P318 rt60
-nstack check P318 rt60
+./stack+ search room clap decay
+./stack+ show P318
+./stack+ show P112
+./stack+ commission P318 rt60
+./stack+ check P318 rt60
 python3 examples/clap/scripts/make_input.py --decay 0.8 --output /absolute/task/clap.wav
 sh examples/clap/regenerate.sh /absolute/task/clap.wav /absolute/task/baseline
 python3 examples/clap/scripts/check_known.py /absolute/task/clap.wav /absolute/task/baseline/result.json --expected 0.8

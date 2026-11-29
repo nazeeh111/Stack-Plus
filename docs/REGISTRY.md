@@ -1,6 +1,6 @@
 # Registry and runtime commands
 
-Use this reference when maintaining a registry-based installation or provisioning a specific runtime. For the single native 01 selection, start with [Mac onboarding](ONBOARDING.md). Commands below run from the checkout. An installed management profile also provides `nstack`.
+Use this reference when maintaining a registry-based installation or provisioning a specific runtime. For the single native 01 selection, start with [Mac onboarding](ONBOARDING.md). Commands below run from the checkout. Use `./stack+` from the repository root.
 
 ## Inspect a route
 

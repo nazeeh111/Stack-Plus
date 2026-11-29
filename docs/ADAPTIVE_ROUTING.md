@@ -66,7 +66,7 @@ and the broad untangle-codebase refactor retain explicit invocation.
 
 When native summaries are incomplete, its bundled scripts/capabilities.py
 refreshes bounded metadata from current user/project skill roots and searches
-nstack’s recorded skill/runtime indexes. It accepts plain multiline descriptions
+Stack+’s recorded skill/runtime indexes. It accepts plain multiline descriptions
 and retains inert runtime launch commands, instruction paths, aliases and declared readiness/limits,
 so a matching
 result can be followed to its actual interface. Added skills can be found on the next

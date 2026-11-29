@@ -34,7 +34,7 @@ class PublisherTests(unittest.TestCase):
  def test_worker_forged_journal_cannot_remove_unowned_link(self):
   shelf=self.project/'.agents/skills';shelf.mkdir(parents=True);dest=shelf/'victim';dest.symlink_to(self.release)
   n.dump(self.project/'.nstack/activations.json',{'victim':{'release':str(self.release),'target':str(self.release),'phase':'active'}})
-  with self.assertRaisesRegex(ValueError,'No nstack ownership'):n.deactivate(self.project,'victim')
+  with self.assertRaisesRegex(ValueError,r'No Stack\+ ownership'):n.deactivate(self.project,'victim')
   self.assertTrue(dest.is_symlink())
  def test_linked_journal_rejected(self):
   elsewhere=self.root/'elsewhere';elsewhere.mkdir();(self.project/'.nstack').symlink_to(elsewhere)

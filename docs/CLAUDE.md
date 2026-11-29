@@ -1,11 +1,11 @@
-# nstack on Mac Claude Code
+# Stack+ for Claude Code on macOS
 
 The optional Claude Code adapter installs the same reviewed base methods and
 chosen addons through Claude's own skill discovery. It leaves Codex and OpenCode
 profiles intact. It does not reactivate Claude on an existing machine unless you
 explicitly run this installer for that home.
 
-Use an existing Claude Code installation and account. From a reviewed nstack
+Use an existing Claude Code installation and account. From a reviewed Stack+
 checkout, choose the complete set of addons you want:
 
 ```sh
@@ -33,7 +33,7 @@ prerequisites still apply. An addon switch installs guidance, not its engine.
 When selecting `--claude-home`, launch Claude Code with `CLAUDE_CONFIG_DIR` set
 to the same directory so its native loader uses the installed profile.
 
-The adapter creates individual `~/.claude/skills/NAME` links and a managed nstack
+The adapter creates individual `~/.claude/skills/NAME` links and a managed Stack+
 block in `~/.claude/CLAUDE.md`, or those same paths under the selected Claude
 configuration directory. Unrelated skills and instructions stay in place.
 An existing skill with the same name is preserved and causes a collision error;
@@ -69,7 +69,7 @@ available equivalent or explicit commissioning. No hooks, background service,
 provider keys, paid inference, account connection or runtime startup is added.
 
 Before a profile change, the installer backs up actual target bytes and rehearses
-their restoration separately. It journals writes under the existing nstack
+their restoration separately. It journals writes under the existing Stack+
 profile lock, checks fingerprints for concurrent changes and registers terminal
 recovery before the first mutation. Repeating identical inputs is a no-op.
 Cached payloads are checked against verified native source inputs, rather than
@@ -86,7 +86,7 @@ profile change and continue the recorded recovery chain:
 To undo only a named Claude installation run:
 
 ```sh
-python3 claude_setup.py rollback /absolute/nstack/state/runs/claude-RUN
+python3 claude_setup.py rollback /absolute/Stack-Plus/state/runs/claude-RUN
 ```
 
 Recovery checks all recorded targets before restoring any. Later conflicting

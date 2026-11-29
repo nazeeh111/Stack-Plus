@@ -2,7 +2,7 @@
 
 This supplies the seven actual documentation/schema/validation tools expected by the selected n8n skills, without an n8n account or API key. It does not connect to the n8n workflow management API or replace the upstream skills' methods.
 
-From the nstack source directory:
+From the Stack+ source directory:
 
 ```sh
 python3 recipes/n8n_mcp.py prepare
@@ -23,7 +23,7 @@ The `list-tools` and `call` commands print the original upstream JSON-RPC respon
 For a native host's project-only stdio configuration, the executable command is:
 
 ```sh
-python3 /absolute/path/to/nstack/recipes/n8n_mcp.py serve
+python3 /absolute/path/to/Stack-Plus/recipes/n8n_mcp.py serve
 ```
 
 `serve` forwards upstream bytes without renaming tools or changing their responses and cleans up on stdin EOF or termination. The optional disabled example files are not installed into either host. Codex uses command/args in a project .codex/config.toml; OpenCode2 uses a local command under mcp.servers. The installed OpenCode version was observed as2.2.6. Examples intentionally start disabled, and no global or project host configuration was changed. Existing host permissions still apply.

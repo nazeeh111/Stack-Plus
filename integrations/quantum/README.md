@@ -19,8 +19,8 @@ user-owned storage, and evidence with the task. Do not inherit provider secrets.
 uv venv --no-config --python /absolute/python3.13 /absolute/new/quantum-env
 uv pip install --no-config --python /absolute/new/quantum-env/bin/python \
   --index-url https://pypi.org/simple --only-binary :all: --require-hashes \
-  -r /absolute/nstack/integrations/quantum/requirements.lock
-python3 /absolute/nstack/integrations/quantum/check.py \
+  -r /absolute/Stack-Plus/integrations/quantum/requirements.lock
+python3 /absolute/Stack-Plus/integrations/quantum/check.py \
   --python /absolute/new/quantum-env/bin/python --out /absolute/task/new-check
 ```
 

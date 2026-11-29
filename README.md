@@ -1,14 +1,21 @@
 # Stack+
 
-**Change the plan. Keep the work.** Stack+ helps Codex and OpenCode adapt as requirements change. Select the **01** skill once in a project chat. Stack+ can bring in relevant tools, revise the approach, and check the finished result against the new requirements.
+Stack+ gives AI agents a reusable workflow for projects that change as you work. Tell **01** what you want to achieve. It can draw on specialist skills and tools, adjust when a requirement changes, and check the result where you’ll use it.
 
-**[Rehearse setup on a Mac](docs/ONBOARDING.md#try-the-installation-and-its-rollback)** · [See a two-turn example](#a-change-of-plan-worked-through) · [Browse the skill catalog](docs/stackplus-selections.md)
+| Your agent | How to start |
+| --- | --- |
+| Codex | Select `$01` in a project chat. [Mac setup](docs/ONBOARDING.md) |
+| OpenCode | Select `@01` in a project chat. [OpenCode setup](docs/OPENCODE.md) |
+| Claude Code | Use the Mac adapter, then enter `/01` in a fresh session. [Claude Code setup](docs/CLAUDE.md) |
+| Gemini or another assistant that can read Markdown | Give it a [method](addons/repo-presentation/SKILL.md) and the artifact to review. This is a manual workflow. Tool access and verification depend on the host. |
+
+[See a two-turn example](#a-change-of-plan-worked-through) · [Browse the skill catalog](docs/stackplus-selections.md)
 
 <a name="opencode"></a><a name="use-it-in-a-project"></a><a name="explore-before-installing"></a>
 
 ## Install on a Mac
 
-You'll need Git, Python 3.11 or newer, and an existing Codex or OpenCode installation.
+For the Codex and OpenCode setup below, start with Git, Python 3.11 or newer, and your installed host. Claude Code has its own [installation and rollback guide](docs/CLAUDE.md).
 
 ```sh
 git clone https://github.com/nazeeh111/Stack-Plus.git

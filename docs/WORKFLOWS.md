@@ -68,7 +68,7 @@ Docker VM allocation. A single capped guest is resource-feasible as a future
 trial, subject to actual host load. The current release's apps and executables
 failed native execution assessment despite valid self-signatures. Clean-guest
 acceptance is also pending. No trust override, installer, VM, account or MCP
-activation is included in nstack. This is a potential isolation option, not
+activation is included in Stack+. This is a potential isolation option, not
 repair of a host input bug.
 
 These integrations build applications and execute explicitly selected jobs. They do not replace the Codex/OpenCode harness, canonical Obsidian vault or host-owned memory. No service starts automatically. The installer supplies portable recipes; each recipe has its own source locks and acceptance checks. An installed recipe is not proof its runtime is commissioned on another Mac.

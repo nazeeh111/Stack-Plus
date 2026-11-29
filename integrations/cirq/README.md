@@ -14,8 +14,8 @@ non-synced temporary storage and the new environment in durable user-owned stora
 uv venv --no-config --python /absolute/python3.13 /absolute/new/cirq-env
 uv pip install --no-config --python /absolute/new/cirq-env/bin/python \
   --index-url https://pypi.org/simple --only-binary :all: --require-hashes \
-  -r /absolute/nstack/integrations/cirq/requirements.lock
-python3 /absolute/nstack/integrations/cirq/check.py \
+  -r /absolute/Stack-Plus/integrations/cirq/requirements.lock
+python3 /absolute/Stack-Plus/integrations/cirq/check.py \
   --python /absolute/new/cirq-env/bin/python --out /absolute/task/new-cirq-check
 ```
 

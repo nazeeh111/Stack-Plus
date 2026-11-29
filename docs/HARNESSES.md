@@ -3,7 +3,7 @@
 A harness is the agent engine: its tool loop, session state, permissions and
 recovery. Selecting a model inside OpenCode does not replace that engine.
 
-For an existing nstack Mac, use native Codex for the additional everyday engine.
+For an existing Stack+ Mac, use native Codex for the additional everyday engine.
 The optional [OpenCode launcher](OPENCODE.md#actual-codex-harness) opens it in a
 project terminal with its current settings and subscription sign-in. Keep
 OpenCode's native chat available alongside it. This uses an already installed,
@@ -38,7 +38,7 @@ artifact verification and rollback before claiming readiness.
 Shared canonical knowledge would still use Markdown with current source/scope
 and correction metadata. Copying host-generated memories or chats between
 applications is not part of this design. No Superagent daemon, bot, account,
-schedule or automatic GitHub posting is created by nstack's Codex launcher.
+schedule or automatic GitHub posting is created by Stack+'s Codex launcher.
 
 Sources: pinned repositories above, [OpenCode GUI SDK](https://opencode.ai/docs/build/plugins/gui),
 [OpenCode V2](https://opencode.ai/docs/), and [Codex authentication](https://learn.chatgpt.com/docs/auth?surface=cli).

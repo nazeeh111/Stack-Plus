@@ -25,7 +25,7 @@ automation without activating another global MCP connection. Its global
 `~/.config/opencode/AGENTS.md` links to the user-owned `~/.codex/AGENTS.md`.
 Review that shared file for host-specific assumptions first. The optional
 `templates/AGENTS.md` is a concise starting point, not an automatic replacement
-for user preferences. The native installer continues to manage its nstack block.
+for user preferences. The native installer continues to manage its Stack+ block.
 
 After replacing the shared collection, an existing server can retain cached
 skills. First allow the native watcher to update, then inspect the intended project:
@@ -95,7 +95,7 @@ On the author Mac the private vault is `~/Knowledge`, with private local Git
 history. Keep source, scope, note ID, generation/hash, dates and correction path
 with each claim. Re-read the current note and source before reuse. Give concurrent
 tasks separate files; reconcile a changed generation before writing a shared note.
-For project JSON records, `nstack knowledge set/delete --expected-generation N`
+For project JSON records, `./stack+ knowledge set/delete --expected-generation N`
 serializes writers and rejects stale updates. Creation uses generation 0. This
 protects that command, not arbitrary Markdown edits or host-generated memories.
 No synchronizing daemon, extra database, automatic-memory export or public-vault
@@ -139,7 +139,7 @@ supported native equivalents; report unavailable operations. Trials, substitutes
 paid/hardware/provider lanes retain their original activation conditions.
 
 The install privately journals its exact targets, rehearses restoration of
-existing targets and extends the normal `nstack` rollback chain. A second install
+existing targets and extends the normal Stack+ rollback chain. A second install
 with unchanged inputs writes no target or journal changes. Later user edits
 block a conflicting rollback instead of being discarded. Empty parent directories
 may remain after rollback; projects, notes and conversations are preserved.

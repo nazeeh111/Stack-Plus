@@ -24,9 +24,9 @@ independently. No council grants spending or external-action authority.
 
 ## Original sources and private source packs
 
-- [Remy](https://github.com/aiwithremy/claude-skills-llm-council/tree/55ee36e89e0f3f780099ac50332fbb3ec8d14738) declares no license. Its complete original method is fetched privately and read before execution; public nstack contains its pinned manifest and native adapter.
+- [Remy](https://github.com/aiwithremy/claude-skills-llm-council/tree/55ee36e89e0f3f780099ac50332fbb3ec8d14738) declares no license. Its complete original method is fetched privately and read before execution; public Stack+ contains its pinned manifest and native adapter.
 - [High Intelligence](https://github.com/0xNyk/council-of-high-intelligence/tree/79a36a8561c34df4f2df172bd5b0fd5f3e174834) is MIT. Full persona files, both original coordinators, panel support and an auditable native patch are bundled.
-- [Roast Room](https://github.com/nateherkai/roast-room/tree/e40f40652d5690c4d9f928c4794c673a99f2cd0e) licenses code under MIT but excludes brain quotations. Full licensed skill/support/personas are bundled. The complete original source brain pack is fetched privately, never published in nstack.
+- [Roast Room](https://github.com/nateherkai/roast-room/tree/e40f40652d5690c4d9f928c4794c673a99f2cd0e) licenses code under MIT but excludes brain quotations. Full licensed skill/support/personas are bundled. The complete original source brain pack is fetched privately, never published in Stack+.
 
 The two private-source helpers accept a new private destination whose parent
 exists:

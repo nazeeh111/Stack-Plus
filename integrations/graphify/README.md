@@ -2,13 +2,13 @@
 
 Graphify can map an explicitly chosen code directory and answer repeated structural questions through a persistent graph. This integration admits only its local code-only CLI. It does not register an assistant skill, replace targeted search/Serena, or create a memory service.
 
-The pinned upstream is [Graphify-Labs/graphify](https://github.com/Graphify-Labs/graphify/tree/35d1d2038b9e9d470f117bf8f2473d415b5f5358), version **0.9.106**, revision `35d1d2038b9e9d470f117bf8f2473d415b5f5358`. Upstream package name is `graphifyy`; executable/module name is `graphify`. Apache-2.0 and older MIT notices are retained separately from nstack's license.
+The pinned upstream is [Graphify-Labs/graphify](https://github.com/Graphify-Labs/graphify/tree/35d1d2038b9e9d470f117bf8f2473d415b5f5358), version **0.9.106**, revision `35d1d2038b9e9d470f117bf8f2473d415b5f5358`. Upstream package name is `graphifyy`; executable/module name is `graphify`. Apache-2.0 and older MIT notices are retained separately from Stack+'s license.
 
 ## Use
 
-The recipe requires Apple Silicon macOS, existing `uv`, existing CPython3.12, and macOS `sandbox-exec`. It never downloads Python or modifies system Python. Preparation is explicit and installs an isolated environment under the private nstack state directory. There is no automatic preparation or upgrade when running a task.
+The recipe requires Apple Silicon macOS, existing `uv`, existing CPython3.12, and macOS `sandbox-exec`. It never downloads Python or modifies system Python. Preparation is explicit and installs an isolated environment under the private Stack+ state directory. There is no automatic preparation or upgrade when running a task.
 
-From the nstack checkout, first prepare once using actual discovered executable paths:
+From the Stack+ checkout, first prepare once using actual discovered executable paths:
 
 ```sh
 python3 recipes/graphify.py prepare --python /absolute/existing/python3.12 --uv /absolute/existing/uv

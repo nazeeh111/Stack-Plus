@@ -15,7 +15,7 @@ Installing instructions, verifying payloads, displaying255 schemas or passing on
 
 `recipes/rea.py` owns a dormant private REA6.9.0 + Node24.22.1 runtime on Apple Silicon macOS. It preserves the complete official npm payload, its42 bundled dependencies and notices, plus the complete official Node archive. It does not run npm, setup, lifecycle hooks or target code; it adds no global PATH, service, provider or MCP entry. Existing Node versions and Craft Anything remain separate.
 
-Source: [morluto/rea release6.9.0](https://github.com/morluto/rea/tree/d74549e495c58eb4a560279fd9f05508401ea0a0). REA is MIT; Node and its bundled components retain their original license/notices in `node/LICENSE`. REA dependency notices remain in `package/THIRD_PARTY_NOTICES.md`, `package/licenses`, package metadata and dependency files. The runtime is acquired from upstream rather than redistributed in nstack. Fixed archive and expanded-tree identities live in the recipe and `PINS.json`. These identities are not a reproducible source-to-binary build attestation or exhaustive dependency audit.
+Source: [morluto/rea release6.9.0](https://github.com/morluto/rea/tree/d74549e495c58eb4a560279fd9f05508401ea0a0). REA is MIT; Node and its bundled components retain their original license/notices in `node/LICENSE`. REA dependency notices remain in `package/THIRD_PARTY_NOTICES.md`, `package/licenses`, package metadata and dependency files. The runtime is acquired from upstream rather than redistributed in Stack+. Fixed archive and expanded-tree identities live in the recipe and `PINS.json`. These identities are not a reproducible source-to-binary build attestation or exhaustive dependency audit.
 
 ```sh
 python3 recipes/rea.py install

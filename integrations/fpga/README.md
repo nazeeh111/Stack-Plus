@@ -18,10 +18,10 @@ storage, verify their hashes, and include the exact signed release as `InRelease
 Read package scripts and `licenses/` before preparing. Use a new durable state:
 
 ```sh
-python3 /absolute/nstack/integrations/fpga/runtime.py prepare \
+python3 /absolute/Stack-Plus/integrations/fpga/runtime.py prepare \
   --state /absolute/new/eda-state --debs /absolute/reviewed-downloads
-python3 /absolute/nstack/integrations/fpga/runtime.py build --state /absolute/new/eda-state
-python3 /absolute/nstack/integrations/fpga/runtime.py check \
+python3 /absolute/Stack-Plus/integrations/fpga/runtime.py build --state /absolute/new/eda-state
+python3 /absolute/Stack-Plus/integrations/fpga/runtime.py check \
   --state /absolute/new/eda-state --out /absolute/task/new-fpga-check
 ```
 
@@ -52,8 +52,8 @@ run this from a Python script with explicit local paths:
 ```python
 from pathlib import Path
 import json, subprocess, sys, uuid
-nstack = Path('/absolute/nstack')
-sys.path.insert(0, str(nstack / 'lib'))
+stackplus = Path('/absolute/Stack-Plus')
+sys.path.insert(0, str(stackplus / 'lib'))
 from docker_client import LocalDocker
 state = Path('/absolute/eda-state')
 project = Path('/absolute/authorized/project').resolve()

@@ -13,10 +13,10 @@ The image is not a default service. Preparation does not register an agent, chan
 ## Prepare and build
 
 ```sh
-python3 /absolute/nstack/recipes/rea_linux.py prepare
-python3 /absolute/nstack/recipes/rea_linux.py metadata
-python3 /absolute/nstack/recipes/rea_linux.py build
-python3 /absolute/nstack/recipes/rea_linux.py verify
+python3 /absolute/Stack-Plus/recipes/rea_linux.py prepare
+python3 /absolute/Stack-Plus/recipes/rea_linux.py metadata
+python3 /absolute/Stack-Plus/recipes/rea_linux.py build
+python3 /absolute/Stack-Plus/recipes/rea_linux.py verify
 ```
 
 `prepare --acquired DIRECTORY` accepts previously acquired artifacts with exactly the filenames in `PINS.json` (`rea.tgz`, `ghidra.zip`, `InRelease`, `Packages.xz` and14 named .debs). All hashes are required. The official pinned base image must be acquired explicitly before `metadata` or `build`; the recipe never silently pulls another image:
@@ -32,7 +32,7 @@ A changed prepared tree, archive, source identity or built image is refused and 
 ## Static MCP for one selected task
 
 ```sh
-python3 /absolute/nstack/recipes/rea_linux.py mcp \
+python3 /absolute/Stack-Plus/recipes/rea_linux.py mcp \
   --input /absolute/authorized/artifact-directory \
   --outdir /absolute/new/private/task-evidence
 ```

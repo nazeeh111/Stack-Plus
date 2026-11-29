@@ -3,7 +3,7 @@
 From a checkout with Python 3.11 or newer, search using the task itself:
 
 ```sh
-python3 nstack.py search "audit keyboard focus on a mobile layout" --brief --limit 1
+./stack+ search "audit keyboard focus on a mobile layout" --brief --limit 1
 ```
 
 The result is component `P202`. Its native names are `ui-quality-audit` and
@@ -12,9 +12,9 @@ Search treats each argument as a literal substring; the quoted example matches
 a recorded task. For a differently worded brief, try a few distinctive terms:
 
 ```sh
-python3 nstack.py search keyboard layout accessibility --brief --limit 1
-python3 nstack.py search ui-quality-audit --limit 1
-python3 nstack.py show P202
+./stack+ search keyboard layout accessibility --brief --limit 1
+./stack+ search ui-quality-audit --limit 1
+./stack+ show P202
 ```
 
 ## Trace the result

@@ -5,7 +5,7 @@ roles, defaults, examples and metadata. Native bindings should be small, use the
 current host and preserve the user's model/settings. Do not replace a complete
 method with a generic summary or add a second workflow around it.
 
-nstack records exact GitHub repositories and commits. Original files, source
+Stack+ records exact GitHub repositories and commits. Original files, source
 hashes and explicit patches distinguish unchanged content from adaptations.
 Some catalog sources identify tools or command guides rather than skills; those
 need a labelled entrypoint to the actual source. Where a matching upstream skill
@@ -33,7 +33,7 @@ switch models or start hooks, while preserving complete method bodies and suppor
 Its original entry bytes and exact host-policy delta are recorded separately.
 
 Reference-only and rejected sources remain outside skill discovery. Private or
-rights-restricted source packs remain outside public nstack Git. Native generated
+rights-restricted source packs remain outside public Stack+ Git. Native generated
 memories and the private knowledge vault are never publication inputs.
 
 See [Council](COUNCIL.md) and [SkillSpector](SKILLSPECTOR.md) for their specific

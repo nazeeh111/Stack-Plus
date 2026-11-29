@@ -6,12 +6,12 @@ The original reviewed image `sha256:29762e2a922f00169b2b95ffaa12238bbdced3403699
 
 ## Commands
 
-Use an absolute path to `runtime.py` in the retained nstack checkout. Moving the whole checkout preserves its shared `lib/docker_client.py` import. Python3.11+ and an ordinary non-root host account are required.
+Use an absolute path to `runtime.py` in the retained Stack+ checkout. Moving the whole checkout preserves its shared `lib/docker_client.py` import. Python3.11+ and an ordinary non-root host account are required.
 
 ```sh
-python3 /absolute/nstack/integrations/research/scientific-image/runtime.py prepare --artifacts /absolute/private/artifacts --state /absolute/private/fresh-state
-python3 /absolute/nstack/integrations/research/scientific-image/runtime.py build --state /absolute/private/fresh-state
-python3 /absolute/nstack/integrations/research/scientific-image/runtime.py check --state /absolute/private/fresh-state --image sha256:EXACT_IMAGE_ID
+python3 /absolute/Stack-Plus/integrations/research/scientific-image/runtime.py prepare --artifacts /absolute/private/artifacts --state /absolute/private/fresh-state
+python3 /absolute/Stack-Plus/integrations/research/scientific-image/runtime.py build --state /absolute/private/fresh-state
+python3 /absolute/Stack-Plus/integrations/research/scientific-image/runtime.py check --state /absolute/private/fresh-state --image sha256:EXACT_IMAGE_ID
 ```
 
 `prepare` only verifies and copies inert files into a fresh private directory. It refuses existing state, changed hashes and symlinks. It never downloads, resolves, installs, builds or calls Docker. Failed partial preparation is preserved. `build` is an explicit offline build, bounded to1200seconds. `check` performs bounded dependency fixtures. Both use the existing local Docker engine through the shared helper-free client with an empty private HOME/config. Optional `--docker-host unix:///absolute/local/socket` selects an existing local socket. Neither command starts Docker, pulls images, changes global settings or accesses accounts.

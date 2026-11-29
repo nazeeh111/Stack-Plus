@@ -8,9 +8,9 @@ runtime, alter host configuration or contact a model provider.
 Use an absent temporary path of your choice for `NSTACK_STATE`:
 
 ```sh
-NSTACK_STATE=/tmp/nstack-discovery-example python3 nstack.py search web-ui-design --brief
-NSTACK_STATE=/tmp/nstack-discovery-example python3 nstack.py show L010
-NSTACK_STATE=/tmp/nstack-discovery-example python3 nstack.py route L010
+NSTACK_STATE=/tmp/stackplus-discovery-example ./stack+ search web-ui-design --brief
+NSTACK_STATE=/tmp/stackplus-discovery-example ./stack+ show L010
+NSTACK_STATE=/tmp/stackplus-discovery-example ./stack+ route L010
 ```
 
 | Raw output | Useful evidence |
@@ -27,7 +27,7 @@ macOS permissions, optional runtimes or a live activation/rollback. Follow
 
 ## Source identity
 
-Repository: `nazeeh111/nstack`
+Repository: `nazeeh111/Stack-Plus`
 
 Default-branch head: `c7f6c73bb3ae7fd5aba7c9bd41d8514a932926b7`
 

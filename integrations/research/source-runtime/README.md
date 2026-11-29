@@ -4,12 +4,12 @@ Prepare the exact upstream source of ShinkaEvolve and AI Scientist v3 from **cal
 
 ## Source preparation
 
-Run through an absolute path in the retained nstack checkout:
+Run through an absolute path in the retained Stack+ checkout:
 
 ```sh
-python3 /absolute/nstack/integrations/research/source-runtime/runtime.py prepare-source --engine shinka --archive /absolute/private/shinka.tar --state /absolute/private/fresh-shinka-source
-python3 /absolute/nstack/integrations/research/source-runtime/runtime.py prepare-source --engine ai-scientist --archive /absolute/private/ai-scientist.tar --state /absolute/private/fresh-ais-source --bash /absolute/reviewed/gnu-bash
-python3 /absolute/nstack/integrations/research/source-runtime/runtime.py verify-source --state /absolute/private/fresh-ais-source --engine ai-scientist
+python3 /absolute/Stack-Plus/integrations/research/source-runtime/runtime.py prepare-source --engine shinka --archive /absolute/private/shinka.tar --state /absolute/private/fresh-shinka-source
+python3 /absolute/Stack-Plus/integrations/research/source-runtime/runtime.py prepare-source --engine ai-scientist --archive /absolute/private/ai-scientist.tar --state /absolute/private/fresh-ais-source --bash /absolute/reviewed/gnu-bash
+python3 /absolute/Stack-Plus/integrations/research/source-runtime/runtime.py verify-source --state /absolute/private/fresh-ais-source --engine ai-scientist
 ```
 
 Python3.11+ is required for this preparation helper. Source archives must match the exact archive SHA256, size, member list, file bytes and Git modes in `manifests/{shinka,ai-scientist}.json`. Both original sources contain no symlinks or submodules. Absolute/traversing/duplicate paths, links, devices and unexpected files are rejected. No archive extraction hook or target code executes. Archives can be created from reviewed existing checkouts using the exact inert `git archive --format=tar` commands in those manifests. A GitHub-generated archive can differ from these bytes and is not silently accepted.
@@ -28,7 +28,7 @@ Prepared code is under `STATE/source`, with files0444 or0555 and directories0555
 The optional explicit command below prepares an isolated venv from already reviewed inert wheel files. It is **only** for Darwin arm64, CPython3.11. Supply an existing reviewed interpreter explicitly; there is no interpreter installation or PATH fallback.
 
 ```sh
-python3 /absolute/nstack/integrations/research/source-runtime/runtime.py prepare-shinka --source-state /absolute/private/fresh-shinka-source --artifacts /absolute/private/shinka-artifacts --python /absolute/reviewed/python3.11 --state /absolute/private/fresh-shinka-dependencies
+python3 /absolute/Stack-Plus/integrations/research/source-runtime/runtime.py prepare-shinka --source-state /absolute/private/fresh-shinka-source --artifacts /absolute/private/shinka-artifacts --python /absolute/reviewed/python3.11 --state /absolute/private/fresh-shinka-dependencies
 ```
 
 `manifests/shinka-dependencies.json` records the exact original artifact layout:100 wheels in `wheels/`, the original pure-Python ANTLR4.9.3 wheel in `built/`, and two original bootstrap wheels in `build-tools/`. All filenames, sizes, SHA256 values, wheel metadata, license notices and reviewed startup/native inventories are retained. `runtime-exact.lock` selects those101 resolved dependencies with one exact wheel hash each; `bootstrap-exact.lock` selects the original setuptools80.9.0 and wheel0.45.1. The source's26 mandatory roots remain intact, including original provider SDKs. No extra optional dependency group is enabled.

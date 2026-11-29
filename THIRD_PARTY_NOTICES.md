@@ -17,7 +17,7 @@ commit `97daa3eb365670ea3f87ed85356cbfcee18105a5`, under
 The complete upstream method and UI metadata are retained. A short, model-agnostic
 execution binding identifies native tool equivalents and helper prerequisites.
 The installer fetches the complete pinned upstream source, license and attribution;
-original helpers remain reference material. These terms are separate from nstack's MIT code.
+original helpers remain reference material. These terms are separate from Stack+'s MIT code.
 
 The optional Google Maps Scraper integration invokes the MIT-licensed
 [gosom/google-maps-scraper](https://github.com/gosom/google-maps-scraper) v1.18.2
@@ -28,7 +28,7 @@ release with a fixed SHA256, rather than redistributed in this repository.
 The RAEA skill and its83 source support files in `addons/raea` come from
 [shinyobjectz/raea-skills](https://github.com/shinyobjectz/raea-skills/tree/c507860150995eb7c22ef9db23dee636c832428a),
 under Apache2.0. The exact license and required NOTICE files are included;
-`INTEGRATION-LICENSE` covers nstack's separate binding. The FSL engine binary
+`INTEGRATION-LICENSE` covers Stack+'s separate binding. The FSL engine binary
 is not redistributed here. Its own terms and separate runtime recipe apply.
 
 The Google Maps Scraper addon retains the complete pinned upstream skill,
@@ -40,7 +40,7 @@ method; examples do not commission a crawler, proxy account or provider.
 The workflow recipes retain upstream provenance and applicable notices under
 `integrations/workflows`, `integrations/ai-workflows` and `integrations/graphify`.
 [n8n](https://github.com/n8n-io/n8n) is source-available under its Sustainable Use
-License; its image is acquired separately and is not relicensed by nstack.
+License; its image is acquired separately and is not relicensed by Stack+.
 [n8n-mcp](https://github.com/czlonkowski/n8n-mcp) and
 [Trigger.dev](https://github.com/triggerdotdev/trigger.dev) retain their MIT terms.
 Trigger source is prepared privately rather than redistributed as a server here.
@@ -70,7 +70,7 @@ The selected complete investigation method, recovery reference and exact
 supporting documentation are retained in `addons/craft-anything`, with original
 entry, both upstream licenses, NOTICE, attribution and a recorded native binding
 patch. The Mac application is acquired separately from its official notarized
-distribution and is not redistributed in nstack. Optional dependencies, engines
+distribution and is not redistributed in Stack+. Optional dependencies, engines
 and assets retain their own notices and terms; method admission does not enable
 rebuild agents, device operations, account access or paid services.
 

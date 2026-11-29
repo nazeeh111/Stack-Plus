@@ -61,7 +61,7 @@ and isolated contexts; agent-browser provides compact task-owned CLI sessions.
 For persistent structured browser tools, the existing Playwright runtime also
 contains [Microsoft's MCP server](../integrations/playwright-mcp/README.md).
 Actual headless form/delayed-page/isolation/failure-recovery checks passed through
-nstack, including stripped PATH. Reuse that runtime instead of installing a
+Stack+, including stripped PATH. Reuse that runtime instead of installing a
 second browser or globally registering another server. Browser automation does
 not require rearranging the Mac's windows or repair native desktop input.
 
@@ -103,7 +103,7 @@ default. Do not run its browser-cookie import or account setup automatically.
 
 These are bounded actual-operation reports, not acceptance of every platform or
 feature. The 198 on-demand component routes remain distinct from installed and
-verified runtimes. `nstack route ID` gives prerequisites and the implementation
+verified runtimes. `./stack+ route ID` gives prerequisites and the implementation
 route; a route or cached source is not proof that a tool ran.
 
 | Tool | Version / selected source revision | Actual check |
@@ -241,7 +241,7 @@ uses a fresh dedicated work directory because upstream can clear existing batche
 
 The upstream is CC BY-NC 4.0, copyright Cheng-I Wu. It is source-available for
 noncommercial use; it is not MIT-licensed or unrestricted open source. The public
-nstack repository contains authored integration code and attribution, not the
+Stack+ repository contains authored integration code and attribution, not the
 upstream payload. Preserve upstream LICENSE/NOTICE and review its terms for your
 intended use. Installed references and scripts are not a claim of fully tested
 research validity, citation recall or journal-review independence.
@@ -270,8 +270,8 @@ Worktrunk0.81.0, Repomix1.19.0 and PyVISA's simulator. Their recorded entrypoint
 belong in the private native-tools index. Worktrunk's selected skill revision and
 release binary are separate provenance fields; neither is silently equated.
 `recipes/P056/install.py` checks the official Mac ARM release digest and does not
-install shell hooks. `nstack commission P049 cli` installs the frozen Repomix
-package; `nstack check P049 cli` exercises packing and exclusion.
+install shell hooks. `./stack+ commission P049 cli` installs the frozen Repomix
+package; `./stack+ check P049 cli` exercises packing and exclusion.
 
 For a simulator-only instrument trial, create a private Python3.12 environment
 and sync `recipes/X-HW-VISA/sim/requirements.lock` with hash checking, then run

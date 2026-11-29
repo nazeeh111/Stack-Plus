@@ -2,7 +2,7 @@
 
 This adds real on-demand n8n2.47.4 core execution. It does not create an owner account, register a license, connect MCP/OAuth, import private chats, or configure external services. The existing upstream skills remain separate and unchanged.
 
-From the nstack source directory:
+From the Stack+ source directory:
 
 ```sh
 python3 recipes/workflows.py prepare

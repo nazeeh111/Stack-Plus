@@ -9,7 +9,7 @@ The runtime index owns each machine's absolute command and observed checks.
 | Work | Foundation | Verified scope and prerequisites |
 | --- | --- | --- |
 | Frame/sample cuts, export, captions, transitions, loudness | Separately recorded full FFmpeg/FFprobe | Actual synthetic cuts, full decode, pixel/sample oracles, caption timing and loudness checks passed on FFmpeg 7.1/FFprobe 8.1.2. This is a different build from P230. |
-| Minimal local cue fixture encoding/inspection | `nstack run P230 media -- ffmpeg ...` / `ffprobe ...` | Pinned FFV1/PCM/Matroska source build. Its codec/filter selection is intentionally narrow; do not assume broad editing support. |
+| Minimal local cue fixture encoding/inspection | `./stack+ run P230 media -- ffmpeg ...` / `ffprobe ...` | Pinned FFV1/PCM/Matroska source build. Its codec/filter selection is intentionally narrow; do not assume broad editing support. |
 | Speech-heavy first cuts and editable NLE export | `auto-editor-audio-video-cuts`, `auto-editor-timeline-conversion` | Methods available; auto-editor runtime is prepared but blocked on this Mac. Native execution/export compatibility is unverified. |
 | Native timeline finishing, color and sound | An already installed NLE | DaVinci Resolve 21.1.0 passes signature/notarization assessment. App presence does not prove edition-specific features, scripting permission or timeline import. |
 | Native editable timeline and reproducible rendering | Recorded Blender 5.2.1 LTS Video Sequence Editor | Actual paired video/audio strips, trim, save/reopen and boundary-frame renders passed. Exact delivery uses the separately checked post-export audio route below. |

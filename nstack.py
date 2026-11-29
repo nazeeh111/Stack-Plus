@@ -22,7 +22,7 @@ def manifest():return load(ROOT/'registry/manifest.json')
 def component(id):
  for row in manifest()['components']:
   if row['id']==id:return row
- raise ValueError('No admitted component '+id+'. Use nstack search TERMS --brief to find an ID; excluded and consultation-only entries cannot be shown as admitted components.')
+ raise ValueError('No admitted component '+id+'. Use ./stack+ search TERMS --brief to find an ID; excluded and consultation-only entries cannot be shown as admitted components.')
 def leaf(id,path):
  for row in manifest()['skills']:
   if row['candidate_id']==id and row['source_path']==path:return row
@@ -227,7 +227,7 @@ def deactivate(project,name):
  owner,_=journal_paths(project)
  with lock(owner/'publish.lock'):
   entries=activation_rows(project);r=entries.get(name)
-  if r is None:raise ValueError('No nstack ownership record for '+name)
+  if r is None:raise ValueError('No Stack+ ownership record for '+name)
   if dest.is_symlink() and str(dest.resolve())==r.get('target',r['release']):dest.unlink()
   elif dest.exists() or dest.is_symlink():raise ValueError('Refusing to remove a changed or unowned shelf entry')
   del entries[name];save_activations(project,entries)
@@ -273,7 +273,7 @@ def main():
  from lib import review_packets
  sys.path.insert(0,str(ROOT/'addons/01/scripts'))
  import project_find
- p=argparse.ArgumentParser(description='Find reviewed capabilities and inspect their routes before use.',epilog='Start read-only: nstack search web-ui-design --brief, then nstack show COMPONENT_ID. Search and show do not install or activate anything.');sub=p.add_subparsers(dest='cmd',required=True,metavar='COMMAND')
+ p=argparse.ArgumentParser(description='Find reviewed capabilities and inspect their routes before use.',epilog='Start read-only: ./stack+ search web-ui-design --brief, then ./stack+ show COMPONENT_ID. Search and show do not install or activate anything.');sub=p.add_subparsers(dest='cmd',required=True,metavar='COMMAND')
  sub.add_parser('selections', help='Inspect portable scope and pinned sources for selected methods')
  project_find.arguments(sub.add_parser('find',help='Search eligible project skill instructions and references'))
  review_packets.add_arguments(sub.add_parser('review', help='Pin, read and verify local Elephant–Goldfish review packets'))
@@ -315,7 +315,7 @@ def main():
     selected=[{'id':r['id'],'summary':r['summary'],'admission':r['admission'],'selected_native_names':names.get(r['id'],[])} for r in selected]
     if not selected:
      if any(len(term.split()) > 1 for term in terms):
-      print('No matches for the literal phrase(s). Try broader terms as separate words. Example: nstack search keyboard layout accessibility --brief',file=sys.stderr)
+      print('No matches for the literal phrase(s). Try broader terms as separate words. Example: ./stack+ search keyboard layout accessibility --brief',file=sys.stderr)
      else:
       print('No matches. Try broader terms or --all for excluded and consultation-only entries.',file=sys.stderr)
    print(json.dumps(selected,indent=2,ensure_ascii=not args.brief))
