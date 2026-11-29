@@ -8,4 +8,4 @@ Pinned repository: https://github.com/NanoComp/meep/tree/84cbc56a2e94b90acfa05de
 
 Exact original files and hashes: see [SOURCE.json](../SOURCE.json). Original license and document paths remain under upstream-originals/.
 
-Start with the [preserved operation guide](../upstream-originals/doc/docs/Python_Tutorials/Adjoint_Solver.md); supporting files retain their original tree.
+Read the [illustrated Meep adjoint tutorial](https://github.com/NanoComp/meep/blob/84cbc56a2e94b90acfa05dee78247b565b68d04c/doc/docs/Python_Tutorials/Adjoint_Solver.md) for figures, mode decomposition and the Python API. For offline reading, the [bundled tutorial text](../upstream-originals/doc/docs/Python_Tutorials/Adjoint_Solver.md) preserves that revision. Its figures and linked chapters live in the pinned upstream tree.
