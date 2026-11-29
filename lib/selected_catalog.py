@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+from urllib.parse import quote
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,6 +28,52 @@ def git(repo, *args, **kwargs):
     env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_NO_REPLACE_OBJECTS="1")
     return subprocess.run(["git", "-c", "core.hooksPath=/dev/null", "-C", repo, *args],
                           check=True, env=env, **kwargs)
+
+
+def repair_publisher_links(package, leaf, source, repo, targets):
+    """Repair reviewed local reference paths and link unselected handoffs to their pinned source."""
+    if not targets:
+        return
+    entry_relative = set(targets.get("entry_relative", []))
+    external = set(targets.get("external", []))
+    originals = targets.get("original_publisher", {})
+    for url in originals.values():
+        if not re.fullmatch(r"https://github\.com/[\w.-]+/[\w.-]+/blob/[0-9a-f]{40}/[\w./-]+", url):
+            raise ValueError("Original publisher links require a pinned GitHub file")
+    reviewed = entry_relative | external
+    paths = [str(relative(path)) for path in sorted(reviewed)]
+    tree = git(repo, "ls-tree", "-rz", "--name-only", source["revision"], "--", *paths,
+               capture_output=True).stdout
+    if reviewed != set(os.fsdecode(tree).split("\0")) - {""}:
+        raise ValueError("A reviewed link target is missing from the pinned publisher tree")
+
+    # Match the destination in ordinary inline Markdown links, leaving titles and anchors intact.
+    pattern = re.compile(r"(?<=\]\()(?P<target>[.\w/-]+)(?=[#) ])")
+    for document in package.rglob("*.md"):
+        def replace(match):
+            target = match["target"]
+            if target.startswith("/"):
+                return match[0]
+            local = (document.parent / target).resolve()
+            if local.exists() or not local.is_relative_to(package):
+                return match[0]
+            key = local.relative_to(package).as_posix()
+            fallback = (package / leaf / target).resolve()
+            if fallback.is_relative_to(package) and fallback.relative_to(package).as_posix() in entry_relative:
+                if not fallback.is_file():
+                    raise ValueError(f"Missing local link target: {fallback}")
+                return os.path.relpath(fallback, document.parent)
+            if key in external:
+                owner, revision = source["repository"], source["revision"]
+                url = (f"https://raw.githubusercontent.com/{owner}/{revision}/" if local.suffix.lower() in {".png", ".webp", ".svg", ".jpg", ".gif"}
+                       else f"https://github.com/{owner}/blob/{revision}/")
+                return url + quote(key)
+            return originals.get(key, match[0])
+
+        original = document.read_bytes()
+        repaired = pattern.sub(replace, original.decode("utf-8")).encode("utf-8")
+        if original != repaired:
+            document.write_bytes(repaired)
 
 
 def export_leaf(row, catalog, package, work, local):
@@ -69,6 +116,8 @@ def export_leaf(row, catalog, package, work, local):
                     target.chmod(0o755)
             else:
                 raise ValueError(f"Review linked or special file before staging: {item.name}")
+    rules = catalog.get("publisher_link_targets", {}).get(f"{owner}@{pin}", {})
+    repair_publisher_links(package, leaf, source, repo, rules)
     return package/leaf/"SKILL.md"
 
 

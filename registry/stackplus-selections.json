@@ -1987,7 +1987,8 @@
         "revision": "6d9388674de1ad0437ad95db3d52f92b92204d84",
         "path": "sr-screener/SKILL.md"
       },
-      "leaf": "sr-screener"
+      "leaf": "sr-screener",
+      "shared": "academic-research-skills:publisher-notices"
     },
     {
       "name": "swiftpm-macos",
@@ -2389,7 +2390,59 @@
     "template-creator:template-creator",
     "visualize:visualize"
   ],
+  "publisher_link_targets": {
+    "Imbad0202/academic-research-skills@6d9388674de1ad0437ad95db3d52f92b92204d84": {
+      "external": [
+        "CONTRIBUTING.md",
+        "SECURITY.md",
+        "THIRD_PARTY.md",
+        "audits/iso42001-spirit-gap-assessment-2026-08-17.md",
+        "docs/ARCHITECTURE.md",
+        "shared/cross_model_verification.md"
+      ]
+    },
+    "openai/community-plugins@6ab9f2066b527e6bc295f638c5b74553a4bf5e05": {
+      "external": [
+        "docs/grafana-observability-source.md",
+        "docs/media/grafana-production-monitoring-demo-8x.mp4",
+        "docs/media/grafana-production-monitoring-demo.mp4",
+        "docs/media/grafana-production-monitoring-demo.png",
+        "docs/media/physical-engineering/README.md",
+        "docs/physical-engineering-demo-runbook.md",
+        "plugins/grafana-observability/skills/setup-grafana-observability/SKILL.md",
+        "plugins/grafana-observability/skills/setup-grafana-observability/references/client-launch.md",
+        "plugins/grafana-observability/skills/setup-grafana-observability/references/saved-panel-enrollment.md",
+        "tests/grafana-observability/README.md",
+        "tests/physical-engineering/README.md"
+      ]
+    },
+    "openai/plugins@981b02c0c44058b595f3b4180002c3ae3c806d40": {
+      "external": [
+        ".agents/plugins/marketplace.json",
+        "plugins/figma/skills/figma-generate-design/SKILL.md",
+        "plugins/figma/skills/figma-generate-library/SKILL.md",
+        "plugins/figma/skills/figma-generate-library/references/token-creation.md",
+        "plugins/figma/skills/figma-use-slides/SKILL.md",
+        "plugins/figma/skills/figma-use/SKILL.md",
+        "plugins/google-drive/skills/google-docs/SKILL.md",
+        "plugins/google-drive/skills/google-drive-comments/SKILL.md",
+        "plugins/google-drive/skills/google-sheets/SKILL.md",
+        "plugins/google-drive/skills/google-slides/SKILL.md",
+        "plugins/plugin-eval/.codex-plugin/plugin.json"
+      ],
+      "entry_relative": [
+        "plugins/temporal/skills/temporal-developer/references/core/gotchas.md",
+        "plugins/temporal/skills/temporal-developer/references/core/install_cli.md",
+        "plugins/temporal/skills/temporal-developer/references/core/standalone-activities.md"
+      ],
+      "original_publisher": {
+        "plugins/superpowers/docs/README.kimi.md": "https://github.com/obra/superpowers/blob/b36e0829c6d0140e93cfef2ca599b1b07d4a7797/docs/README.kimi.md",
+        "plugins/superpowers/docs/README.opencode.md": "https://github.com/obra/superpowers/blob/b36e0829c6d0140e93cfef2ca599b1b07d4a7797/docs/README.opencode.md"
+      }
+    }
+  },
   "shared_support": {
+    "academic-research-skills:publisher-notices": ["GOVERNANCE.md"],
     "openai/plugins:plugins/build-web-data-visualization@981b02c0c440": [
       "plugins/build-web-data-visualization/assets/app-icon.svg",
       "plugins/build-web-data-visualization/assets/data-visualization-small.svg",
@@ -2776,6 +2829,9 @@
       "plugins/autodesk-fusion/docs/software-inventory.json",
       "plugins/autodesk-fusion/docs/support-matrix.md",
       "plugins/autodesk-fusion/docs/workflow-evaluation.md",
+      "plugins/autodesk-fusion/evaluation/workflow-corpus-v1.json",
+      "plugins/autodesk-fusion/evaluation/workflow-corpus-v2.json",
+      "plugins/autodesk-fusion/evaluation/workflow-corpus.json",
       "plugins/autodesk-fusion/handlers/fusion_runtime.py",
       "plugins/autodesk-fusion/mcp/server.mjs",
       "plugins/autodesk-fusion/native/UPSTREAM_NOTICES.txt",

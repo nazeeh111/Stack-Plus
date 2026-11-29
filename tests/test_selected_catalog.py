@@ -2,6 +2,7 @@ import hashlib
 from collections import Counter
 import json
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 import unittest
@@ -46,6 +47,51 @@ class SelectedCatalogTests(unittest.TestCase):
                     source = json.loads((entry / "SOURCE.json").read_text())
                     self.assertEqual(source["reference_sources"], row["reference_sources"])
                     self.assertEqual(source["installed_runtimes_or_services"], [])
+
+    def test_ui_polish_references_resolve_from_staged_entry(self):
+        data = json.loads(catalog.CATALOG.read_text())
+        row = next(row for row in data["methods"] if row["name"] == "ui-polish")
+        with tempfile.TemporaryDirectory() as temporary:
+            entry = catalog.stage(row, data, Path(temporary) / "selected", None)
+            for document in [entry / "SKILL.md", *(entry / "references").glob("*.md")]:
+                for target in re.findall(r"\]\(([^)]+)\)", document.read_text()):
+                    if "://" in target or target.startswith("#"):
+                        continue
+                    with self.subTest(document=document.name, target=target):
+                        self.assertTrue((document.parent / target).is_file())
+            for target in ("scripts/snapshot.mjs", "scripts/story.mjs", "examples/dashboard.html", "LICENSE"):
+                self.assertTrue((entry / target).is_file(), target)
+
+    def test_partial_publisher_bundle_link_destinations(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            work = Path(temporary).resolve()
+            repo = work / "publisher"
+            subprocess.run(["git", "init", "-q", repo], check=True)
+            leaf = "skills/method"
+            for path, content in {
+                leaf + "/SKILL.md": "---\nname: method\ndescription: Demonstrate links.\n---\n[Guide](references/guide.md)\n",
+                leaf + "/references/guide.md": "[Local](references/details.md#one) and [Sibling](../../other/SKILL.md#two). [Example](demo.png)",
+                leaf + "/references/details.md": "# Details",
+                "skills/other/SKILL.md": "# Separate method"
+            }.items():
+                file = repo / path
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_text(content)
+            subprocess.run(["git", "-C", repo, "add", "."], check=True)
+            subprocess.run(["git", "-C", repo, "-c", "user.name=Fixture", "-c", "user.email=test@example.org",
+                            "-c", "commit.gpgsign=false", "commit", "-qm", "fixture"], check=True)
+            pin = subprocess.check_output(["git", "-C", repo, "rev-parse", "HEAD"], text=True).strip()
+            source = {"repository": "example/project", "revision": pin, "path": leaf}
+            row = {"leaf": leaf, "name": "method", "scope": "On demand", "source": source}
+            data = {"shared_support": {}, "publisher_link_targets": {"example/project@" + pin: {
+                "external": ["skills/other/SKILL.md"], "entry_relative": [leaf + "/references/details.md"]
+            }}}
+            entry = catalog.stage(row, data, work / "selected", repo)
+            text = (entry / "references/guide.md").read_text()
+            self.assertIn("[Local](details.md#one)", text)
+            self.assertIn(f"[Sibling](https://github.com/example/project/blob/{pin}/skills/other/SKILL.md#two)", text)
+            self.assertIn("[Example](demo.png)", text)
+            self.assertFalse((entry.resolve().parent / "other").exists())
 
     def test_pinned_method_includes_shared_file_and_preserves_existing_destination(self):
         with tempfile.TemporaryDirectory() as temporary:
