@@ -91,8 +91,7 @@ direct file edits to `.git` and `.obsidian` metadata remain denied. These guards
 survive a later return to `ask`; normal Git CLI commands still follow native
 shell approval. Read-only roles and existing narrow denials remain intact. Without this option,
 the adapter preserves the current vault write choice, initially `ask`.
-On the author Mac the private vault is `~/Knowledge`, with private local Git
-history. Keep source, scope, note ID, generation/hash, dates and correction path
+Use the vault path and recovery policy configured for your project. Keep source, scope, note ID, generation/hash, dates and correction path
 with each claim. Re-read the current note and source before reuse. Give concurrent
 tasks separate files; reconcile a changed generation before writing a shared note.
 For project JSON records, `./stack+ knowledge set/delete --expected-generation N`

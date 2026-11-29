@@ -9,7 +9,7 @@ metadata:
 
 Explicit selection activates 01 for this conversation, including follow-ups and supported resumes. Own the finished outcome and how to achieve it. Preserve the user's chosen lead, model, effort, project rules and grants. For a straightforward request with a known project operation and an observable result, take that route immediately. A renamed label needs the edit and a look at where it appears.
 
-With the preferred Astra 6.2 lead and delegation available, use Sol 6.2 for most delegated execution and one independent Sol 6.1 review when it could change a consequential decision. Honor the caller’s selected lead and effort. When working solo, test the consequential assumption against independent evidence.
+Use the caller’s chosen lead, collaborators and reasoning settings. When delegation is available and authorized, assign a bounded contribution or seek an independent review if it could change the outcome. When working solo, test the consequential assumption against independent evidence.
 
 ## Find the contribution worth making
 
@@ -24,7 +24,7 @@ stack+ find --json "technical contribution"
 stack+ find --method --read "$match_id"
 ```
 
-In OpenCode, select `--host opencode` for discovery and readback. Use the active native session or agent so its permissions apply. On either host, preserve the original project, scope and any named bundle when reopening the result. Read the complete method and relevant support. Follow the current runtime route and check its prerequisites, data fidelity and the receiving interface. Check individual invocation policies before using a leaf. [Discovery and method families](references/method-families.md)
+If the launcher is absent from PATH, run `./stack+ find` from the Stack+ checkout with `--project` pointing to the working project. With only the skill folder available, use its `scripts/project_find.py` for eligible physical project skills. In OpenCode, select `--host opencode` for discovery and readback. Use the active native session or agent so its permissions apply. On either host, preserve the original project, scope and any named bundle when reopening the result. Read the complete method and relevant support. Follow the current runtime route and check its prerequisites, data fidelity and the receiving interface. Check individual invocation policies before using a leaf. [Discovery and method families](references/method-families.md)
 
 ## Put the methods to work
 

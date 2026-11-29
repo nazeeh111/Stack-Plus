@@ -1,6 +1,6 @@
 # Computational tools for conjectures
 
-Choose the smallest project-scoped tool that can answer the mathematical question. Keep the exact statement, inputs, versions, and evidence that a second reader can check.
+For a direct derivation with an easy independent check, use the derivation. Bring in a project-scoped tool when its witness, certificate, derivative or residual would change what can be verified. Keep the exact statement, inputs, versions, and evidence that a second reader can check.
 
 ## Finite counterexamples and impossibility certificates
 
@@ -8,9 +8,18 @@ Use PySAT (Python distribution `python-sat`) with its CaDiCaL backend for finite
 
 For a reproducible PySAT route, create a fresh `Cadical195(bootstrap_with=cnf, with_proof=True)`, call `solve()`, and on UNSAT write the lines from `get_proof()` to the DRAT file. Run `drat-trim input.cnf proof.drat` and require a verified result. If an exploratory run used assumptions or incremental constraints, materialize the final instance, including the assumptions as unit clauses, before producing its certificate. Check both directions of the encoding when claiming impossibility. Extending a finite result to an unbounded conjecture requires a mathematical reduction.
 
+## Constraints with types and arithmetic
+
+Use cvc5 when reasoning depends on bit widths, integer or real arithmetic, or other SMT theories. State the logic and semantics explicitly. For example, adding one to 255 wraps to zero for an unsigned eight-bit value. Decode a satisfying model in those same semantics and check it independently. Distinguish SAT, UNSAT and unknown. An UNSAT status alone supplies no independently checked certificate. [cvc5](https://github.com/cvc5/cvc5)
+
+## Optimization and derivatives
+
+- Use CVXPY for a convex model whose objective and constraints satisfy its disciplined convex programming rules. Specify units, solver and tolerances. Check feasibility and recompute the objective from the returned decision variables. When duals are available, test stationarity and complementary slackness; try a known infeasible demand as a control. [CVXPY](https://github.com/cvxpy/cvxpy)
+- Use CasADi for algorithmic derivatives of explicit nonlinear models or discretized dynamics. Compare selected Jacobian entries with an independent derivative or finite differences at a smooth, representative point. Check dynamics and constraints separately when using the model for optimization. Accurate derivatives alone cannot certify global optimality. [CasADi](https://github.com/casadi/casadi)
+
 ## Exact algebra
 
-For fast integer and polynomial arithmetic or rigorous scalar enclosures in an existing Python project, try python-flint first. Use SageMath when the calculation requires its algebraic structures or algorithms, such as a Gröbner basis for a multivariate ideal. Declare the coefficient field, variable order and monomial order. Save the constructions and verify an independently checkable consequence, such as ideal membership by reduction. Use a project environment for Sage when needed. [SageMath](https://github.com/sagemath/sage) · [Polynomial ideals](https://doc.sagemath.org/html/en/reference/polynomial_rings/sage/rings/polynomial/multi_polynomial_ideal.html)
+For fast integer and polynomial arithmetic or rigorous scalar enclosures in an existing Python project, try python-flint first. Use SageMath when the calculation requires its algebraic structures or algorithms, such as a Gröbner basis for a multivariate ideal. Declare the coefficient field, variable order and monomial order. Save the constructions and verify an independently checkable consequence, such as ideal membership by reduction. Use a project environment for Sage when needed. [Python-FLINT](https://github.com/flintlib/python-flint) · [SageMath](https://github.com/sagemath/sage) · [Polynomial ideals](https://doc.sagemath.org/html/en/reference/polynomial_rings/sage/rings/polynomial/multi_polynomial_ideal.html)
 
 ## Interactive Lean and formal physics
 

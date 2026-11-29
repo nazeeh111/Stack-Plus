@@ -23,4 +23,16 @@ The profile should show `"names": ["01"]`. Running the printed rollback helper r
 
 For a new shared root, run `python3 native_setup.py install --only 01`. Keep the rollback path it prints. Codex and OpenCode can discover the same shared skill under `~/.agents/skills`. Start an ordinary chat in your project and explicitly pick `$01` in Codex or `@01` in OpenCode. Ask for the outcome. You can change the requirement in the same conversation or say “turn 01 off.” [OpenCode adapter and Codex harness](OPENCODE.md) · [Two-turn skill discovery exercise](../evals/01/late-method/README.md)
 
+To try a specialist from a clean installation, stage it in the portable library and search from the checkout. Set `project` to the existing project where you’ll use it.
+
+```sh
+project=/absolute/path/to/your/project
+library="${XDG_DATA_HOME:-$HOME/.local/share}/stackplus/library"
+mkdir -p "$library"
+./stack+ selections --stage conjecture-research "$library/conjecture-research"
+./stack+ find --project "$project" --bundle conjecture-research --json "CaDiCaL"
+```
+
+For OpenCode, add `--host opencode` to the find command and its subsequent readback. Reopen a result with the same project, host and bundle, replacing the query and `--json` with `--method --read MATCH_ID`. The shared skill root still exposes only 01. Specialist dependencies belong in the project that needs them.
+
 For an existing collection, inspect your shared and personal skill roots and retain a backup before replacing anything. Replacing a managed selection can retire omitted entries. Rehearse all additions you intend to retain together. The native installer accepts a custom `--codex-home` or the current `CODEX_HOME`. Keep project-specific skills and connectors in their owning project. [Selection and staging](stackplus-selections.md) · [Existing native profiles and optional bootstrap](REGISTRY.md) · [Recovery](RESTORE.md)
