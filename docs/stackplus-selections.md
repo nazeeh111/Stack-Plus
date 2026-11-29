@@ -38,7 +38,7 @@ The staging routes use one normal source of truth per method:
 - **26 methods** copy a complete checked-in bundle. The defensive review methods use static source inspection and conventional project tests.
 - **74 publisher leaves** fetch an exact public Git commit and export the selected leaf, its declared shared support and available root notices. With a local Git object store, use `--source-checkout PATH` to select the pinned commit from it. Git may fetch missing objects in a partial clone.
 
-The result has a `bundle/skills/NAME` entry, its `bundle/package/` material, and a `bundle/bundle.json` receipt with its source, scope and per-file digests. The instructions can be inspected without executing anything in the downloaded bundle. Five methods have outcome-oriented descriptions that retain their existing native IDs. A publisher bundle can require an application, service or library for an actual operation. Check that operation against the project’s data in its consuming interface.
+The result has a `bundle/skills/NAME` entry, its `bundle/package/` material, and a `bundle/bundle.json` receipt with its source, scope and per-file digests. The instructions can be inspected without executing anything in the downloaded bundle. Selected methods have outcome-oriented descriptions that retain their existing native IDs. A publisher bundle can require an application, service or library for an actual operation. Check that operation against the project’s data in its consuming interface.
 
 The catalog records the selected source and intended activation. Earlier broader profiles retain their original compatibility paths. The 222-method catalog is an on-demand library. Only deliberately chosen project or recurring entries belong in a host’s native list.
 

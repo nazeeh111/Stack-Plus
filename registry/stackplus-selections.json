@@ -957,7 +957,8 @@
         "repository": "heygen-com/hyperframes",
         "revision": "3d78ac0fa6671c31ba69186d084951aeb8dc8e18",
         "path": "skills/media-use/SKILL.md"
-      }
+      },
+      "description": "Get or make any media for a HyperFrames video - music, sound effects, images, icons, logos, voiceover, avatar and generated video, transcripts, cutouts, colour grades and looks - with HeyGen or free local tools, and mix placed audio. Also for footage that looks dark, flat or dull, or should be stylized or hidden. Includes word-timed karaoke captions and GSAP text highlights for HyperFrames HTML compositions."
     },
     {
       "name": "hyperframes-video-cli",
