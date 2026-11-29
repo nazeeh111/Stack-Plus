@@ -72,7 +72,9 @@ class SelectedCatalogTests(unittest.TestCase):
                 leaf + "/SKILL.md": "---\nname: method\ndescription: Demonstrate links.\n---\n[Guide](references/guide.md)\n",
                 leaf + "/references/guide.md": "[Local](references/details.md#one) and [Sibling](../../other/SKILL.md#two). [Example](demo.png)",
                 leaf + "/references/details.md": "# Details",
-                "skills/other/SKILL.md": "# Separate method"
+                "skills/other/SKILL.md": "# Separate method",
+                ".codex-plugin/plugin.json": '{"version":"1.2.3","hooks":{"ignored":true}}',
+                "src/widget.jsx": 'import pluginManifest from "../.codex-plugin/plugin.json";\nexport const version = pluginManifest.version;\n',
             }.items():
                 file = repo / path
                 file.parent.mkdir(parents=True, exist_ok=True)
@@ -82,8 +84,9 @@ class SelectedCatalogTests(unittest.TestCase):
                             "-c", "commit.gpgsign=false", "commit", "-qm", "fixture"], check=True)
             pin = subprocess.check_output(["git", "-C", repo, "rev-parse", "HEAD"], text=True).strip()
             source = {"repository": "example/project", "revision": pin, "path": leaf}
-            row = {"leaf": leaf, "name": "method", "scope": "On demand", "source": source}
-            data = {"shared_support": {}, "publisher_link_targets": {"example/project@" + pin: {
+            row = {"leaf": leaf, "name": "method", "scope": "On demand", "source": source, "shared": "sample"}
+            data = {"shared_support": {"sample": ["src/widget.jsx"]}, "widget_version_sources": {"sample": "src/widget.jsx"},
+                    "publisher_link_targets": {"example/project@" + pin: {
                 "external": ["skills/other/SKILL.md"], "entry_relative": [leaf + "/references/details.md"]
             }}}
             entry = catalog.stage(row, data, work / "selected", repo)
@@ -92,6 +95,9 @@ class SelectedCatalogTests(unittest.TestCase):
             self.assertIn(f"[Sibling](https://github.com/example/project/blob/{pin}/skills/other/SKILL.md#two)", text)
             self.assertIn("[Example](demo.png)", text)
             self.assertFalse((entry.resolve().parent / "other").exists())
+            package = work / "selected/bundle/package"
+            self.assertFalse((package / ".codex-plugin").exists())
+            self.assertEqual((package / "src/widget.jsx").read_text(), 'export const version = "1.2.3";\n')
 
     def test_pinned_method_includes_shared_file_and_preserves_existing_destination(self):
         with tempfile.TemporaryDirectory() as temporary:

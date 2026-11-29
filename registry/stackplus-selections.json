@@ -2442,6 +2442,9 @@
       }
     }
   },
+  "widget_version_sources": {
+    "openai/plugins:plugins/data-analytics@981b02c0c440": "plugins/data-analytics/src/datascience-artifact-widget.jsx"
+  },
   "shared_support": {
     "affaan-m/ECC:eval-harness@b38be6a7f635": [
       "docs/architecture/eval-harness-frameworks.md",

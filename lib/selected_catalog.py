@@ -76,6 +76,22 @@ def repair_publisher_links(package, leaf, source, repo, targets):
             document.write_bytes(repaired)
 
 
+def bind_widget_version(package, widget, repo, pin):
+    """Keep the pinned widget resource URI without exposing the host plugin manifest."""
+    widget_path = relative(widget)
+    source = package / widget_path
+    manifest_path = widget_path.parent.parent / ".codex-plugin/plugin.json"
+    manifest = json.loads(git(repo, "show", f"{pin}:{manifest_path}", capture_output=True).stdout)
+    version = manifest["version"]
+    if not isinstance(version, str) or not version:
+        raise ValueError("Publisher widget version must be a nonempty string")
+    imported = 'import pluginManifest from "../.codex-plugin/plugin.json";'
+    text = source.read_text()
+    if text.count(imported) != 1 or text.count("pluginManifest.version") != 1 or text.count("pluginManifest") != 2:
+        raise ValueError("Review the widget's changed use of plugin metadata")
+    source.write_text(text.replace(imported + "\n", "").replace("pluginManifest.version", json.dumps(version)))
+
+
 def export_leaf(row, catalog, package, work, local):
     source = row["source"]
     owner, pin = source["repository"], source["revision"]
@@ -116,6 +132,9 @@ def export_leaf(row, catalog, package, work, local):
                     target.chmod(0o755)
             else:
                 raise ValueError(f"Review linked or special file before staging: {item.name}")
+    widget = catalog.get("widget_version_sources", {}).get(row.get("shared"))
+    if widget:
+        bind_widget_version(package, widget, repo, pin)
     rules = catalog.get("publisher_link_targets", {}).get(f"{owner}@{pin}", {})
     repair_publisher_links(package, leaf, source, repo, rules)
     return package/leaf/"SKILL.md"
