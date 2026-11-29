@@ -1,6 +1,6 @@
 # Install Stack+ on a Mac
 
-Run these commands from the Stack+ checkout in Bash or zsh, using Git, Python 3.11 or newer, and an existing Codex or OpenCode installation. The portable default described here exposes one skill called 01. The 221 selected methods have their own discovery and activation scopes. [Browse selections](stackplus-selections.md)
+Run these commands from the Stack+ checkout in Bash or zsh, using Git, Python 3.11 or newer, and an existing Codex or OpenCode installation. The portable default described here exposes one skill called 01. The 222 selected methods have their own discovery and activation scopes. [Browse selections](stackplus-selections.md)
 
 <a name="1-rehearse-the-one-skill-selection"></a><a name="2-try-one-skill-in-a-separate-home"></a>
 

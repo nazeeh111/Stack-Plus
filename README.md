@@ -6,6 +6,8 @@ For a measurable optimization, ask 01 to improve the result within a trial or ti
 
 The [design library selection skill](addons/design-library-selection/SKILL.md) chooses libraries for interface design, interactive graphics, animation and video. The [conjecture research skill](addons/conjecture-research/SKILL.md) supports mathematical exploration and includes a pinned mathlib starter. Both can be discovered as specialist methods when 01 is selected.
 
+The [YouTube video review skill](addons/youtube-video-review/SKILL.md) finds relevant moments with timed captions and targeted playback, separating transcript evidence from observed visuals and sound. It is an on-demand specialist that 01 can discover; its local helpers do not install a service or download a video.
+
 <a name="opencode"></a><a name="use-it-in-a-project"></a>
 
 | Codex | OpenCode | In either host |
@@ -30,7 +32,7 @@ A nearby routine test asked for a spelling correction on one Saturday timetable 
 
 ## Where the expertise comes from
 
-- **The project and its tools.** 01 can search all eligible methods by the work they do, including techniques in supporting files. The public selection contains 221 versioned methods. Frequent and project-specific skills can use native discovery. The wider library stays on demand. Scope, disables and project overrides govern selection. [Find or stage a method](docs/stackplus-selections.md)
+- **The project and its tools.** 01 can search all eligible methods by the work they do, including techniques in supporting files. The public selection contains 222 versioned methods. Frequent and project-specific skills can use native discovery. The wider library stays on demand. Scope, disables and project overrides govern selection. [Find or stage a method](docs/stackplus-selections.md)
 - **Independent judgment.** For a consequential handoff, Elephant–Goldfish gives a fresh reader the intended outcome and the artifact. The lead resolves differences against the evidence. This project framework also works when 01 is off. [Review a handoff](docs/STACKPLUS-REVIEW.md)
 - **Durable decisions.** Keep working state and fixtures in the project. A private knowledge writer can save a lasting decision with a link to its evidence. [Knowledge integration](integrations/knowledge-continuity/README.md)
 

@@ -2280,6 +2280,55 @@
       }
     },
     {
+      "name": "youtube-video-review",
+      "scope": "On demand",
+      "checkout_bundle": "addons/youtube-video-review",
+      "reference_sources": [
+        {
+          "url": "https://support.google.com/youtube/answer/15930243",
+          "use": "Official desktop transcript interface and seeking from a caption segment"
+        },
+        {
+          "url": "https://support.google.com/youtube/answer/6373554",
+          "use": "Accuracy limits of automatic captioning"
+        },
+        {
+          "url": "https://support.google.com/youtube/answer/57741",
+          "use": "Official timestamp sharing route"
+        },
+        {
+          "url": "https://developers.google.com/youtube/data/reference/rest/v3/captions/download",
+          "use": "Editor permission requirement for the captions download endpoint"
+        },
+        {
+          "url": "https://www.w3.org/TR/2026/CRD-webvtt1-20260520/",
+          "use": "Timed cue syntax and cue text markup"
+        },
+        {
+          "url": "https://www.loc.gov/preservation/digital/formats/fdd/fdd000569.shtml",
+          "use": "SubRip text and timing format"
+        },
+        {
+          "url": "https://pypi.org/project/youtube-transcript-api/1.2.5/",
+          "version": "1.2.5",
+          "use": "Tested pinned headless public-caption retrieval client; optional script dependency"
+        },
+        {
+          "url": "https://pypi.org/project/yt-dlp/2026.11.23/",
+          "version": "2026.11.23",
+          "use": "Tested caption-only alternative; no video download or account setup"
+        },
+        {
+          "url": "https://ffmpeg.org/ffmpeg.html",
+          "use": "Official existing FFmpeg command-line reference for bounded local frame sampling"
+        },
+        {
+          "url": "https://developer.apple.com/documentation/vision/recognizing-text-in-images",
+          "use": "Official Apple Vision text recognition reference for optional local frame OCR"
+        }
+      ]
+    },
+    {
       "name": "Zotero",
       "scope": "Conditional on a project needing bibliography access",
       "source": {

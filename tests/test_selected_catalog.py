@@ -1,4 +1,5 @@
 import hashlib
+from collections import Counter
 import json
 from pathlib import Path
 import subprocess
@@ -12,6 +13,9 @@ class SelectedCatalogTests(unittest.TestCase):
     def test_scoped_entries_are_source_bound(self):
         data = json.loads(catalog.CATALOG.read_text())
         names = [r["name"] for r in data["methods"]]
+        self.assertEqual(len(names), 222)
+        self.assertEqual(Counter("checkout" if row.get("checkout_bundle") else "base" if row.get("native_base") else "leaf"
+                                 for row in data["methods"]), {"checkout": 26, "base": 122, "leaf": 74})
         self.assertEqual(len(names), len(set(names)))
         self.assertNotIn(data["explicit_lead"], names)
         for row in data["methods"]:
@@ -27,7 +31,7 @@ class SelectedCatalogTests(unittest.TestCase):
         rows = {row["name"]: row for row in data["methods"]}
         with tempfile.TemporaryDirectory() as temporary:
             work = Path(temporary).resolve()
-            for name in ("conjecture-research", "design-library-selection"):
+            for name in ("conjecture-research", "design-library-selection", "youtube-video-review"):
                 with self.subTest(name=name):
                     row = rows[name]
                     self.assertEqual(row["scope"], "On demand")

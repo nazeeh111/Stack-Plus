@@ -12,9 +12,19 @@ NAMES=('ui-design-hallmark','pixel-art-effects','design-specification-workflow',
        'presentation-visual-design','iphone-mirroring-automation',
        'agent-ui-streaming','typed-graph-workflows',
        'causal-and-temporal-validation','computational-photonics-verification','production-observability-release','quantum-error-correction','signal-and-control-verification',
-       'design-library-selection','conjecture-research')
+       'design-library-selection','conjecture-research','youtube-video-review')
 
 class SpecialistRestore(unittest.TestCase):
+    def test_01_profile_keeps_specialists_on_demand(self):
+        with tempfile.TemporaryDirectory(prefix='nstack-single-lead-') as tmp:
+            state=Path(tmp)/'state'
+            with patch.object(native.nstack,'STATE',state):
+                release,index=native.prepare(state,[],['01'])
+            self.assertEqual([row['name'] for row in index],['01'])
+            self.assertEqual({entry.name for entry in (release/'skills').iterdir()},{'01'})
+            self.assertEqual(Path(index[0]['skill_path']).read_bytes(),(ROOT/'addons/01/SKILL.md').read_bytes())
+            self.assertFalse((state/'native-tools').exists())
+
     def test_staged_source_restores_all_specialist_files_and_methods(self):
         with tempfile.TemporaryDirectory(prefix='nstack-source-restore-') as tmp:
             state=Path(tmp)/'state'
