@@ -56,12 +56,16 @@ def materialize(source,out,s,c,m,support=None,_inside=False):
    for core in ('kicad','datasheets'):
     rel='skills/'+core+'/SKILL.md'
     if not (out/rel).exists():selected_support(rel,out/P(rel).parent)
+  if s['candidate_id']=='P328':
+   from patch_visuals import diagram_support
+   diagram_support(source,out,entry)
   mirror_support(source,out,selected_support,{'runtime/career-ops':'.'} if s['candidate_id']=='P354' else None)
   if s['candidate_id']=='P215':
    from patch_media import finalize_credentials
    finalize_credentials(source,out,s)
   elif s['candidate_id']=='P226':
-   from patch_media import finalize_remotion_router
+   from patch_media import finalize_remotion_router, include_map_techniques
+   include_map_techniques(source,out)
    finalize_remotion_router(source,out,s)
   validate(out)
   return str(path.parent)

@@ -89,7 +89,12 @@ class MethodFidelity(unittest.TestCase):
   self.assertEqual(body(active),body(source))
   raw,out,entry=self.outputs['diagram-design'];source=raw.read_text();active=entry.read_text();a=source.index('### Confirm before drawing');b=source.index('\n---',a)
   self.assertIn(source[a:b],active)
-  self.assertEqual((out/'scripts/verify-geometry.py').read_bytes(),(raw.parents[2]/'scripts/verify-geometry.py').read_bytes())
+  self.assertEqual(entry.parent.relative_to(out),P('skills/diagram-design'))
+  for relative in ('scripts/verify-geometry.py','scripts/verify-motion.py','scripts/axonometry.py',
+                   'scripts/test-verify-bump.py','scripts/lint-skin-baseline.txt','commands/export-diagram.md',
+                   'skills/diagram-design/assets/template-motion.html'):
+   self.assertEqual((out/relative).read_bytes(),(raw.parents[2]/relative).read_bytes())
+  self.assertTrue((entry.parent/'../../scripts/verify-motion.py').is_file())
 
  def test_taste_original_imagery_house_rules_and_inspector_survive(self):
   raw,out,entry=self.outputs['taste-skill'];source=raw.read_text();active=entry.read_text()

@@ -5,6 +5,23 @@ P=pathlib.Path
 def change(s,old,new):
  if old not in s:raise ValueError('Missing visual patch anchor: '+old[:90])
  return s.replace(old,new)
+def diagram_support(source, out, entry):
+ # Root-level QA tools use paths relative to the publisher tree, including the
+ # real skills/diagram-design subtree. Preserve that layout and the source bytes.
+ targets = {'scripts/axonometry.py', 'scripts/verify-geometry.py', 'THIRD_PARTY_LICENSES.md'}
+ for document in (entry/'references').glob('*.md'):
+  targets.update(re.findall(r'(?<![\w./-])((?:commands|scripts)/[\w.-]+\.(?:py|md|txt))\b', document.read_text()))
+ for relative in sorted(targets):
+  original = source/relative
+  if not original.exists() and (entry/relative).is_file():
+   continue
+  if not original.is_file() or original.is_symlink():
+   raise ValueError('Pinned diagram support is absent: '+relative)
+  target = out/relative
+  target.parent.mkdir(parents=True, exist_ok=True)
+  shutil.copy2(original,target)
+ shutil.copytree(source/'scripts/fixtures',out/'scripts/fixtures')
+
 def patch(id,source,out):
  p=out/'SKILL.md';s=p.read_text()
  if id=='P200':
@@ -23,7 +40,7 @@ Read supplied references and project tokens. Resolve an existing profile when ap
   src=source/'scripts/verify-geometry.py'
   if not src.is_file():raise ValueError('Pinned diagram geometry helper is absent')
   shutil.copy2(src,scripts/src.name)
-  s=s.replace('<repo-root>/scripts/verify-geometry.py','<skill-root>/scripts/verify-geometry.py')
+  s=s.replace('## 0. Project style','The [bundled validator directory](../../scripts) and [export command reference](../../commands/export-diagram.md) sit at the package root, two directories above this skill. Run publisher-root artifact checks from that directory. Keep generated examples in a project-owned copy. Repository maintenance checks, including verify-docs-sync, require the [full pinned publisher checkout](https://github.com/cathrynlavery/diagram-design/tree/f24d98b05e2d7a5e68c2dedfe46e5b7173f50118).\n\n## 0. Project style')
  elif id=='P403':
   s=change(s,'https://unpkg.com/@antv/infographic@latest/dist/infographic.min.js','./vendor/infographic-0.2.20.min.js')
   s+='\n\n## Reproducible local renderer\n\nThe reviewed source package is @antv/infographic0.2.20 at commit5ae0d9394ac6280cb688eb4b4345881e291b9209. Commission its exact compatible immutable package/bundle and dependency integrity before rendering; retain the lock and MIT notice. Copy the verified local bundle to the referenced vendor path and use local rights-cleared icons/fonts/assets. No unpkg/latest or implicit remote font/icon fetch is a reproducible offline artifact. Retain the original DSL, editable HTML/SVG export and source data. Reopen the actual export and independently reconcile labels, values and units.\n'

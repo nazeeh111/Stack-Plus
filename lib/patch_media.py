@@ -1,5 +1,5 @@
 """Selected media expertise ports; editable source and requested final artifact control."""
-import pathlib,re,json,hashlib,difflib
+import pathlib,re,json,hashlib,difflib,shutil
 P=pathlib.Path
 PRIVACY_BOUNDARY='''## Native media client admission
 
@@ -12,6 +12,20 @@ Cloud, sign-in, provider and bundled-audio examples below retain upstream method
 UNADMITTED='UNADMITTED media client: credential discovery is disabled; use an admitted native/local route.'
 
 REMOTION_ROUTER = P('packages/skills/skills/remotion-best-practices/SKILL.md')
+
+
+def include_map_techniques(source, out):
+    """Keep the assets, examples and guides of each selected map technique together."""
+    techniques = out / REMOTION_ROUTER.parent.parent / 'remotion-maps/techniques'
+    for guide in techniques.glob('*/TECHNIQUE.md'):
+        original = source / guide.parent.relative_to(out)
+        for file in original.rglob('*'):
+            if file.is_symlink():
+                raise ValueError(f'Linked Remotion technique input needs review: {file}')
+            target = guide.parent / file.relative_to(original)
+            if file.is_file() and not target.exists():
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(file, target)
 
 
 def finalize_remotion_router(source, out, spec):

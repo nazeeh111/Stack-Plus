@@ -46,6 +46,11 @@ class RemotionRouting(unittest.TestCase):
                         self.assertFalse(router.exists())
                         self.assertFalse(record.exists())
                         continue
+                    techniques = REMOTION_ROUTER.parent.parent / 'remotion-maps/techniques'
+                    for source_file in (SOURCE / techniques).rglob('*'):
+                        if source_file.is_file():
+                            relative = source_file.relative_to(SOURCE)
+                            self.assertEqual((out / relative).read_bytes(), source_file.read_bytes(), str(relative))
                     routed.add(leaf)
                     data = router.read_bytes()
                     self.assertNotIn(b'such as trimming, cropping videos', data)

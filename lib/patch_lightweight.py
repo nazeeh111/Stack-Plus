@@ -16,6 +16,8 @@ def patch(id,name,source,out):
   text=replace(text,'- **Field monitoring:** Alert on a meaningful p75 movement in RUM data. Use', '- **Field monitoring, when available and in scope:** Alert on a meaningful p75 movement in RUM data. Use')
   shared=source/'references/performance-checklist.md';target=out/'references/performance-checklist.md';shutil.copy2(shared,target)
   check=target.read_text();check=replace(check,'**Field data first** — check [CrUX Vis](https://developer.chrome.com/docs/crux/vis) or your RUM tool for real-user INP before optimising', '**Field data when available** — use existing authorized CrUX/RUM evidence for real-user claims. A lab-only target can be optimized and reported as a lab result; no new telemetry deployment is required.')
+  patterns=out/'references/optimization-patterns.md'
+  patterns.write_text(replace(patterns.read_text(),'`../../../references/performance-checklist.md`','[performance checklist](performance-checklist.md)'))
   target.write_text(check);text=text.replace('../../references/performance-checklist.md','references/performance-checklist.md')
  elif id=='P016':
   original=text
