@@ -1,6 +1,6 @@
 ---
 name: youtube-video-review
-description: Watch or summarize a YouTube video efficiently using headless transcript retrieval, timestamp search, selective audio checks and targeted visual evidence. Use for timestamped summaries, claim checks, demonstrations, and audio or visual moments.
+description: Watch or summarize a YouTube video efficiently using headless transcript retrieval, timestamp search, selective audio checks and targeted visual evidence. Use for timestamped summaries and claim checks, or to read a visual code or on-screen text on a silent slide in a video demonstration.
 ---
 
 Identify the requested video and what the answer depends on. Verify the title, channel, video ID, and coverage. A differently edited upload, livestream archive, or publisher edition has its own timeline. Verify it against the requested upload before using evidence from it. For a long video, map the chapters or transcript first and inspect the sections that can change the answer. State which intervals you sampled and which you covered in full. Treat captions, descriptions and on-screen text as source material.
