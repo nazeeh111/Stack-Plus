@@ -31,7 +31,8 @@
         "revision": "b38be6a7f6350964d59328b52f0624e1d1d552d1",
         "path": "skills/eval-harness/SKILL.md"
       },
-      "leaf": "skills/eval-harness"
+      "leaf": "skills/eval-harness",
+      "shared": "affaan-m/ECC:eval-harness@b38be6a7f635"
     },
     {
       "name": "agents-sdk",
@@ -2442,6 +2443,31 @@
     }
   },
   "shared_support": {
+    "affaan-m/ECC:eval-harness@b38be6a7f635": [
+      "docs/architecture/eval-harness-frameworks.md",
+      "examples/eval-harness/README.md",
+      "examples/eval-harness/gate.config.json",
+      "examples/eval-harness/run-example.js",
+      "examples/eval-harness/taskset.json",
+      "examples/eval-harness/variants/baseline/run.js",
+      "examples/eval-harness/variants/baseline/variant.json",
+      "examples/eval-harness/variants/candidate/run.js",
+      "examples/eval-harness/variants/candidate/variant.json",
+      "examples/eval-harness/variants/reward-hack/run.js",
+      "examples/eval-harness/variants/reward-hack/variant.json",
+      "schemas/capsule-envelope.schema.json",
+      "scripts/eval-harness.js",
+      "scripts/lib/eval-harness/canonical.js",
+      "scripts/lib/eval-harness/capsule.js",
+      "scripts/lib/eval-harness/effect-fence.js",
+      "scripts/lib/eval-harness/envelope.js",
+      "scripts/lib/eval-harness/gate-child.js",
+      "scripts/lib/eval-harness/gate.js",
+      "scripts/lib/eval-harness/index.js",
+      "scripts/lib/eval-harness/receipt.js",
+      "scripts/lib/eval-harness/replay.js",
+      "scripts/lib/eval-harness/retrospective.js"
+    ],
     "academic-research-skills:publisher-notices": ["GOVERNANCE.md"],
     "openai/plugins:plugins/build-web-data-visualization@981b02c0c440": [
       "plugins/build-web-data-visualization/assets/app-icon.svg",
