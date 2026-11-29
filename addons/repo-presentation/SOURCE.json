@@ -1,0 +1,32 @@
+{
+  "kind": "authored-native-method",
+  "license": "MIT",
+  "source_path": "addons/repo-presentation",
+  "reference_sources": [
+    {
+      "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes",
+      "use": "GitHub README selection, rendering and relative links"
+    },
+    {
+      "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/classifying-your-repository-with-topics",
+      "use": "About topics and their discovery rules"
+    },
+    {
+      "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/customizing-your-repositorys-social-media-preview",
+      "use": "Repository share-card settings and image requirements"
+    },
+    {
+      "url": "https://opensource.guide/starting-a-project/#naming-and-branding-your-project",
+      "use": "Open-source project naming and branding guidance"
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html",
+      "use": "Accessibility and narrow-layout guidance"
+    },
+    {
+      "url": "https://ogp.me/",
+      "use": "Open Graph metadata and image verification"
+    }
+  ],
+  "installed_runtimes_or_services": []
+}

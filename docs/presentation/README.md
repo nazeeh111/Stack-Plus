@@ -42,3 +42,7 @@ seven-character revision is the prefix of the full `show.json` revision.
 The rights label covers the two selected source paths only. The original
 vector artwork uses system fonts and is distributed under the repository's
 [MIT license](../../LICENSE). No upstream artwork or font files are bundled.
+
+## Repository share card
+
+[Stack+ social preview](social-preview.png) depicts a project starting with Skill 01, changing course, and checking the result. The dashed branch represents the previous plan. To rebuild the PNG on a Mac, run `swift docs/presentation/render-social-preview.swift` from the repository root. The export is 1280 × 640.

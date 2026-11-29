@@ -1,47 +1,47 @@
 # Stack+
 
-Stack+ gives a Codex or OpenCode project one entry point for work that can change as you go. Select **01** and describe the result you need. A small edit can go straight to its check. For a larger task, the lead can combine project tools and specialist methods, revise the workflow when new evidence arrives, and verify the finished artifact where you’ll use it.
+**Change the plan. Keep the work.** Stack+ helps Codex and OpenCode adapt as requirements change. Select the **01** skill once in a project chat. Stack+ can bring in relevant tools, revise the approach, and check the finished result against the new requirements.
 
-<a name="opencode"></a><a name="use-it-in-a-project"></a>
+**[Rehearse setup on a Mac](docs/ONBOARDING.md#try-the-installation-and-its-rollback)** · [See a two-turn example](#a-change-of-plan-worked-through) · [Browse the skill catalog](docs/stackplus-selections.md)
 
-| In Codex | In OpenCode |
-| --- | --- |
-| Select `$01` once in the chat. | Select `@01` once in the chat. |
-
-Follow-ups keep the selection. Say **turn 01 off** to end it. A fresh chat starts independently. [Installation guide](docs/ONBOARDING.md) · [Method catalog](docs/stackplus-selections.md) · [OpenCode guide](docs/OPENCODE.md)
-
-<a name="explore-before-installing"></a>
+<a name="opencode"></a><a name="use-it-in-a-project"></a><a name="explore-before-installing"></a>
 
 ## Install on a Mac
 
-With Git, Python 3.11 or newer, and an existing Codex or OpenCode installation, clone the toolkit.
+You'll need Git, Python 3.11 or newer, and an existing Codex or OpenCode installation.
 
 ```sh
 git clone https://github.com/nazeeh111/Stack-Plus.git
 cd Stack-Plus
 ```
 
-For a new shared skill root, run `python3 native_setup.py install --only 01`. If you already have a skill collection, follow the rehearsal in the installation guide before changing your selection. The installer prints the rollback path. [Rehearse the installation](docs/ONBOARDING.md) · [Restore a prior setup](docs/RESTORE.md)
+[Rehearse in a disposable home](docs/ONBOARDING.md#try-the-installation-and-its-rollback) first. The rehearsal profile should list exactly one skill, `01`, and gives you a rollback command. When you're ready, [install into your own setup](docs/ONBOARDING.md#use-it-in-your-project). If you have existing skills, review the replacement and backup guidance before changing your selection.
+
+In a project chat, select **`$01` in Codex** or **`@01` in OpenCode** and describe the result you want. Follow-ups retain the selection in that chat. Say **turn 01 off** to end it. [OpenCode setup and compatibility](docs/OPENCODE.md) · [Restore a prior setup](docs/RESTORE.md)
 
 <a name="first-unfamiliar-task"></a><a name="what-changes-when-the-goal-changes"></a>
 
 ## A change of plan, worked through
 
-In a release-planning exercise, the lead filed a $100 dispatch. Operations then required the equipment to be ready for the public by **09:32**. The replacement project method put the original crew’s ready time at 09:50. Wren could be ready at 09:30 for $125.
+In a synthetic release-planning exercise, the agent first files a **\$100 dispatch**. A follow-up changes the requirement: the equipment now has to be ready for the public by **09:32**. The original option would be ready at 09:50. The revised handoff preserves the filed dispatch, identifies a **\$125 option ready at 09:30**, and holds the booking until there is signed evidence.
 
-The crucial detail was a missing signature. The handoff kept the filed dispatch intact and named Wren as the lowest-cost backup crew that could meet the deadline. The reproducible fixture checks that a valid signature releases the booking and that a later change invalidates the sign-off. [Run the acceptance case](evals/01/acceptance-handoff/README.md) · [See the measured comparison](evals/01/outcome-bench/README.md)
+[Run the acceptance case](evals/01/acceptance-handoff/README.md) to see what allows release and why changing the evidence invalidates sign-off. [See the separate Stack+ vs. plain-chat benchmark](evals/01/outcome-bench/RESULTS.md).
 
 <a name="discovery-and-recovery-design"></a><a name="optional-additions"></a><a name="on-demand-routes"></a><a name="local-runtime-operations"></a><a name="correctable-knowledge-and-handoffs"></a><a name="where-the-expertise-comes-from"></a>
 
 ## Working with the toolkit
 
-| What you want to do | Where to start |
+| If you want to… | Start here |
 | --- | --- |
-| Find a method for a project | Browse the 222-method catalog or stage a single selection. Project overrides, opt-ins, and explicit disables govern discovery. [Discovery and staging](docs/stackplus-selections.md) |
-| Check a consequential handoff | Give an independent reviewer the requirements and artifact, then resolve differences against the evidence. [Elephant–Goldfish review](docs/STACKPLUS-REVIEW.md) |
-| Resume work with the evidence intact | Keep working files in the project and link durable decisions from the project’s owning note. [Knowledge integration](integrations/knowledge-continuity/README.md) |
-| Verify the behavior yourself | Run the changed-goal fixture, try a method introduced mid-chat, or inspect the runtime commands. [Behavior checks](evals/01/README.md) · [Mid-chat discovery](evals/01/late-method/README.md) · [Registry commands](docs/REGISTRY.md) |
+| Find or stage a specialist skill | [Browse the catalog](docs/stackplus-selections.md) or [audit a GitHub repo's presentation](addons/repo-presentation/SKILL.md). Project scope and permissions govern discovery. |
+| Verify a project handoff | [Review the requirements and artifact independently](docs/STACKPLUS-REVIEW.md). |
+| Resume a project with earlier evidence | [Connect the project's decisions and open actions to its owning note](integrations/knowledge-continuity/README.md). |
+| Inspect the behavior yourself | [Run the behavior checks](evals/01/README.md) or [try the two-turn skill discovery exercise](evals/01/late-method/README.md). |
 
 <a name="install-on-a-mac-1"></a><a name="roll-back-from-terminal"></a><a name="verification-and-supported-scope"></a><a name="redistribution"></a>
 
-Stack+ is MIT-licensed. Bundled third-party materials retain their own licenses. [License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+## Help and license
+
+Report setup or behavior problems in [GitHub Issues](https://github.com/nazeeh111/Stack-Plus/issues). Include your host, platform, Stack+ commit, and the smallest steps that reproduce the problem. Remove secrets and private project data from logs.
+
+Stack+ is [MIT-licensed](LICENSE). Bundled materials retain their [third-party licenses](THIRD_PARTY_NOTICES.md).

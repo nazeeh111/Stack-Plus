@@ -1,6 +1,6 @@
 # Install Stack+ on a Mac
 
-Run these commands from the Stack+ checkout in Bash or zsh, using Git, Python 3.11 or newer, and an existing Codex or OpenCode installation. The portable default described here exposes one skill called 01. The 222 selected methods have their own discovery and activation scopes. [Browse selections](stackplus-selections.md)
+Run these commands from the Stack+ checkout in Bash or zsh, using Git, Python 3.11 or newer, and an existing Codex or OpenCode installation. The portable default described here exposes one skill called 01. The 223 selected methods have their own discovery and activation scopes. [Browse selections](stackplus-selections.md)
 
 <a name="1-rehearse-the-one-skill-selection"></a><a name="2-try-one-skill-in-a-separate-home"></a>
 
@@ -15,7 +15,7 @@ python3 -m json.tool "$preview/state/native-profile.json"
 "$preview/state/rollback.sh"
 ```
 
-The profile's `names` field should contain exactly `01`. Running the printed rollback helper restores this disposable home. To rehearse another selection, use a new preview directory and the exact flags you plan to apply.
+The profile should show `"names": ["01"]`. Running the printed rollback helper restores this disposable home. To rehearse another selection, use a new preview directory and the exact flags you plan to apply.
 
 <a name="3-choose-the-permanent-selection"></a>
 

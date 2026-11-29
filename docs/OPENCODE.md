@@ -4,7 +4,7 @@ For Stack+ project or on-demand discovery, run `stack+ find --host opencode "tec
 
 
 
-Install nstack's native skill collection first, then run:
+Install [Stack+’s shared 01 skill](ONBOARDING.md) first. For the optional OpenCode integration, run:
 
 ```sh
 python3 opencode_setup.py install

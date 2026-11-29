@@ -12,7 +12,7 @@ NAMES=('ui-design-hallmark','pixel-art-effects','design-specification-workflow',
        'presentation-visual-design','iphone-mirroring-automation',
        'agent-ui-streaming','typed-graph-workflows',
        'causal-and-temporal-validation','computational-photonics-verification','production-observability-release','quantum-error-correction','signal-and-control-verification',
-       'design-library-selection','conjecture-research','youtube-video-review')
+       'design-library-selection','conjecture-research','youtube-video-review','repo-presentation')
 
 class SpecialistRestore(unittest.TestCase):
     def test_01_profile_keeps_specialists_on_demand(self):
