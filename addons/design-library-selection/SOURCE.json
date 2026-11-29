@@ -1,0 +1,30 @@
+{
+  "kind": "authored-native-method",
+  "license": "MIT for authored method; bundled and linked works retain their own terms",
+  "source_path": "addons/design-library-selection",
+  "reference_sources": [
+    {
+      "repository": "lucasmarkes/hairline",
+      "revision": "37d2e78dcb333ab30c3338e28ed4a690364ea014",
+      "license": "MIT",
+      "use": "Selected design and authoring references"
+    },
+    {
+      "repository": "vercel/geist-font",
+      "revision": "ef2597cfc42f4797676df105517ccc0a1cfa6569",
+      "license": "OFL-1.1",
+      "use": "Bundled font assets and license with upstream archive digests"
+    },
+    {
+      "repository": "higgsfield-ai/higgsfield-video-engineer",
+      "revision": "082bfd7b7b0b863799fa9afcdfeb3e84ba72e015",
+      "license": "MIT",
+      "use": "Reference dependency for the authored local video example"
+    },
+    {
+      "url": "https://www.w3.org/TR/2024/REC-WCAG22-20241212/",
+      "use": "Accessibility reference"
+    }
+  ],
+  "installed_runtimes_or_services": []
+}

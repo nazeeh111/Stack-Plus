@@ -349,6 +349,31 @@
       }
     },
     {
+      "name": "conjecture-research",
+      "scope": "On demand",
+      "checkout_bundle": "addons/conjecture-research",
+      "reference_sources": [
+        {
+          "repository": "leanprover/lean4",
+          "revision": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+          "use": "Lean 4.36.0 toolchain used by the optional starter"
+        },
+        {
+          "repository": "leanprover-community/mathlib4",
+          "revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+          "use": "Pinned optional starter dependency"
+        },
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/main/CONTRIBUTING.md",
+          "use": "Reference for conjecture and proof status metadata; no code imported"
+        },
+        {
+          "url": "https://lean-lang.org/doc/reference/latest/ValidatingProofs/",
+          "use": "Proof validation and axiom audit guidance"
+        }
+      ]
+    },
+    {
       "name": "content-strategy",
       "scope": "On demand",
       "source": {
@@ -439,6 +464,35 @@
         "revision": "7554a51f5d3002ba90308d39701b586f5a9b962e",
         "path": "README.md"
       }
+    },
+    {
+      "name": "design-library-selection",
+      "scope": "On demand",
+      "checkout_bundle": "addons/design-library-selection",
+      "reference_sources": [
+        {
+          "repository": "lucasmarkes/hairline",
+          "revision": "37d2e78dcb333ab30c3338e28ed4a690364ea014",
+          "license": "MIT",
+          "use": "Selected design and authoring references"
+        },
+        {
+          "repository": "vercel/geist-font",
+          "revision": "ef2597cfc42f4797676df105517ccc0a1cfa6569",
+          "license": "OFL-1.1",
+          "use": "Bundled font assets and license with upstream archive digests"
+        },
+        {
+          "repository": "higgsfield-ai/higgsfield-video-engineer",
+          "revision": "082bfd7b7b0b863799fa9afcdfeb3e84ba72e015",
+          "license": "MIT",
+          "use": "Reference dependency for the authored local video example"
+        },
+        {
+          "url": "https://www.w3.org/TR/2024/REC-WCAG22-20241212/",
+          "use": "Accessibility reference"
+        }
+      ]
     },
     {
       "name": "design-specification-workflow",

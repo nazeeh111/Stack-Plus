@@ -2,7 +2,7 @@
 
 Select **01** once in a conversation and describe the finished outcome. The lead can use the host’s enabled skills and tools, look for a technique inside supporting files, and try an additional method when it could change the result. Elephant–Goldfish also works directly through `./stack+ review`. Existing grants and project-specific constraints apply throughout.
 
-[The selection catalog](../registry/stackplus-selections.json) lists 219 methods and their intended scopes, plus 15 skill identities managed by their hosts. A source record gives the originating repository, commit and path. A checked-in adaptation identifies its directory in this checkout. Files shipped by a third party retain their own license and notices. Host-provided tools, account connections, large runtimes, project data and physical instruments have their own installation and access requirements.
+[The selection catalog](../registry/stackplus-selections.json) lists 221 methods and their intended scopes, plus 15 skill identities managed by their hosts. A source record gives the originating repository, commit and path. A checked-in adaptation identifies its directory in this checkout. Files shipped by a third party retain their own license and notices. Host-provided tools, account connections, large runtimes, project data and physical instruments have their own installation and access requirements.
 
 ## Choose and stage one method
 
@@ -40,7 +40,7 @@ The staging routes use one normal source of truth per method:
 
 The result has a `bundle/skills/NAME` entry, its `bundle/package/` material, and a `bundle/bundle.json` receipt with its source, scope and per-file digests. The instructions can be inspected without executing anything in the downloaded bundle. Five methods have outcome-oriented descriptions that retain their existing native IDs. A publisher bundle can require an application, service or library for an actual operation. Check that operation against the project’s data in its consuming interface.
 
-The catalog records the selected source and intended activation. Earlier broader profiles retain their original compatibility paths. The 219-method catalog is an on-demand library. Only deliberately chosen project or recurring entries belong in a host’s native list.
+The catalog records the selected source and intended activation. Earlier broader profiles retain their original compatibility paths. The 221-method catalog is an on-demand library. Only deliberately chosen project or recurring entries belong in a host’s native list.
 
 The release check built the 122 base methods together in a clean temporary home, staged the 23 checked-in bundles, and compared every selected Git file for the 74 direct leaves against twelve publisher revisions. A representative assembly package also ran its shared command and produced a handoff whose placement CSV was reopened independently. The [late-method evaluation](../evals/01/late-method/README.md) exercises a separate question: what happens to the completed work when a skill becomes useful after the first turn?
 

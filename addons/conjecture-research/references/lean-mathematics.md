@@ -1,0 +1,11 @@
+# Proving mathematics in Lean
+
+Use the project's `lean-toolchain`, Lake configuration and lockfile. On a Stack+ Mac, `stack+ tools lake` locates the launcher. If this project opts into the managed method, `stack+ project enable lean-proof` exposes the complete proof workflow here. Respect an existing project override. For an informal question, use Lean only when formal verification serves the requested result.
+
+Write the target type from the mathematical claim before searching for lemmas. Preserve the domain, quantifiers, hypotheses and exact conclusion. For example, subtraction in the natural numbers truncates at zero. Changing the domain to integers can change a true claim into a false one.
+
+For algebra, analysis or number theory, inspect the project's mathlib pin and imports. Use `#check` on candidate results, inspect their types, and try `exact?` or `apply?` in the local proof context. Select the narrowest existing import that supplies the theorem or tactic. For a new mathlib project, match the Lean toolchain to the chosen mathlib revision, commit the Lake manifest, and use the project's compatible compiled cache. A bare Lean process can succeed on a core theorem while failing to load mathlib. Compile the intended import through `lake env lean` to check availability. [Official project setup](https://leanprover-community.github.io/install/project.html)
+
+Build the proof module, then compile a separate acceptance module that applies its exported theorem at the independently written type. Inspect `#print axioms` for transitive placeholders or unapproved assumptions. For delicate bounds, add a nearby false statement or a concrete counterexample that exercises the disputed hypothesis. The installed method's proof-acceptance reference gives the exporter and independent-kernel procedure. Retain the editable Lean source, pins, checker output and any honest remaining assumptions.
+
+The [mathlib starter](mathlib-starter/lakefile.toml) is a tested Lean 4.36.0 example. For a fresh project, copy the starter directory, obtain its pinned Lake dependencies and compatible mathlib cache, then run `lake build OddPrimes` and `lake env lean -DwarningAsError=true OddPrimesCheck.lean`. It proves that an odd prime exists above every natural bound. For existing projects, retain their own dependency versions.

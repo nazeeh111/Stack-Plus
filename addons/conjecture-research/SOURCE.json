@@ -1,0 +1,26 @@
+{
+  "kind": "authored-native-method",
+  "license": "MIT for authored method; bundled and linked works retain their own terms",
+  "source_path": "addons/conjecture-research",
+  "reference_sources": [
+    {
+      "repository": "leanprover/lean4",
+      "revision": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+      "use": "Lean 4.36.0 toolchain used by the optional starter"
+    },
+    {
+      "repository": "leanprover-community/mathlib4",
+      "revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "use": "Pinned optional starter dependency"
+    },
+    {
+      "url": "https://github.com/google-deepmind/formal-conjectures/blob/main/CONTRIBUTING.md",
+      "use": "Reference for conjecture and proof status metadata; no code imported"
+    },
+    {
+      "url": "https://lean-lang.org/doc/reference/latest/ValidatingProofs/",
+      "use": "Proof validation and axiom audit guidance"
+    }
+  ],
+  "installed_runtimes_or_services": []
+}

@@ -1,0 +1,92 @@
+{
+  "hairline": {
+    "source": "https://github.com/lucasmarkes/hairline/tree/37d2e78dcb333ab30c3338e28ed4a690364ea014",
+    "archive": "https://codeload.github.com/lucasmarkes/hairline/tar.gz/37d2e78dcb333ab30c3338e28ed4a690364ea014",
+    "version": "0.5.1",
+    "archive_sha256": "3dd1e302601258792637a5261900935fc12c1b050ce8ebf8a6a0585de4fc1a2b"
+  },
+  "geist": {
+    "source": "https://github.com/vercel/geist-font/tree/ef2597cfc42f4797676df105517ccc0a1cfa6569",
+    "archive": "https://registry.npmjs.org/geist/-/geist-1.9.2.tgz",
+    "version": "1.9.2",
+    "archive_sha512": "sha512-UU1x2q5Khob0+i4csFvXk1Ki4DePdu7xISuXyEcj1tzQMg64oN7Kbuy4e5z5QhcUWbbvOMJNs3ZxYQqpsEMV3w=="
+  },
+  "assets": {
+    "hairline/LICENSE": {
+      "member": "hairline-37d2e78dcb333ab30c3338e28ed4a690364ea014/LICENSE",
+      "sha256": "948d56f0bc8c383c04c453136dcfb78407f97de65ff8bb4fabff2b79ddd17f59"
+    },
+    "hairline/hairline-adopt/METHOD.md": {
+      "member": "hairline-37d2e78dcb333ab30c3338e28ed4a690364ea014/skills/hairline-adopt/SKILL.md",
+      "sha256": "0b53d688ce047d5bcca29fe4d2ae3d834ed4b9ff5100c02de72e7e4913404f42"
+    },
+    "hairline/hairline-create/METHOD.md": {
+      "member": "hairline-37d2e78dcb333ab30c3338e28ed4a690364ea014/skills/hairline-create/SKILL.md",
+      "sha256": "8675ceec106ec227aec00cd6a4ec883333e1acc16da5cc96e8e10a3c758ea841"
+    },
+    "hairline/hairline-create/bench.html": {
+      "member": "hairline-37d2e78dcb333ab30c3338e28ed4a690364ea014/skills/hairline-create/bench.html",
+      "sha256": "0870fd54e137be0f7635cd309b48a4703a791cfca5915bf22d46b941ebc33278"
+    },
+    "hairline/hairline-create/build.mjs": {
+      "member": "hairline-37d2e78dcb333ab30c3338e28ed4a690364ea014/skills/hairline-create/build.mjs",
+      "sha256": "7907c722890a9758ed4b479e819f9f8c12b9df3c4a59fa050577b235eee233e7"
+    },
+    "hairline/hairline-create/concepts.md": {
+      "member": "hairline-37d2e78dcb333ab30c3338e28ed4a690364ea014/skills/hairline-create/concepts.md",
+      "sha256": "af001b0859cb98cfaeb6411dd6a7d815bfde5a9a107954b9aec31b2daeae0d63"
+    },
+    "hairline/hairline-create/examples/riffle.js": {
+      "member": "hairline-37d2e78dcb333ab30c3338e28ed4a690364ea014/skills/hairline-create/examples/riffle.js",
+      "sha256": "f54ee2de62ac4161291dfd0f4c2cb6646e1289adb286cecad23a7356d97cc4d1"
+    },
+    "hairline/hairline-create/examples/terrain.js": {
+      "member": "hairline-37d2e78dcb333ab30c3338e28ed4a690364ea014/skills/hairline-create/examples/terrain.js",
+      "sha256": "7755307a1ddb023ed7e119c5c89e549116f1068f0c0a15b96e692fed5e93014b"
+    },
+    "hairline/hairline-create/kernel.js": {
+      "member": "hairline-37d2e78dcb333ab30c3338e28ed4a690364ea014/skills/hairline-create/kernel.js",
+      "sha256": "47ebec7647174e04e4f59c0305277c2a1dab83a763676946b17fa1694e7952fe"
+    },
+    "hairline/hairline-create/look.md": {
+      "member": "hairline-37d2e78dcb333ab30c3338e28ed4a690364ea014/skills/hairline-create/look.md",
+      "sha256": "72e44b7c373284fa6aca2f83dd405230c8680af018a4801d2f1869cd13375eaf"
+    },
+    "hairline/hairline-create/look.mjs": {
+      "member": "hairline-37d2e78dcb333ab30c3338e28ed4a690364ea014/skills/hairline-create/look.mjs",
+      "sha256": "4a41ef266614928095655cb914ceb5cc74d1dc0fff05c8a72741558cfce4afaa"
+    },
+    "hairline/hairline-create/read.mjs": {
+      "member": "hairline-37d2e78dcb333ab30c3338e28ed4a690364ea014/skills/hairline-create/read.mjs",
+      "sha256": "68c59af73d978279b2ec8c8ae59ea7654aee472337c6000b674dfd7e77be1d4f"
+    },
+    "hairline/hairline-create/rules.md": {
+      "member": "hairline-37d2e78dcb333ab30c3338e28ed4a690364ea014/skills/hairline-create/rules.md",
+      "sha256": "01c7880d75beac8bb222519c10bda4d44151bdfc17d07563b9b8e2d19fc7de09"
+    },
+    "hairline/hairline-create/source.md": {
+      "member": "hairline-37d2e78dcb333ab30c3338e28ed4a690364ea014/skills/hairline-create/source.md",
+      "sha256": "edbc8ec2ce1a04a70cdcb46de9cbc19d6db52541c8dc9b90e5d721924974b8f7"
+    },
+    "hairline/hairline-create/validate.mjs": {
+      "member": "hairline-37d2e78dcb333ab30c3338e28ed4a690364ea014/skills/hairline-create/validate.mjs",
+      "sha256": "a60ad12271cdf3faf0ee4b84131d2474481ab9196360956ba8383c17928378ff"
+    },
+    "geist/LICENSE.txt": {
+      "member": "package/LICENSE.txt",
+      "sha256": "930853ee1daa68554d9e35c8a9175affb74f699fad9a5da6ee5ebe76379d9137"
+    },
+    "geist/Geist-Variable.woff2": {
+      "member": "package/dist/fonts/geist-sans/Geist-Variable.woff2",
+      "sha256": "3626eba547294501c8a4d662c7d9ea3b49734409a4c5a1ccf12fa86429b1687e"
+    },
+    "geist/GeistMono-Variable.woff2": {
+      "member": "package/dist/fonts/geist-mono/GeistMono-Variable.woff2",
+      "sha256": "5d93ee62680bbec1abc5405c2658311f9396f6f9a821ef8551ec463887e600d4"
+    },
+    "geist/GeistSerifVF.woff2": {
+      "member": "package/dist/fonts/geist-serif/GeistSerifVF.woff2",
+      "sha256": "022e59b139ab2ce6962d91fe08539ea9e5f4a734d1bdffbf6fbbb9bc46921e96"
+    }
+  }
+}

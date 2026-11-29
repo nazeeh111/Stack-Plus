@@ -22,6 +22,27 @@ class SelectedCatalogTests(unittest.TestCase):
             if "checkout_bundle" in row:
                 self.assertTrue((catalog.ROOT/row["checkout_bundle"]/"SKILL.md").is_file())
 
+    def test_authored_standalone_methods_stage_complete_readable_packages(self):
+        data = json.loads(catalog.CATALOG.read_text())
+        rows = {row["name"]: row for row in data["methods"]}
+        with tempfile.TemporaryDirectory() as temporary:
+            work = Path(temporary).resolve()
+            for name in ("conjecture-research", "design-library-selection"):
+                with self.subTest(name=name):
+                    row = rows[name]
+                    self.assertEqual(row["scope"], "On demand")
+                    origin = catalog.ROOT / row["checkout_bundle"]
+                    entry = catalog.stage(row, data, work / name, None)
+                    self.assertEqual((entry / "SKILL.md").read_bytes(), (origin / "SKILL.md").read_bytes())
+                    receipt = json.loads((work / name / "bundle/bundle.json").read_text())
+                    self.assertEqual(receipt["source"], row["checkout_bundle"])
+                    self.assertEqual(set(receipt["document_sha256"]), {
+                        file.relative_to(origin).as_posix() for file in origin.rglob("*") if file.is_file()
+                    })
+                    source = json.loads((entry / "SOURCE.json").read_text())
+                    self.assertEqual(source["reference_sources"], row["reference_sources"])
+                    self.assertEqual(source["installed_runtimes_or_services"], [])
+
     def test_pinned_method_includes_shared_file_and_preserves_existing_destination(self):
         with tempfile.TemporaryDirectory() as temporary:
             work = Path(temporary).resolve()
