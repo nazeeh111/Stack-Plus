@@ -140,6 +140,37 @@ def export_leaf(row, catalog, package, work, local):
     return package/leaf/"SKILL.md"
 
 
+SEO_HANDOFFS = {
+    "content-strategy": {
+        "For SEO audits, see seo-audit.":
+            "For technical SEO audits, check whether search engines can crawl and index the website.",
+        "- **seo-audit**: For technical SEO and on-page optimization":
+            "- For a technical SEO audit, use the project's audit method when available. "
+            "Otherwise inspect the affected URL's HTTP response, crawl rules, indexing directives "
+            "and visible content. Check indexing in the owner's search console when accessible.",
+    },
+    "analytics": {
+        "- **seo-audit**: For organic traffic analysis":
+            "- For organic search traffic, compare search-console clicks and impressions with "
+            "landing-page analytics for the same pages and dates.",
+    },
+}
+
+
+def bind_seo_handoffs(name, entry):
+    """Resolve the pinned publisher's handoffs in the selected installation."""
+    original = entry.read_text()
+    adapted = original
+    for previous, current in SEO_HANDOFFS[name].items():
+        if adapted.count(previous) == 1 and current not in adapted:
+            adapted = adapted.replace(previous, current)
+        elif previous in adapted or adapted.count(current) != 1:
+            raise ValueError(f"Review the changed SEO handoff in {name}")
+    if adapted != original:
+        entry.chmod(entry.stat().st_mode | 0o200)
+        entry.write_text(adapted)
+
+
 def apply_proof_acceptance(entry, reference):
     """Attach the selected Lean proof acceptance workflow to its upstream entry."""
     destination = entry.parent/"references/proof-acceptance.md"
@@ -214,6 +245,8 @@ def stage(row, catalog, destination, local):
         if adapted != raw:
             entry.chmod(entry.stat().st_mode | 0o200)
             entry.write_text(adapted)
+        if name in SEO_HANDOFFS:
+            bind_seo_handoffs(name, entry)
         if row.get("proof_acceptance"):
             apply_proof_acceptance(entry, ROOT/relative(row["proof_acceptance"]))
         (prepared/"skills").mkdir()

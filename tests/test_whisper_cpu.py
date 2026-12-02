@@ -6,7 +6,9 @@ import struct
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
+from unittest.mock import patch
 import wave
 
 MODULE = pathlib.Path(__file__).resolve().parents[1] / 'integrations/media-editing/whisper_cpu.py'
@@ -36,7 +38,7 @@ prefix=pathlib.Path(sys.argv[sys.argv.index('--output-file')+1])
 assert '--no-gpu' in sys.argv
 if mode=='timeout':
     (prefix.parent/'partial.txt').write_text('retained')
-    time.sleep(2)
+    time.sleep(30)
 if mode=='nothing':sys.exit(0)
 segments=[] if mode=='empty' else [{'text':' Hello', 'offsets':{'from':100,'to':900}, 'timestamps':{'from':'00:00:00,100','to':'00:00:00,900'}}]
 if mode=='outside':segments[0]['offsets']['to']=1100;segments[0]['timestamps']['to']='00:00:01,100'
@@ -185,9 +187,21 @@ m.transcribe({str(args['cli'])!r},{str(args['model'])!r},{str(args['source'])!r}
             self.invoke('backwardblank')
 
     def test_timeout_retains_partial_output_and_failed_receipt(self):
-        with self.assertRaises(__import__('subprocess').TimeoutExpired):
+        partial = self.root / 'run/partial.txt'
+
+        class ReadyProducer(subprocess.Popen):
+            def communicate(process, *args, **kwargs):
+                # Let the fixture produce its partial output before timing its real wait.
+                deadline = time.monotonic() + 30
+                while not (partial.is_file() and partial.read_bytes() == b'retained'):
+                    if process.poll() is not None or time.monotonic() >= deadline:
+                        raise AssertionError('Producer did not write its partial output')
+                    time.sleep(.01)
+                return super().communicate(*args, **kwargs)
+
+        with patch.object(subprocess, 'Popen', ReadyProducer), self.assertRaises(subprocess.TimeoutExpired):
             self.invoke('timeout', timeout=.15)
-        self.assertEqual((self.root / 'run/partial.txt').read_text(), 'retained')
+        self.assertEqual(partial.read_text(), 'retained')
         self.assertEqual(json.loads((self.root / 'run/RUN.json').read_text())['status'], 'failed')
 
 
