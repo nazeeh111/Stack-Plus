@@ -62,6 +62,32 @@ class SelectedCatalogTests(unittest.TestCase):
             for target in ("scripts/snapshot.mjs", "scripts/story.mjs", "examples/dashboard.html", "LICENSE"):
                 self.assertTrue((entry / target).is_file(), target)
 
+    def test_selected_marketing_handoffs(self):
+        examples = {
+            "content-strategy": (
+                "For SEO audits, see seo-audit.\n- **seo-audit**: For technical SEO and on-page optimization",
+                "indexing directives",
+            ),
+            "analytics": ("- **seo-audit**: For organic traffic analysis", "same pages and dates"),
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            entry = Path(directory) / "SKILL.md"
+            for name, (referrals, expected) in examples.items():
+                with self.subTest(name=name):
+                    entry.write_text("Unrelated text.\n" + referrals)
+                    catalog.bind_seo_handoffs(name, entry)
+                    bound = entry.read_bytes()
+                    self.assertTrue(bound.startswith(b"Unrelated text.\n"))
+                    self.assertIn(expected.encode(), bound)
+                    self.assertNotIn(b"seo-audit", bound)
+                    catalog.bind_seo_handoffs(name, entry)
+                    self.assertEqual(entry.read_bytes(), bound)
+                    changed = referrals.replace("seo-audit", "another-method")
+                    entry.write_text(changed)
+                    with self.assertRaisesRegex(ValueError, "Review the changed SEO handoff"):
+                        catalog.bind_seo_handoffs(name, entry)
+                    self.assertEqual(entry.read_text(), changed)
+
     def test_partial_publisher_bundle_link_destinations(self):
         with tempfile.TemporaryDirectory() as temporary:
             work = Path(temporary).resolve()
