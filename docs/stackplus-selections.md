@@ -30,7 +30,7 @@ mkdir -p "$project/.stackplus" "$project/.agents/skills"
 ln -s ../../.stackplus/review-pcba-package/bundle/skills/review-pcba-package "$project/.agents/skills/review-pcba-package"
 ```
 
-The explicit-only `reframe` method teaches source-verified vocabulary for a specific project and rewrites its brief. After staging it, select it by name in the host or use `./stack+ find --bundle reframe --explicit 'expert words'` for that request. Use `creative-reframing` when the intended result is an alternative approach.
+The explicit-only `reframe` method teaches source-verified vocabulary for a specific project and rewrites its brief. For native project selection, link the staged skill under `.agents/skills/reframe` for Codex or `.opencode/skills/reframe` for OpenCode. Select it by name in the host or use `./stack+ find --bundle reframe --explicit 'expert words'` for that request. Use `creative-reframing` when the intended result is an alternative approach.
 
 The new link exposes that one method in the project. Use the host’s normal skill inventory to check eligibility there. The assembly method can open its publisher’s shared workflow and run the referenced project tool. Routine requests can use their direct project operations. To revert this opt-in, unlink the one project link you created. A staged bundle can remain available for inspection. A later stage requires a new destination and preserves existing files.
 
