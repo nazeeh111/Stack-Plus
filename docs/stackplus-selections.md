@@ -2,7 +2,33 @@
 
 Select **01** once in a conversation and describe the finished outcome. The lead can use the host’s enabled skills and tools, look for a technique inside supporting files, and try an additional method when it could change the result. Elephant–Goldfish also works directly through `./stack+ review`. Existing grants and project-specific constraints apply throughout.
 
-[The selection catalog](../registry/stackplus-selections.json) lists 224 methods and their intended scopes, plus 15 skill identities managed by their hosts. A source record gives the originating repository, commit and path. A checked-in adaptation identifies its directory in this checkout. Files shipped by a third party retain their own license and notices. Host-provided tools, account connections, large runtimes, project data and physical instruments have their own installation and access requirements.
+[The selection catalog](../registry/stackplus-selections.json) lists 225 methods and their intended scopes, plus 15 skill identities managed by their hosts. A source record gives the originating repository, commit and path. A checked-in adaptation identifies its directory in this checkout. Files shipped by a third party retain their own license and notices. Host-provided tools, account connections, large runtimes, project data and physical instruments have their own installation and access requirements.
+
+## Run an X Factor investigation
+
+X Factor is a separate project for persistent research, replication, and independent verification. The following commands stage its pinned skill and runtime from the Stack+ checkout, then run the smoke test. [X Factor source](https://github.com/nazeeh111/X-Factor)
+
+```sh
+./stack+ selections x-factor --json
+./stack+ selections --stage x-factor ../x-factor-workspace
+cd ../x-factor-workspace/bundle/package
+./research --native --run research-runs/smoke 'Represent 42 as a sum of three integer cubes.'
+python3 xfactor.py report research-runs/smoke
+```
+
+The stage destination must be new. The Stack+ staging command uses Python 3.11 or newer. The staged X Factor workspace requires Python 3.10 or newer on macOS or Linux. The smoke test uses the shipped checker and should report `verified`.
+
+Open the staged `bundle/package` as the project in Codex and select `$x-factor` with your problem name, source link, or complete objective. In an existing chat, explicitly ask Codex to run the linked `.agents/skills/x-factor/SKILL.md` on that objective. With Stack+ already installed, run `stack+ find --bundle x-factor --json "persistent X Factor investigation"` from the staged project. Use `stack+ find --bundle x-factor --instructions --read MATCH_ID` to reopen the skill. Keep the skill with its sibling engine and keep the resulting research runs with that project.
+
+If your installed `stack+ find --help` lists `--root`, you can open the staged skill from a different project while honoring that project's skill rules:
+
+```sh
+stack+ find --project /absolute/path/to/caller-project \
+  --root /absolute/path/to/x-factor-workspace/bundle/package/.agents/skills \
+  --bundle x-factor --json "persistent X Factor investigation"
+```
+
+Reuse those scope options with `--instructions --read MATCH_ID` to open the match. Give the host the matched skill path and the objective explicitly. Choose the run collection in the project where you want its evidence to live.
 
 ## Choose and stage one method
 
@@ -38,11 +64,11 @@ The staging routes use one normal source of truth per method:
 
 - **122 base methods** use the public native builder, selecting the exact native ID in a temporary home. It applies the repository’s source-closure and naming adaptations.
 - **28 methods** copy a complete checked-in bundle. The defensive review methods use static source inspection and conventional project tests.
-- **74 publisher leaves** fetch an exact public Git commit and export the selected leaf, its declared shared support and available root notices. With a local Git object store, use `--source-checkout PATH` to select the pinned commit from it. Git may fetch missing objects in a partial clone. Reviewed links to unselected sibling methods and large publisher examples open their pinned source on GitHub.
+- **75 publisher leaves** fetch an exact public Git commit and export the selected leaf, its declared shared support and available root notices. With a local Git object store, use `--source-checkout PATH` to select the pinned commit from it. Git may fetch missing objects in a partial clone. Reviewed links to unselected sibling methods and large publisher examples open their pinned source on GitHub.
 
 The result has a `bundle/skills/NAME` entry, its `bundle/package/` material, and a `bundle/bundle.json` receipt with its source, scope and per-file digests. The instructions can be inspected without executing anything in the downloaded bundle. Selected methods have outcome-oriented descriptions that retain their existing native IDs. A publisher bundle can require an application, service or library for an actual operation. Check that operation against the project’s data in its consuming interface.
 
-The catalog records the selected source and intended activation. Earlier broader profiles retain their original compatibility paths. The 224-method catalog is an on-demand library. Only deliberately chosen project or recurring entries belong in a host’s native list.
+The catalog records the selected source and intended activation. Earlier broader profiles retain their original compatibility paths. The 225-method catalog is an on-demand library. Only deliberately chosen project or recurring entries belong in a host’s native list.
 
 To check the installed UI polish package, open its staged `SKILL.md`, follow `references/refs.md`, and open an example image from that guide. The bundle receipt records the digest of each file. A representative assembly package also ran its shared command and produced a handoff whose placement CSV was reopened independently. The [late-method evaluation](../evals/01/late-method/README.md) exercises a separate question: what happens to the completed work when a skill becomes useful after the first turn?
 
