@@ -1,0 +1,17 @@
+{
+  "repository": "cursor/plugins",
+  "revision": "ee0b0d82edfc0b352f78943a4703b7866d0f98e6",
+  "source_path": "pstack/skills/reframe/SKILL.md",
+  "license": "MIT",
+  "installation_adaptation": "The active entry adds OpenCode explicit-invocation metadata. A Codex policy sidecar also requires explicit selection. The method body is unchanged.",
+  "upstream_files": {
+    "LICENSE": {
+      "source_path": "pstack/LICENSE",
+      "sha256": "bc957ca6bee02792566a1a028d105e02e247c6e77cf057061674273da77b200e"
+    },
+    "upstream/ORIGINAL-SKILL.md": {
+      "source_path": "pstack/skills/reframe/SKILL.md",
+      "sha256": "1e2e8a11da838c9169dae6fb71257041cf4e91d58862d1629354648b9bd458f3"
+    }
+  }
+}

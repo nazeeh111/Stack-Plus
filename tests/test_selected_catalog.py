@@ -14,9 +14,9 @@ class SelectedCatalogTests(unittest.TestCase):
     def test_scoped_entries_are_source_bound(self):
         data = json.loads(catalog.CATALOG.read_text())
         names = [r["name"] for r in data["methods"]]
-        self.assertEqual(len(names), 223)
+        self.assertEqual(len(names), 224)
         self.assertEqual(Counter("checkout" if row.get("checkout_bundle") else "base" if row.get("native_base") else "leaf"
-                                 for row in data["methods"]), {"checkout": 27, "base": 122, "leaf": 74})
+                                 for row in data["methods"]), {"checkout": 28, "base": 122, "leaf": 74})
         self.assertEqual(len(names), len(set(names)))
         self.assertNotIn(data["explicit_lead"], names)
         for row in data["methods"]:
@@ -26,6 +26,23 @@ class SelectedCatalogTests(unittest.TestCase):
                 self.assertRegex(row["source"]["revision"], r"^[a-f0-9]{40}$")
             if "checkout_bundle" in row:
                 self.assertTrue((catalog.ROOT/row["checkout_bundle"]/"SKILL.md").is_file())
+
+    def test_reframe_stages_the_source_method_with_explicit_host_policies(self):
+        data = json.loads(catalog.CATALOG.read_text())
+        row = next(row for row in data["methods"] if row["name"] == "reframe")
+        self.assertEqual(row["scope"], "Explicit selection required")
+        with tempfile.TemporaryDirectory() as temporary:
+            entry = catalog.stage(row, data, Path(temporary) / "selected", None)
+            source = json.loads((entry / "SOURCE.json").read_text())
+            self.assertEqual(source["revision"], row["source"]["revision"])
+            for path, metadata in source["upstream_files"].items():
+                self.assertEqual(hashlib.sha256((entry / path).read_bytes()).hexdigest(), metadata["sha256"])
+            original = (entry / "upstream/ORIGINAL-SKILL.md").read_bytes()
+            marker = b"disable-model-invocation: true\n"
+            self.assertEqual(original.count(marker), 1)
+            self.assertEqual((entry / "SKILL.md").read_bytes(),
+                             original.replace(marker, marker + b"metadata:\n  opencode/autoinvoke: false\n"))
+            self.assertEqual((entry / "agents/openai.yaml").read_text(), "policy:\n  allow_implicit_invocation: false\n")
 
     def test_authored_standalone_methods_stage_complete_readable_packages(self):
         data = json.loads(catalog.CATALOG.read_text())

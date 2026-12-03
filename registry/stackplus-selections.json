@@ -1597,6 +1597,16 @@
       }
     },
     {
+      "name": "reframe",
+      "scope": "Explicit selection required",
+      "checkout_bundle": "addons/reframe",
+      "source": {
+        "repository": "cursor/plugins",
+        "revision": "ee0b0d82edfc0b352f78943a4703b7866d0f98e6",
+        "path": "pstack/skills/reframe/SKILL.md"
+      }
+    },
+    {
       "name": "remotion-animation-markup",
       "scope": "On demand",
       "native_base": true,
