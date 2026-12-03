@@ -18,7 +18,7 @@ python3 xfactor.py report research-runs/smoke
 
 The stage destination must be new. The Stack+ staging command uses Python 3.11 or newer. The staged X Factor workspace requires Python 3.10 or newer on macOS or Linux. The smoke test uses the shipped checker and should report `verified`.
 
-To use an existing model CLI, run `./research "Your question" --model YOUR_COMMAND` inside the staged package. For a first checked run, the [model connection guide](https://github.com/nazeeh111/X-Factor/blob/08be2d039523bd4097519575ed1657d1397cd4f0/docs/connect.md) includes a working tool and verifier.
+To use an existing model CLI, run `./research "Your question" --model YOUR_COMMAND` inside the staged package. For a first checked run, the [model connection guide](https://github.com/nazeeh111/X-Factor/blob/82e58ebf9e369b384d326ea6e836e493a1421dd1/docs/connect.md) includes a working tool and verifier.
 
 Open the staged `bundle/package` as the project in Codex and select `$x-factor` with your problem name, source link, or complete objective. In an existing chat, explicitly ask Codex to run the linked `.agents/skills/x-factor/SKILL.md` on that objective. With Stack+ already installed, run `stack+ find --bundle x-factor --json "persistent X Factor investigation"` from the staged project. Use `stack+ find --bundle x-factor --instructions --read MATCH_ID` to reopen the skill. Keep the skill with its sibling engine and keep the resulting research runs with that project.
 
