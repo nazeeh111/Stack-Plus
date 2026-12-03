@@ -6,7 +6,7 @@ Select **01** once in a conversation and describe the finished outcome. The lead
 
 ## Run an X Factor investigation
 
-X Factor is a separate project for persistent research, replication, and independent verification. The following commands stage its pinned skill and runtime from the Stack+ checkout, then run the smoke test. [X Factor source](https://github.com/nazeeh111/X-Factor)
+X Factor is a separate project for persistent research, replication, and independent verification. It asks when to deliver learning, keeps unattended jobs hands-off, and can export a navigable offline research notebook. The following commands stage its pinned skill and runtime from the Stack+ checkout, then run the smoke test. [X Factor source](https://github.com/nazeeh111/X-Factor)
 
 ```sh
 ./stack+ selections x-factor --json
