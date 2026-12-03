@@ -13,28 +13,65 @@ class PublisherTests(unittest.TestCase):
  def tearDown(self):n.STATE=self.old_state;self.t.cleanup()
  def test_publish_repeat_deactivate_and_unrelated(self):
   dest=n.publish(self.project,self.release);record=n.journal_paths(self.project)[0]/'activations.json';before=record.read_bytes();self.assertEqual(n.publish(self.project,self.release),dest);self.assertEqual(before,record.read_bytes());self.assertEqual(n.verify(self.project)['active'],['p011-obsidian-markdown']);other=self.root/'other';other.mkdir();self.assertEqual(n.verify(other)['active'],[]);n.deactivate(self.project,'p011-obsidian-markdown');self.assertFalse(P(dest).exists());self.assertTrue((self.release/'SKILL.md').exists())
- def test_project_finder_reads_owned_release_and_rechecks_its_seal(self):
+ def finder(self, **native_entries):
   with patch.object(sys, 'path', [str(n.ROOT/'addons/01/scripts'), *sys.path]):
    import project_find
-  dest = P(n.publish(self.project, self.release))
   parser = argparse.ArgumentParser()
   project_find.arguments(parser)
+  native = {path.resolve()/'SKILL.md': name for name, path in native_entries.items()}
   def find(*args):
    output = io.StringIO()
-   with contextlib.redirect_stdout(output):
+   with patch.object(project_find, 'codex_eligible', return_value=(native, (), set())), contextlib.redirect_stdout(output):
     project_find.run(parser.parse_args(['--project', str(self.project), *args]), n)
    return output.getvalue()
-  native = {self.release/'SKILL.md': 'fixture'}
-  with patch.object(project_find, 'codex_eligible', return_value=(native, (), set())):
-   match, = json.loads(find('--json', 'orchard'))
-   self.assertEqual(match['name'], 'fixture')
-   self.assertEqual(match['source']['repository'], 'kepano/obsidian-skills')
-   self.assertIn('Synthetic orchard vocabulary', find('--method', '--read', match['match_id']))
-   (self.release/'references/guide.md').write_text('changed support')
-   with self.assertRaisesRegex(ValueError, 'tampered'):
-    find('--method', '--read', match['match_id'])
-   dest.unlink()
-   self.assertEqual(json.loads(find('--json', 'orchard')), [])
+  return find
+
+ def test_project_finder_reads_owned_release_and_rechecks_its_seal(self):
+  dest = P(n.publish(self.project, self.release))
+  find = self.finder(fixture=dest)
+  match, = json.loads(find('--json', 'orchard'))
+  self.assertEqual(match['name'], 'fixture')
+  self.assertEqual(match['source']['repository'], 'kepano/obsidian-skills')
+  self.assertIn('Synthetic orchard vocabulary', find('--method', '--read', match['match_id']))
+  (self.release/'references/guide.md').write_text('changed support')
+  with self.assertRaisesRegex(ValueError, 'tampered'):
+   find('--method', '--read', match['match_id'])
+  dest.unlink()
+  self.assertEqual(json.loads(find('--json', 'orchard')), [])
+
+ def test_registered_alias_preserves_explicit_selection(self):
+  upstream = self.root/'source'
+  entry = upstream/'skills/mcp-dependency-review/SKILL.md'
+  entry.parent.mkdir(parents=True)
+  entry.write_text('---\nname: mcp-dependency-review\ndescription: Inspect dependency provenance.\n---\n')
+  (upstream/'LICENSE').write_text('Synthetic fixture license')
+  with patch.object(n, 'acquire', return_value=upstream):
+   release = n.build('P003', 'skills/mcp-dependency-review/SKILL.md')
+  dest = P(n.publish(self.project, release))
+  alias = dest.name
+  find = self.finder(**{alias: dest})
+  self.assertEqual(alias, 'p003-mcp-dependency-review')
+  self.assertEqual(json.loads(find('--json', 'provenance')), [])
+  self.assertEqual(json.loads(find('--bundle', alias, '--json', 'provenance')), [])
+  match, = json.loads(find('--bundle', alias, '--explicit', '--json', 'provenance'))
+  self.assertIn('Inspect dependency provenance.', find('--bundle', alias, '--explicit', '--method', '--read', match['match_id']))
+  with self.assertRaisesRegex(ValueError, 'unavailable or disabled'):
+   find('--bundle', alias, '--method', '--read', match['match_id'])
+
+ def test_other_publisher_revision_cannot_supply_shared_support(self):
+  with patch.object(sys, 'path', [str(n.ROOT/'addons/01/scripts'), *sys.path]):
+   import project_find
+  catalog, _ = project_find.staged_shelf.catalog(n)
+  source = n.leaf('L009', 'plugins/data-analytics/skills/validate-data/SKILL.md')
+  selected = catalog['validate-data']
+  self.assertNotEqual(selected['source']['revision'], source['revision'])
+  self.assertIn('shared', selected)
+  original = project_find.publisher_selection(catalog, source)
+  self.assertNotIn('shared', original)
+  self.assertEqual(original['source']['revision'], source['revision'])
+  exact = project_find.publisher_selection(catalog, {**source, 'revision': selected['source']['revision']})
+  self.assertEqual(exact['shared'], selected['shared'])
+
  def test_tamper_rejected(self):
   (self.release/'SKILL.md').write_text('tampered')
   with self.assertRaisesRegex(ValueError,'tampered'):n.publish(self.project,self.release)
