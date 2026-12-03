@@ -43,7 +43,7 @@ class DocumentTracking(unittest.TestCase):
 
     def test_legacy_nested_fingerprints_and_journal_resume(self):
         with tempfile.TemporaryDirectory() as folder:
-            root = Path(folder)
+            root = Path(folder).resolve()
             directory = root / 'documents'
             directory.mkdir()
             path = directory / 'file'
