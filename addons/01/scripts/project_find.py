@@ -186,18 +186,21 @@ def bundles(args, dirs, api):
                     continue
                 if selected_paths and instructions not in selected_paths:
                     continue
-                receipt = staged_shelf.package_for_entry(target,folder_name,dirs[-1],shelf_root,
-                                                         catalog.get(folder_name),read)
+                row = catalog.get(folder_name, {})
+                receipt = staged_shelf.package_for_entry(target,folder_name,dirs[-1],shelf_root,row,read)
                 if entry.is_symlink() and not receipt:
                     # The publisher's authoritative journal binds a project link to a sealed build.
                     owner = api.activation_rows(project).get(folder_name, {}) if api and rel == '.agents/skills' else {}
                     if owner.get('phase') != 'active' or str(target) != owner.get('target'):
                         continue
                     release = Path(owner['release'])
-                    receipt, _, _ = api.registered_release(release)
-                    if (receipt.get('name') != folder_name or receipt.get('content_sha256') != owner.get('content_sha256')
-                            or target != (release/receipt.get('entry_dir', '.')).resolve()):
+                    published, _, _ = api.registered_release(release)
+                    if (published['name'] != folder_name or published['content_sha256'] != owner.get('content_sha256')
+                            or target != (release/published.get('entry_dir', '.')).resolve()):
                         continue
+                    receipt = (target, release, published['files'], published['content_sha256'])
+                    row = {**row, 'source': {'repository': published['source_repository'],
+                                             'revision': published['revision'], 'path': published['source_path']}}
                 if (target/'.disabled').exists():
                     continue
                 try:
@@ -210,7 +213,7 @@ def bundles(args, dirs, api):
                     if explicit_only(target,meta,receipt) and not args.explicit:
                         continue
                     if receipt:
-                        if not staged_shelf.permits(catalog[folder_name]['scope'],True,bool(args.bundle),args.explicit):
+                        if 'scope' in row and not staged_shelf.permits(row['scope'],True,bool(args.bundle),args.explicit):
                             continue
                         checksum = receipt[2].get(instructions.relative_to(receipt[1]).as_posix())
                         if not checksum:
@@ -220,7 +223,7 @@ def bundles(args, dirs, api):
                         skill = read(instructions)
                 except (OSError, ValueError, TypeError):
                     continue
-                yield name, target, skill, receipt, catalog.get(folder_name,{}), shared, 'project'
+                yield name, target, skill, receipt, row, shared, 'project'
 
     for name, row in catalog.items():
         if name in seen_folders or name in seen_names or name in host_names or (args.bundle and args.bundle!=name):
