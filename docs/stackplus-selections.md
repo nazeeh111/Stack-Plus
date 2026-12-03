@@ -2,7 +2,7 @@
 
 Select **01** once in a conversation and describe the finished outcome. The lead can use the host’s enabled skills and tools, look for a technique inside supporting files, and try an additional method when it could change the result. Elephant–Goldfish also works directly through `./stack+ review`. Existing grants and project-specific constraints apply throughout.
 
-[The selection catalog](../registry/stackplus-selections.json) lists 223 methods and their intended scopes, plus 15 skill identities managed by their hosts. A source record gives the originating repository, commit and path. A checked-in adaptation identifies its directory in this checkout. Files shipped by a third party retain their own license and notices. Host-provided tools, account connections, large runtimes, project data and physical instruments have their own installation and access requirements.
+[The selection catalog](../registry/stackplus-selections.json) lists 224 methods and their intended scopes, plus 15 skill identities managed by their hosts. A source record gives the originating repository, commit and path. A checked-in adaptation identifies its directory in this checkout. Files shipped by a third party retain their own license and notices. Host-provided tools, account connections, large runtimes, project data and physical instruments have their own installation and access requirements.
 
 ## Choose and stage one method
 
@@ -30,17 +30,19 @@ mkdir -p "$project/.stackplus" "$project/.agents/skills"
 ln -s ../../.stackplus/review-pcba-package/bundle/skills/review-pcba-package "$project/.agents/skills/review-pcba-package"
 ```
 
+The explicit-only `reframe` method teaches source-verified vocabulary for a specific project and rewrites its brief. For native project selection, link the staged skill under `.agents/skills/reframe` for Codex or `.opencode/skills/reframe` for OpenCode. Select it by name in the host or use `./stack+ find --bundle reframe --explicit 'expert words'` for that request. Use `creative-reframing` when the intended result is an alternative approach.
+
 The new link exposes that one method in the project. Use the host’s normal skill inventory to check eligibility there. The assembly method can open its publisher’s shared workflow and run the referenced project tool. Routine requests can use their direct project operations. To revert this opt-in, unlink the one project link you created. A staged bundle can remain available for inspection. A later stage requires a new destination and preserves existing files.
 
 The staging routes use one normal source of truth per method:
 
 - **122 base methods** use the public native builder, selecting the exact native ID in a temporary home. It applies the repository’s source-closure and naming adaptations.
-- **27 methods** copy a complete checked-in bundle. The defensive review methods use static source inspection and conventional project tests.
+- **28 methods** copy a complete checked-in bundle. The defensive review methods use static source inspection and conventional project tests.
 - **74 publisher leaves** fetch an exact public Git commit and export the selected leaf, its declared shared support and available root notices. With a local Git object store, use `--source-checkout PATH` to select the pinned commit from it. Git may fetch missing objects in a partial clone. Reviewed links to unselected sibling methods and large publisher examples open their pinned source on GitHub.
 
 The result has a `bundle/skills/NAME` entry, its `bundle/package/` material, and a `bundle/bundle.json` receipt with its source, scope and per-file digests. The instructions can be inspected without executing anything in the downloaded bundle. Selected methods have outcome-oriented descriptions that retain their existing native IDs. A publisher bundle can require an application, service or library for an actual operation. Check that operation against the project’s data in its consuming interface.
 
-The catalog records the selected source and intended activation. Earlier broader profiles retain their original compatibility paths. The 223-method catalog is an on-demand library. Only deliberately chosen project or recurring entries belong in a host’s native list.
+The catalog records the selected source and intended activation. Earlier broader profiles retain their original compatibility paths. The 224-method catalog is an on-demand library. Only deliberately chosen project or recurring entries belong in a host’s native list.
 
 To check the installed UI polish package, open its staged `SKILL.md`, follow `references/refs.md`, and open an example image from that guide. The bundle receipt records the digest of each file. A representative assembly package also ran its shared command and produced a handoff whose placement CSV was reopened independently. The [late-method evaluation](../evals/01/late-method/README.md) exercises a separate question: what happens to the completed work when a skill becomes useful after the first turn?
 
