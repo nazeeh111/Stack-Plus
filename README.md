@@ -41,6 +41,7 @@ In a synthetic release-planning exercise, the agent first files a **\$100 dispat
 | If you want to… | Start here |
 | --- | --- |
 | Find or stage a specialist skill | [Browse the catalog](docs/stackplus-selections.md) or [audit a GitHub repo's presentation](addons/repo-presentation/SKILL.md). Project scope and permissions govern discovery. |
+| Investigate a research problem and verify the result | [Stage the X Factor project](docs/stackplus-selections.md#run-an-x-factor-investigation). |
 | Verify a project handoff | [Review the requirements and artifact independently](docs/STACKPLUS-REVIEW.md). |
 | Resume a project with earlier evidence | [Connect the project's decisions and open actions to its owning note](integrations/knowledge-continuity/README.md). |
 | Inspect the behavior yourself | [Run the behavior checks](evals/01/README.md) or [try the two-turn skill discovery exercise](evals/01/late-method/README.md). |

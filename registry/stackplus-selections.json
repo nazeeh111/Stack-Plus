@@ -2324,6 +2324,17 @@
       }
     },
     {
+      "name": "x-factor",
+      "scope": "Project-scoped persistent research, replication, and independent verification",
+      "source": {
+        "repository": "nazeeh111/X-Factor",
+        "revision": "ea549557f652dd57b7d2c7dff15b60c6b0f0c7c7",
+        "path": ".agents/skills/x-factor/SKILL.md"
+      },
+      "leaf": ".agents/skills/x-factor",
+      "shared": "nazeeh111/X-Factor:project"
+    },
+    {
       "name": "youtube-video-review",
       "scope": "On demand",
       "checkout_bundle": "addons/youtube-video-review",
@@ -2456,6 +2467,20 @@
     "openai/plugins:plugins/data-analytics@981b02c0c440": "plugins/data-analytics/src/datascience-artifact-widget.jsx"
   },
   "shared_support": {
+    "nazeeh111/X-Factor:project": [
+      ".gitignore",
+      "CLI.md",
+      "README.md",
+      "catalog",
+      "docs",
+      "evaluation",
+      "examples",
+      "integrations",
+      "research",
+      "research_policy.py",
+      "tests",
+      "xfactor.py"
+    ],
     "affaan-m/ECC:eval-harness@b38be6a7f635": [
       "docs/architecture/eval-harness-frameworks.md",
       "examples/eval-harness/README.md",
