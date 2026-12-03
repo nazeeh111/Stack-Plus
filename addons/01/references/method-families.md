@@ -4,6 +4,8 @@
 
 Use `stack+ find --json "technical contribution"` from the relevant project. The command returns a file, line, excerpt and match ID. Reopen the complete method and matching support with `stack+ find --read MATCH_ID`. Repeat the original project, host, agent/session and any narrower eligibility options. Add `--bundle NAME` to narrow a large search. An individually selected explicit-only leaf also requires `--bundle NAME --explicit` on both commands.
 
+If the tool display clips a read, reopen the same match ID with the original permissions and selection. Read consecutive slices of its output until the method and relevant support are complete. If the match is stale, search again.
+
 The project lookup checks local skill roots, nearer overrides, disabled entries and the published project link’s ownership when invoked through the management CLI. With only the native skill installed, use `python3 scripts/project_find.py` from this skill’s directory and specify `--project PATH`; that standalone path reads physical project leaves. OpenCode resolves the native winner and current agent or session permissions. Supply `--session ID` or `--agent ID` when available. An optional `--eligible /path/to/SKILL.md` narrows an already permitted selection. Use native discovery separately for user-wide skills and connected operations.
 
 

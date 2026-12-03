@@ -18,8 +18,10 @@ jobs:
           persist-credentials: false
       - name: Test discovery and routing
         run: python3 -m unittest discover -s tests -p 'test_01_*.py'
-      - name: Test catalog staging
-        run: python3 -m unittest discover -s tests -p 'test_selected_catalog.py'
+      - name: Test catalog staging and project publishing
+        run: |
+          python3 -m unittest discover -s tests -p 'test_selected_catalog.py'
+          python3 -m unittest discover -s tests -p 'test_publisher.py'
       - name: Test CPU transcription admission
         run: python3 -m unittest discover -s tests -p 'test_whisper_cpu.py'
       - name: Check the outcome benchmark grader
