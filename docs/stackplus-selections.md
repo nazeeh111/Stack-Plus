@@ -18,9 +18,9 @@ python3 xfactor.py report research-runs/smoke
 
 The stage destination must be new. The Stack+ staging command uses Python 3.11 or newer. The staged X Factor workspace requires Python 3.10 or newer on macOS or Linux. The smoke test uses the shipped checker and should report `verified`.
 
-To use an existing model CLI, run `./research "Your question" --model YOUR_COMMAND` inside the staged package. For a first checked run, the [model connection guide](https://github.com/nazeeh111/X-Factor/blob/5112c69fec25b0359520b6f64c88487f2bac7e26/docs/connect.md) includes a working tool and verifier.
+To use an existing model CLI, run `./research "Your question" --model YOUR_COMMAND` inside the staged package. For a first checked run, the [model connection guide](https://github.com/nazeeh111/X-Factor/blob/80068b6a0e9554b0f8e657c3fa5c9fe8df230a19/docs/connect.md) includes a working tool and verifier.
 
-Open the staged `bundle/package` as the project in Codex and select `$x-factor` with your problem name, source link, or complete objective. In an existing chat, explicitly ask Codex to run the linked `.agents/skills/x-factor/SKILL.md` on that objective. With Stack+ already installed, run `stack+ find --bundle x-factor --json "persistent X Factor investigation"` from the staged project. Use `stack+ find --bundle x-factor --instructions --read MATCH_ID` to reopen the skill. Keep the skill with its sibling engine and keep the resulting research runs with that project.
+Open the staged `bundle/package` as the project in Codex and ask your research question as written. Its project instructions route conjectures and open problems to the X Factor skill. A host with project skills can also select `$x-factor` explicitly. In an existing chat, explicitly ask Codex to run the linked `.agents/skills/x-factor/SKILL.md` on that objective. With Stack+ already installed, run `stack+ find --bundle x-factor --json "persistent X Factor investigation"` from the staged project. Use `stack+ find --bundle x-factor --instructions --read MATCH_ID` to reopen the skill. Keep the skill with its sibling engine and keep the resulting research runs with that project.
 
 If your installed `stack+ find --help` lists `--root`, you can open the staged skill from a different project while honoring that project's skill rules:
 
