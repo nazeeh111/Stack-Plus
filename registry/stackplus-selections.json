@@ -2328,7 +2328,7 @@
       "scope": "Project-scoped persistent research, replication, and independent verification",
       "source": {
         "repository": "nazeeh111/X-Factor",
-        "revision": "82e58ebf9e369b384d326ea6e836e493a1421dd1",
+        "revision": "b6525f53c145aa011e5152e8c508c5ed47f98d98",
         "path": ".agents/skills/x-factor/SKILL.md"
       },
       "leaf": ".agents/skills/x-factor",
