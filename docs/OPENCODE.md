@@ -13,6 +13,8 @@ opencode api skill.list
 opencode mcp list
 ```
 
+After updating an installed skill, compare the body selected in a fresh session with the file on disk. If OpenCode serves the prior revision, run `opencode reload` and select the skill in another fresh session. The running service reloads at a step boundary. This recovered a stale 01 body on OpenCode 2.4.2. [OpenCode CLI](https://opencode.ai/docs/cli/commands/#reload)
+
 The Desktop launcher is qualified for OpenCode 2.2.6, 2.3.0, 2.4.1 and 2.4.2. It uses the installed desktop
 CLI, not another package installation. Pass `--cli /absolute/executable` for a
 different existing V2 installation. The selected model, provider, effort,
