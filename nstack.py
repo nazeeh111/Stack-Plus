@@ -270,10 +270,11 @@ def main():
  if sys.argv[1:2]==['selections']:
   from lib.selected_catalog import main as selections_main
   return selections_main(sys.argv[2:])
- from lib import review_packets
+ from lib import review_packets, vault_setup
  sys.path.insert(0,str(ROOT/'addons/01/scripts'))
  import project_find
  p=argparse.ArgumentParser(description='Find reviewed capabilities and inspect their routes before use.',epilog='Start read-only: ./stack+ search web-ui-design --brief, then ./stack+ show COMPONENT_ID. Search and show do not install or activate anything.');sub=p.add_subparsers(dest='cmd',required=True,metavar='COMMAND')
+ vault_setup.arguments(sub.add_parser('vault',help='Use an existing Obsidian vault or create one with starter notes'))
  sub.add_parser('selections', help='Inspect portable scope and pinned sources for selected methods')
  project_find.arguments(sub.add_parser('find',help='Search eligible project skill instructions and references'))
  review_packets.add_arguments(sub.add_parser('review', help='Pin, read and verify local Elephant–Goldfish review packets'))
@@ -300,6 +301,7 @@ def main():
  a=sub.add_parser('knowledge',help='Read or update project-scoped knowledge');a.add_argument('action',choices=['set','read','delete']);a.add_argument('project');a.add_argument('id');a.add_argument('--claim');a.add_argument('--source');a.add_argument('--expected-generation',type=int,default=0)
  args=p.parse_args()
  try:
+  if args.cmd=='vault':return vault_setup.command(args)
   if args.cmd=='review':return review_packets.command(args)
   if args.cmd=='find':return project_find.run(args,sys.modules[__name__])
   if args.cmd=='search':

@@ -210,3 +210,5 @@ Sources: [OpenCode agents](https://opencode.ai/docs/agents/),
 
 The optional `--rea` shared method appears as `rea-software-analysis`. Its
 [private pinned CLI](REA.md) needs no OpenCode provider or global MCP entry.
+
+To prepare a knowledge folder for this host, run `./stack+ vault` in the Stack+ checkout. Choose an existing Obsidian folder, create one with starter notes, or skip. The host keeps its own permission settings. [Knowledge base setup](ONBOARDING.md#optional-obsidian-knowledge-base)

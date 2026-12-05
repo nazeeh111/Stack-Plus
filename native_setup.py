@@ -277,7 +277,14 @@ def guidance(current, state, vault):
         # Replace only the previous generated publisher and project-record paragraphs.
         # User-owned text outside this block and newer plugin/vault choices survive.
         body = re.sub(r"(?m)^Use the project-bound publisher's activate_leaf[^\n]*\n\n", "", body)
-        body = re.sub(r"(?m)^Keep source-backed, correctable knowledge in the owning project's canonical records\.[^\n]*", knowledge_guidance(vault), body)
+        if vault:
+            generated_location = (r"(?m)^(?:Use only the user's explicitly authorized canonical Markdown/Git vault"
+                                  r"|Canonical knowledge uses the authorized Markdown/Git vault at [^\n]+?"
+                                  r"|Canonical knowledge uses Markdown and private local Git (?:at [^\n]+?|in the user's explicitly authorized vault))"
+                                  r"\.(?= Keep source ownership, scope, stable note ID, revision/hash,)")
+            body = re.sub(generated_location, lambda _: f"Canonical knowledge uses the authorized Markdown/Git vault at {vault}.", body)
+        body = re.sub(r"(?m)^Keep source-backed, correctable knowledge in the owning project's canonical records\.[^\n]*",
+                      lambda _: knowledge_guidance(vault), body)
         if KNOWLEDGE_ROUTINE not in body:
             body = body.rstrip() + "\n\n" + KNOWLEDGE_ROUTINE + "\n"
         return current[:a] + body + current[b:]
@@ -428,7 +435,14 @@ def apply(args):
     derived_before = fingerprint(agents)
     if derived_before["kind"] not in ("absent", "file"):
         raise ValueError("AGENTS must be a regular file or absent")
-    content = guidance(agents.read_text() if agents.exists() else "", state, args.vault)
+    from lib.vault_setup import choose
+    first_setup = not profile.exists() and not getattr(args, "skip_vault", False)
+    interactive = first_setup and sys.stdin.isatty() and sys.stderr.isatty()
+    same_release = target.is_symlink() and os.readlink(target) == str(release / "skills")
+    if (target.exists() or target.is_symlink()) and not same_release and not args.replace:
+        raise ValueError("Existing user skill root: inspect it, then pass --replace to back it up and replace it")
+    folder = choose(args.vault, getattr(args, "create_vault", None), interactive=interactive)
+    content = guidance(agents.read_text() if agents.exists() else "", state, str(folder) if folder else None)
     same(agents, derived_before)
     index_bytes = (json.dumps(index, sort_keys=True, indent=2) + "\n").encode()
     profile_bytes = (json.dumps({"release": str(release), "home": str(home), "codex_home": str(codex_home), "names": [r["name"] for r in index]},
@@ -462,22 +476,33 @@ def apply(args):
                     parent_identity(target, binding)
                     same(target, row["after"])
         return {"changed": True, "repaired_removed_entry": True, "skills": len(index), "release": str(release)}
-    if target.is_symlink() and os.readlink(target) == str(release / "skills") and all(
+    if same_release and all(
         p.is_file() and not p.is_symlink() and p.read_bytes() == data for p, data in desired.items()
     ):
         return {"changed": False, "skills": len(index), "release": str(release)}
-    if (target.exists() or target.is_symlink()) and not args.replace:
+    # An explicit vault change on an otherwise identical profile updates only
+    # the generated guidance. Its own rollback must restore the preceding note path.
+    vault_update = folder is not None and same_release and all(
+        p.is_file() and not p.is_symlink() and p.read_bytes() == desired[p] for p in (index_path, profile)
+    )
+    if (target.exists() or target.is_symlink()) and not (args.replace or vault_update):
         raise ValueError("Existing user skill root: inspect it, then pass --replace to back it up and replace it")
     code = profile_install.stage(state)
-    run = state / "runs" / ("native-" + release.name[:16])
+    if vault_update:
+        desired = {agents: desired[agents]}
+        run = P(tempfile.mkdtemp(prefix="native-vault-", dir=state / "runs"))
     run.mkdir(mode=0o700, parents=True, exist_ok=True)
     tx = Transaction(run)
     with tx.lock():
         same(agents, derived_before)
+        if vault_update and (not target.is_symlink() or os.readlink(target) != str(release / "skills")
+                             or index_path.read_bytes() != index_bytes or profile.read_bytes() != profile_bytes):
+            raise ValueError("The native profile changed while choosing a vault. Run setup again.")
         preflight(allowed, run)
         if profile.is_file() and json.loads(profile.read_text()).get("home") != str(home):
             raise ValueError("Native state belongs to another home")
-        before = {p: fingerprint(p) for p in [target, *desired]}
+        targets = list(desired) if vault_update else [target, *desired]
+        before = {p: fingerprint(p) for p in targets}
         before[agents] = derived_before
         for i, (p, old) in enumerate(before.items()):
             if old["kind"] != "absent":
@@ -516,14 +541,16 @@ def apply(args):
             raise ValueError("Unexpected pending recovery pointer")
         temp_pointer.symlink_to(helper)
         os.replace(temp_pointer, pointer)
-        tx.link(target, release / "skills", expected=before[target])
+        if not vault_update:
+            tx.link(target, release / "skills", expected=before[target])
         for p, data in desired.items():
             tx.replace_file(p, data, modes[p], expected=before[p], prepared=prepared[p])
-        after_link = run / "root-after"
-        if after_link.exists() or after_link.is_symlink():
-            tx.preserve_attempt(after_link, "previous-root-after")
-        copy(target, after_link)
-        same(after_link, fingerprint(target))
+        if not vault_update:
+            after_link = run / "root-after"
+            if after_link.exists() or after_link.is_symlink():
+                tx.preserve_attempt(after_link, "previous-root-after")
+            copy(target, after_link)
+            same(after_link, fingerprint(target))
     return {"changed": True, "skills": len(index), "release": str(release), "run": str(run), "rollback": str(pointer)}
 
 def rollback(run, chain):
@@ -585,7 +612,10 @@ def main():
     a.add_argument("--skillspector", action="store_true", help="Add NVIDIA SkillSpector source-audit method; pinned static runtime commissioned explicitly")
     a.add_argument("--roast-room", action="store_true", help="Add the upstream Roast Room critique method and support; private source pack commissioned explicitly")
     a.add_argument("--council-of-high-intelligence", action="store_true", help="Add the upstream historical-persona Council method and complete support")
-    a.add_argument("--vault", help="Existing user-authorized vault path; does not create a vault")
+    vault = a.add_mutually_exclusive_group()
+    vault.add_argument("--vault", help="Use an existing Obsidian vault for knowledge guidance")
+    vault.add_argument("--create-vault", metavar="FOLDER", help="Create an Obsidian vault with starter notes")
+    vault.add_argument("--skip-vault", action="store_true", help="Skip the first-install vault question")
     sub.add_parser("list")
     a = sub.add_parser("rollback")
     a.add_argument("run")

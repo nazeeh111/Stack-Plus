@@ -9,7 +9,7 @@ Run these commands from the Stack+ checkout in Bash or zsh, using Git, Python 3.
 ```sh
 preview=$(mktemp -d)
 preview=$(cd "$preview" && pwd -P)
-python3 native_setup.py install --only 01 \
+python3 native_setup.py install --only 01 --skip-vault \
   --home "$preview/home" --codex-home "$preview/home/.codex" --state "$preview/state"
 python3 -m json.tool "$preview/state/native-profile.json"
 "$preview/state/rollback.sh"
@@ -36,3 +36,11 @@ mkdir -p "$library"
 For OpenCode, add `--host opencode` to the find command and its subsequent readback. Reopen a result with the same project, host and bundle, replacing the query and `--json` with `--method --read MATCH_ID`. The shared skill root still exposes only 01. Specialist dependencies belong in the project that needs them.
 
 For an existing collection, inspect your shared and personal skill roots and retain a backup before replacing anything. Replacing a managed selection can retire omitted entries. Rehearse all additions you intend to retain together. The native installer accepts a custom `--codex-home` or the current `CODEX_HOME`. Keep project-specific skills and connectors in their owning project. [Selection and staging](stackplus-selections.md) · [Existing native profiles and optional bootstrap](REGISTRY.md) · [Recovery](RESTORE.md)
+
+## Optional Obsidian knowledge base
+
+A vault is a local folder of Markdown files. During first-time interactive native installation, choose **Skip**, **Use a folder I already have**, or **Create a vault with starter notes**. When installing for someone in chat, offer those same choices and ask for a folder only if they want one. Pass `--skip-vault`, `--vault "/path/to/Existing Vault"`, or `--create-vault "/path/to/New Vault"` with their native install command. An unattended install can omit all three.
+
+To prepare the folder separately, run `./stack+ vault` in this checkout. You can also run `./stack+ vault --existing "/path/to/Existing Vault"` or `./stack+ vault --create "/path/to/New Vault"`. Choose a new name inside an existing parent folder. Existing vaults keep their own layout. New vaults include a home note, library, note template, index and canvas. For private knowledge, choose a location outside your public checkouts.
+
+In Obsidian's vault switcher, choose **Open folder as vault** and select the folder shown by setup. In a new vault, open **Home**, follow **Library**, then copy **Templates/Knowledge Note.md** into **Library** to record a decision and its source. The notes also open in a Markdown editor. The standalone folder command is local. During native installation the selected path appears in the standard knowledge guidance. Host permissions govern access, and configuring the private writer is a separate opt-in. [Obsidian’s vault guide](https://help.obsidian.md/vault) · [Private knowledge writer](../integrations/knowledge-continuity/README.md)
