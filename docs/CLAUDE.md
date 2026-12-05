@@ -105,3 +105,5 @@ Host contracts were checked against Anthropic's official
 [skill documentation](https://code.claude.com/docs/en/skills) and
 [instruction-file documentation](https://code.claude.com/docs/en/memory), including
 the [configuration-directory override](https://code.claude.com/docs/en/settings).
+
+To prepare a knowledge folder for this host, run `./stack+ vault` in the Stack+ checkout. Choose an existing Obsidian folder, create one with starter notes, or skip. The host keeps its own permission settings. [Knowledge base setup](ONBOARDING.md#optional-obsidian-knowledge-base)

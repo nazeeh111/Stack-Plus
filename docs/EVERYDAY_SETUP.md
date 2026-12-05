@@ -136,7 +136,9 @@ reacquirable compilers/build caches can use non-synced temporary storage.
 
 ## Canonical knowledge vault
 
-Choose one existing, explicitly authorized vault. `--vault /absolute/vault` only
+Run `./stack+ vault` to use an existing folder or create a starter vault. [First-time setup](ONBOARDING.md#optional-obsidian-knowledge-base)
+
+Choose one explicitly authorized vault. `--vault /absolute/vault` only
 writes its location into owned guidance; it does not import notes or initialize
 an arbitrary directory. `templates/vault` is a clean starting structure with Home,
 Library, Templates, Archive, a Base and Canvas. Copy only to a new destination or
