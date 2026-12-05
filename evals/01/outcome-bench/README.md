@@ -1,4 +1,4 @@
-# Stack+ and plain-chat comparison
+# Stack+ comparison with plain chat and native tools
 
 Three original synthetic cases test different kinds of work. Both arms receive the exact same messages, including every fact needed to answer. The cutter case has a second turn in the same chat. The checked-in project files repeat the inline inputs. Work in fresh directories outside this checkout so the tested lead cannot read the grader or another arm’s outputs. [Measured results](RESULTS.md)
 
@@ -23,3 +23,11 @@ python3 grade.py --selftest
 ```
 
 **Scoring.** Report the four turns individually. Required content, reply format, the optional contribution and on-disk delivery have separate results. Report extra user turns, specialist activity and elapsed times alongside correctness. The text-only control is scored on its reply. Its file-delivery column is inapplicable. Tool count by itself says little about efficiency. This small sample can establish a measured difference on these cases. It cannot estimate overall success rates. The grader computes byte totals using exact fractions and enumerates feasible schedules and tie-breaks independently. Its self-test includes incorrect submissions which must fail.
+
+## Compare with a tool-enabled native host
+
+Use the two [native-host cases](native-host-cases.json) to compare a plain agent that can read the project with the same agent using Stack+. Each case includes the user message, the exact fixture to put in a fresh directory and a scoring key to keep outside that directory. The dye case changes the correlation and measurements from the earlier independent-reading example. Inspect the calculation against the new bench card.
+
+Run each case twice in plain Codex, Codex with 01, plain OpenCode, and OpenCode with 01. Use fresh projects and sessions, the same fixture bytes and prompt, and the same model, effort, tool grants and turn limit within each host. For the two plain conditions, verify that the native tools remain available and that Stack+ instructions, skills and hooks are absent. Select 01 only in the equipped condition and record which specialist packages are eligible. Capture the actual advertised inventory and any provider restrictions. Different host models support within-host comparisons only.
+
+Score the answers before looking at their arm labels. For the weighing case, check the stated result and the reasoning. Pilot the grader with a wrong answer that quotes the correct numbers and then rejects them. For prose judged by preference, reverse the pair order and treat an order-dependent winner as inconclusive. Record required facts, wrong answers, actual specialist reads, delegation, repeated full-body deliveries, and host-reported usage if comparable. Include partial completions and denied operations. Report both repetitions. For a continuity check, repeat the same user correction after a real compaction and fresh-client resume. Verify the current artifact, persisted selection and revised answer separately. A retained skill name alone cannot establish that its instructions were applied.

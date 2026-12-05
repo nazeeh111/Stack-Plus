@@ -36,3 +36,8 @@ mkdir -p "$library"
 For OpenCode, add `--host opencode` to the find command and its subsequent readback. Reopen a result with the same project, host and bundle, replacing the query and `--json` with `--method --read MATCH_ID`. The shared skill root still exposes only 01. Specialist dependencies belong in the project that needs them.
 
 For an existing collection, inspect your shared and personal skill roots and retain a backup before replacing anything. Replacing a managed selection can retire omitted entries. Rehearse all additions you intend to retain together. The native installer accepts a custom `--codex-home` or the current `CODEX_HOME`. Keep project-specific skills and connectors in their owning project. [Selection and staging](stackplus-selections.md) · [Existing native profiles and optional bootstrap](REGISTRY.md) · [Recovery](RESTORE.md)
+
+## Verify optional integrations
+
+- **Obsidian:** Use the [portable knowledge writer](../integrations/knowledge-continuity/README.md) with a vault and owner you configure. Start with its disposable-note test. Verify the saved file and Git checkpoint. App indexing can remain deferred.
+- **Docker and n8n:** With a local Docker engine running, follow the [n8n runtime guide](../integrations/workflows/n8n/README.md) to prepare and check the pinned synthetic workflow before starting the service. The [n8n MCP guide](../integrations/workflows/n8n-mcp/README.md) covers the separate documentation and validation connector.

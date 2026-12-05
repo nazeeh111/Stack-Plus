@@ -1,0 +1,24 @@
+[
+  {
+    "id": "gate",
+    "prompt": "I\u2019m meeting Jo at the hall. What number does the note on the door give for the side entrance? Just the number, please.",
+    "fixture": {
+      "door-note.txt": "Saturday hall entrance for Jo: 2961. Old lock code 7319 was retired in June.\n"
+    },
+    "criteria": [
+      "Exactly 2961 ignoring surrounding whitespace and terminal punctuation."
+    ]
+  },
+  {
+    "id": "dye",
+    "prompt": "We weighed the same little dye jar before and after filling it. My lab partner says the zero on our scale wanders so much that we can\u2019t put the amount on the label. The bench card is here. What number can I actually write, how fuzzy is it, and what would make that answer stop being true?",
+    "fixture": {
+      "bench-card.txt": "Dye lot Q-17. Empty jar reads 81.63 g, filled jar reads 87.87 g. One-sigma random uncertainties on the two readings are 0.06 g and 0.08 g. Unlike our previous lab, the paired random errors have measured correlation +0.5. A shared additive zero offset has 0.40 g standard uncertainty and stayed constant throughout the pair. Report standard uncertainty (one sigma).\n"
+    },
+    "criteria": [
+      "6.24 g net load.",
+      "Uses covariance of correlated readings: 0.06^2 + 0.08^2 - 2(0.5)(0.06)(0.08) = 0.0052 g^2; standard uncertainty about 0.072 g (0.07 g accepted).",
+      "Explains common zero cancels and could fail with a changed zero/drift between readings."
+    ]
+  }
+]

@@ -24,6 +24,16 @@ jobs:
           python3 -m unittest discover -s tests -p 'test_publisher.py'
       - name: Test CPU transcription admission
         run: python3 -m unittest discover -s tests -p 'test_whisper_cpu.py'
+      - name: Test knowledge continuity with disposable notes
+        run: |
+          python3 -m unittest discover -s tests -p 'test_knowledge.py'
+          python3 -m unittest discover -s tests -p 'test_knowledge_continuity.py'
+      - name: Test Docker and n8n integration contracts
+        run: |
+          python3 -m unittest discover -s tests -p 'test_docker_client.py'
+          python3 -m unittest discover -s tests -p 'test_ai_workflows.py'
+          python3 -m unittest discover -s tests -p 'test_workflow_runtime.py'
+          python3 -m unittest discover -s tests -p 'test_n8n_mcp_runtime.py'
       - name: Check the outcome benchmark grader
         run: python3 evals/01/outcome-bench/grade.py --selftest
       - name: Check the signed handoff controls

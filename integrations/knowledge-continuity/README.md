@@ -63,7 +63,7 @@ The final post-checkpoint observation reads one fingerprint and records expected
 
 Failed readback/checkpoint verification produces no saved receipt. Partial writes retain recovery evidence; do not blindly retry them. Duplicate content requires a matching real checkpoint and no unresolved owning-note transaction. Later user edits remain conflicts. Own-writer locking and immediate preimage checks do not provide kernel-atomic CAS against a noncooperating external editor.
 
-Normal captures do not invoke or launch Obsidian. File readback/checkpoint are mandatory; app indexing is separately `deferred`. Only when the operator knows the app is already open, `--verify-obsidian` records targeted CLI indexing as `verified` or `failed`. Neither status claims GUI rendering.
+Normal captures do not invoke or launch Obsidian. File readback/checkpoint are mandatory; app indexing is separately `deferred`. Only when the operator knows the app is already open, `--verify-obsidian` records targeted CLI indexing as `verified` or `failed`. Neither status claims GUI rendering. A replay returns the original receipt. To verify a previously deferred save, read the note in the open vault.
 
 ## Installation and validation
 
