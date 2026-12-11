@@ -3013,8 +3013,8 @@
       "distinguish": ""
     },
     "01": {
-      "description_sha256": "b3e8b4cf4b172b10a3b1a28f5ee24d7f7aceea9e04b4af277568b8b650fb42d9",
-      "function": "Select and combine useful capabilities as an active chat's needs evolve",
+      "description_sha256": "a1fa5a65d4a4721c51155b21eedbfb39d10927df964363e6b8d513b8ebcde394",
+      "function": "Solve a hard problem by finding the decisive uncertainty and testing alternatives",
       "work": [
         "coordinate",
         "discover",
@@ -3027,7 +3027,7 @@
       "artifacts": [
         "workflows"
       ],
-      "distinguish": "Continuous capability selection during active chat work; no background service or added authority."
+      "distinguish": "Explicit selection covers one objective and its related revisions."
     },
     "deep-research": {
       "description_sha256": "dae72bb82a5bfe0dc78cf9cbc95cc81d0f23e5f603ee030e33a9429013a8e9fa",

@@ -75,7 +75,7 @@ The overlapping work, domain and artifact views are navigation, not exclusive fo
 
 | Invocation name | Function | Work | Domain | Artifact | Distinguishing boundary |
 |---|---|---|---|---|---|
-| 01 | Select and combine useful capabilities as an active chat's needs evolve | coordinate, discover, validate | agents, workflows | workflows | Continuous capability selection during active chat work; no background service or added authority. |
+| 01 | Solve a hard problem by finding the decisive uncertainty and testing alternatives | coordinate, discover, validate | agents, workflows | workflows | Explicit selection covers one objective and its related revisions. |
 | ab-testing | Design and interpret product or marketing variants and growth experiments | design, measure, review | product, marketing, data | models, measurements, reports | Product and marketing variants/growth experiments; general scientific allocation design is a different method. |
 | academic-deep-research | Coordinate literature research, source verification and academic synthesis | coordinate, investigate, review | research, workflows | papers, reports | Coordinated academic investigation and synthesis; a single bibliographic lookup can stay narrow. |
 | academic-manuscript-writing | Coordinate academic drafting, revision and reference integrity checks | coordinate, create, review | research, workflows | papers | Coordinated paper drafting and revision; not the end-to-end research campaign. |

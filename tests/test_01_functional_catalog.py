@@ -42,6 +42,12 @@ class FunctionalCatalog(unittest.TestCase):
     def catalog(self):
         return patch.object(m, 'functional_catalog', return_value=(self.cards, self.facets, {'status': 'read'}))
 
+    def test_installed_lead_description_matches_its_catalog_card(self):
+        metadata, _ = m.frontmatter(SCRIPT.parents[1] / 'SKILL.md')
+        cards, _, _ = m.functional_catalog()
+        record = m.attach_function({'kind': 'skill', **metadata}, cards)
+        self.assertEqual(record.get('function'), cards['01'])
+
     def test_same_contribution_is_reachable_through_multiple_views(self):
         self.skill('opaque', 'Analyze measurements')
         with self.catalog():

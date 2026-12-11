@@ -40,7 +40,7 @@ The profile should show `"names": ["01"]`. Running the printed rollback helper r
 
 ## Use it in your project
 
-For a new shared root, run `python3 native_setup.py install --only 01`. Keep the rollback path it prints. Codex and OpenCode can discover the same shared skill under `~/.agents/skills`. Start an ordinary chat in your project and explicitly pick `$01` in Codex or `@01` in OpenCode. Ask for the outcome. You can change the requirement in the same conversation or say “turn 01 off.” [OpenCode adapter and Codex harness](OPENCODE.md) · [Two-turn skill discovery exercise](../evals/01/late-method/README.md)
+For a new shared root, run `python3 native_setup.py install --only 01`. Keep the rollback path it prints. Codex and OpenCode can discover the same shared skill under `~/.agents/skills`. Start an ordinary chat in your project and explicitly pick `$01` in Codex or `@01` in OpenCode. Describe the hard problem and how you will use the answer. Corrections to that objective stay in scope. Unrelated work uses normal host behavior. Say “turn 01 off” to stop earlier. [OpenCode adapter and Codex harness](OPENCODE.md) · [Two-turn skill discovery exercise](../evals/01/late-method/README.md)
 
 The one-skill installer leaves your shell commands alone. Use `./stack+` inside the checkout, or its absolute path elsewhere. Codex discovery requires the signed-in Codex CLI on your PATH.
 

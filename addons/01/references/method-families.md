@@ -2,6 +2,12 @@
 
 ## Search supporting files in an eligible project skill
 
+Start with current native skills and connected tools. Search for the missing operation, artifact and property to check. If the first result is weak, try the failure mechanism or the desired effect. Open the complete selected method and the support needed for this case. Check prerequisites, project scope, overrides and explicit selection before use.
+
+In the portable checkout use `./stack+` or its absolute path. The one-skill install leaves shell commands unchanged. In OpenCode include `--host opencode` and the current session or agent on both commands.
+
+The following `stack+ find` commands apply to Codex and OpenCode. In Claude Code, use native skill discovery and the [Claude helper](https://github.com/nazeeh111/Stack-Plus/blob/main/docs/CLAUDE.md) for leads. Check permissions and open the selected files through Claude.
+
 Use `stack+ find --json "technical contribution"` from the relevant project. The command returns a file, line, excerpt and match ID. Reopen the complete method and matching support with `stack+ find --method --read MATCH_ID`. Repeat the original project, host, agent/session and any narrower eligibility options. Use `--bundle NAME` to search for a particular technique or supporting script inside a selected method. Project skills and named bundle searches include JavaScript ESM and CommonJS module files. An individually selected explicit-only leaf also requires `--bundle NAME --explicit` on both commands.
 
 To resolve an exact indexed path, use `stack+ find --bundle NAME --json scripts/example.mjs` and reopen its match with the same bundle scope. For a staged package, you can also request directly linked text such as `upstream/skills/egm-review/METHOD.md` by its exact relative path. Check the returned path before using it. A mention in the parent skill cannot substitute for the file. For an unindexed asset or shared file, follow the selected method’s bindings and check eligibility and existence before use.

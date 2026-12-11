@@ -1,6 +1,6 @@
 interface:
   display_name: "01 · Stack+"
-  short_description: "One activation; adaptive skills, plugins and tools"
-  default_prompt: "Use $01 throughout this chat. Select and apply useful skills, plugins and tools as my requests evolve, and verify the result."
+  short_description: "Solve a hard problem and test what could overturn the answer"
+  default_prompt: "Use $01 for this problem. Find the hardest uncertainty, bring in any missing expertise and verify the result independently."
 policy:
   allow_implicit_invocation: false

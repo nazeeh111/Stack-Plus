@@ -582,7 +582,7 @@ def main():
     a.add_argument("--agent-desktop", action="store_true", help="Add Vercel Agent Desktop's complete method and platform guides; native runtime admission and permissions remain separate")
     a.add_argument("--game-systems-review", action="store_true", help="Add game balance and cross-design-document review methods; no fixed agent roster, model or game runtime activation")
     a.add_argument("--untangle-codebase", action="store_true", help="Add the pinned, explicitly invoked codebase refactoring skill")
-    a.add_argument("--adaptive-routing", action="store_true", help="Add explicit 01 for adaptive skill/tool selection throughout a session")
+    a.add_argument("--adaptive-routing", action="store_true", help="Add the explicit 01 skill for hard problems and their follow-ups")
     a.add_argument("--craft-anything", action="store_true", help="Add reviewed local binary/app analysis guidance; notarized runtime installed separately, rebuild and MCP remain explicit")
     a.add_argument("--rea", action="store_true", help="Add REA software-analysis guidance with its durable recipe; runtime commissioning and MCP remain explicit")
     a.add_argument("--creative-reframing", action="store_true", help="Add reviewed creative techniques for useful alternatives, assumptions and synthesis; no automatic response injection")
