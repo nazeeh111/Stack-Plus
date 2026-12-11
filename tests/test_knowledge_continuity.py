@@ -195,10 +195,51 @@ class KnowledgeContinuityTests(unittest.TestCase):
         keyed.update(version=2, key="dispatch-policy", statement="South gate.")
         self.save(keyed, event="keyed")
         self.assertIn(custom, target.read_text())
-        self.save(self.current("# Fixture\n\nReconciled.\n"), event="complete")
+        _, body = k.metadata(target.read_bytes())
+        self.save(self.current(body + "\nReconciled.\n"), event="complete")
+        self.assertIn("South gate.", k.recall(self.cfg, self.candidate["note"], "dispatch-policy")["content"])
         self.assertIn(custom, target.read_text())
         self.assertEqual(self.g("show", "HEAD:" + self.candidate["note"]), target.read_bytes())
         self.assertEqual(k.recall(self.cfg, self.candidate["note"], None)["expected_generation"], 3)
+
+    def test_whole_note_edit_cannot_corrupt_omit_duplicate_or_hide_saved_decisions(self):
+        keyed = {**self.candidate, "version": 2, "key": "bay", "statement": "Use the east bay."}
+        keyed.pop("body")
+        self.save(keyed)
+        note = self.vault / keyed["note"]
+        before = note.read_bytes()
+        head = self.g("rev-parse", "HEAD")
+        _, body = k.metadata(before)
+        for i, proposed in enumerate(["Just a heading.", body.replace("east", "west"), body + body,
+                                      "~~~md\n" + body + "~~~\n", body.split("<!-- /stack+")[0]]):
+            with self.subTest(i=i):
+                event = f"unsafe-{i}"
+                with self.assertRaises(k.Rejected):
+                    self.save(self.current(proposed), event=event)
+                self.assertEqual(note.read_bytes(), before)
+                self.assertEqual(self.g("rev-parse", "HEAD"), head)
+                self.assertFalse((self.state / "transactions" / k.identity("codex", "session1", event)).exists())
+        self.save(self.current("# Current\n\n" + body), event="prose")
+        restored = k.recall(self.cfg, keyed["note"], "bay", verify_source=str(self.source))
+        self.assertTrue(restored["evidence"]["verified"])
+
+    def test_reviewed_repair_preserves_author_edit_and_unrelated_decision(self):
+        c = {**self.candidate, "version": 2, "key": "bay", "statement": "East bay."}
+        c.pop("body")
+        self.save(c)
+        other = {**self.current(), "version": 2, "key": "shift", "statement": "Early shift."}
+        other.pop("body")
+        self.save(other, event="shift")
+        note = self.vault / c["note"]
+        note.write_bytes(note.read_bytes().replace(b"East bay.", b"Curator: the bay is closed."))
+        _, body = k.metadata(note.read_bytes())
+        damaged, _, rest = body.partition(k.ENTRY_END)
+        repaired = damaged.partition("\n")[2] + rest
+        self.assertIn("Curator: the bay is closed.", repaired)
+        self.save(self.current(repaired), event="reviewed-repair")
+        saved = k.recall(self.cfg, c["note"], "shift", verify_source=str(self.source))
+        self.assertTrue(saved["evidence"]["verified"])
+        self.assertIn("Curator: the bay is closed.", note.read_text())
 
     def test_ambiguous_managed_properties_block_correction_without_writing(self):
         self.save()
