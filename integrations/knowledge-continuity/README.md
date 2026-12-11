@@ -64,6 +64,8 @@ python3 -I -B "$writer" --settings "$settings" capture --candidate "$candidate" 
 python3 -I -B "$writer" --settings "$settings" recall --note 'Projects/Example.md' --key crate-capacity
 ```
 
+Use the exact path returned by recall. Repeated slashes and `./` can otherwise give Git and the recovery journal different names for one note. Finish any Markdown code fence in the statement before saving so that its evidence and the next decision remain visible.
+
 Reuse the key when the decision changes. The writer preserves surrounding prose, attaches the evidence link and consolidates identical intact entries with that key. Use `YYYY-MM-DD` for event dates. Recall also supports existing ISO week dates accepted by capture. Whole-note edits (version 1) must preserve each intact keyed decision and its evidence. Use version 2 for corrections. If a person edited inside a generated entry, review the change against its source. Keep the edited text and evidence as ordinary prose when removing damaged markers. Retain other intact entries. A conflicting pair of intact entries with the same key needs manual reconciliation before another keyed save. Each native event supports one saved candidate.
 
 ### Check a decision before using it

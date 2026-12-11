@@ -52,6 +52,16 @@ class PublisherTests(unittest.TestCase):
     module.unlink()
     self.assertEqual(json.loads(find(*named)), [])
 
+ def test_dotted_keyword_still_searches_named_skill(self):
+  folder = self.project/'.agents/skills/receiver'
+  folder.mkdir(parents=True)
+  (folder/'SKILL.md').write_text('---\nname: receiver\ndescription: Parse records.\n---\nUse Node.js for parsing.\n')
+  find = self.finder(receiver=folder)
+  args = ('--bundle', 'receiver', '--json')
+  hit, = json.loads(find(*args, 'Node.js'))
+  self.assertEqual(hit['path'], str(folder/'SKILL.md'))
+  self.assertEqual(json.loads(find(*args, './Node.js')), [])
+
  def test_project_invocation_policy_rechecked_on_read(self):
   folder = self.project/'.codex/skills/position-log'
   (folder/'agents').mkdir(parents=True)
@@ -64,6 +74,64 @@ class PublisherTests(unittest.TestCase):
    with self.assertRaisesRegex(ValueError, 'unavailable or disabled'):
     find('--method', '--read', match['match_id'])
    self.assertTrue(json.loads(find('--bundle', 'position-log', '--explicit', '--json', 'cormorant')))
+
+ def test_exact_staged_links_are_scoped_and_pinned(self):
+  from lib import selected_catalog
+  catalog = json.loads(selected_catalog.CATALOG.read_text())
+  rows = {row['name']: row for row in catalog['methods']}
+  shelf = self.root/'data/stackplus/library'
+  shelf.mkdir(parents=True)
+  with patch.dict(os.environ, XDG_DATA_HOME=str(self.root/'data')):
+   find = self.finder()
+   for name, rel in (('design-specification-workflow', 'upstream/skills/egm-review/METHOD.md'),
+                     ('youtube-video-review', 'scripts/read_screen_text.swift')):
+    folder = selected_catalog.stage(rows[name], catalog, shelf/name, None).resolve()
+    args = ('--bundle', name, '--json')
+    hit, = json.loads(find(*args, rel))
+    support = folder/rel
+    self.assertEqual(P(hit['path']), support)
+    full = find('--method', '--read', hit['match_id'])
+    self.assertIn((folder/'SKILL.md').read_text(), full)
+    self.assertIn(support.read_text(), full)
+    self.assertEqual(json.loads(find(*args, 'upstream/README.md')), [])
+    (folder/'.disabled').touch()
+    with self.assertRaisesRegex(ValueError, 'unavailable or disabled'):
+     find('--method', '--read', hit['match_id'])
+    (folder/'.disabled').unlink()
+    support.write_bytes(b'changed\n')
+    self.assertEqual(json.loads(find(*args, rel)), [])
+    with self.assertRaisesRegex(ValueError, 'unavailable or disabled'):
+     find('--method', '--read', hit['match_id'])
+    support.unlink()
+    self.assertEqual(json.loads(find(*args, rel)), [])
+
+ def test_project_pinned_links_require_activation_and_preserve_boundaries(self):
+  from lib import selected_catalog
+  catalog = json.loads(selected_catalog.CATALOG.read_text())
+  name = 'rtl-fpga-engineering'
+  row = next(item for item in catalog['methods'] if item['name'] == name)
+  folder = selected_catalog.stage(row, catalog, self.project/'rtl', None).resolve()
+  args = ('--bundle', name, '--json')
+  self.assertEqual(json.loads(self.finder()(*args, 'NATIVE-BINDINGS.md')), [])
+  alias = self.project/'.agents/skills'/name
+  alias.parent.mkdir(parents=True)
+  alias.symlink_to(folder)
+  find = self.finder(**{name: alias})
+  for rel in ('NATIVE-BINDINGS.md', 'templates/simulation-plan.md', 'assets/rv_buffer.sv'):
+   hit, = json.loads(find(*args, rel))
+   self.assertIn((folder/rel).read_text(), find('--method', '--read', hit['match_id']))
+  assets = folder/'assets'
+  assets.rename(folder/'other')
+  assets.symlink_to(folder/'other')
+  self.assertEqual(json.loads(find(*args, 'assets/rv_buffer.sv')), [])
+  with self.assertRaisesRegex(ValueError, 'unavailable or disabled'):
+   find('--method', '--read', hit['match_id'])
+  assets.unlink()
+  (folder/'other').rename(assets)
+  (assets/'SKILL.md').write_text('A different method.\n')
+  self.assertEqual(json.loads(find(*args, 'assets/rv_buffer.sv')), [])
+  for rel in ('../SKILL.md', 'SOURCE.json', 'assets/../NATIVE-BINDINGS.md', '/etc/hosts.md'):
+   self.assertEqual(json.loads(find(*args, rel)), [])
 
  def test_project_finder_reads_owned_release_and_rechecks_its_seal(self):
   dest = P(n.publish(self.project, self.release))

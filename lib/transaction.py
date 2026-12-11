@@ -188,7 +188,15 @@ class Transaction:
   if expected is not None:same(path,expected)
   staging=self.run/'file-stages';staging.mkdir(exist_ok=True);fd,name=tempfile.mkstemp(prefix=path.name+'-',dir=staging);os.close(fd);stage=P(name)
   try:
-   if baseline['kind']=='file':copy(path,stage);same(path,baseline)
+   if baseline['kind']=='file':
+    # ditto can report EPERM for a tracked document when the destination
+    # already exists. Keep our exclusive staging file and verify the copy
+    # before editing it, including permissions, ACL and extended attributes.
+    if sys.platform=='darwin':
+     subprocess.run(['/bin/cp','-p',str(path),str(stage)],check=True)
+     same(stage,baseline)
+    else:copy(path,stage)
+    same(path,baseline)
    # Only the private staging copy needs temporary owner-write access.
    stage.chmod(stat.S_IMODE(stage.stat().st_mode)|stat.S_IWUSR)
    with stage.open('wb') as f:f.write(data);f.flush();os.fsync(f.fileno())

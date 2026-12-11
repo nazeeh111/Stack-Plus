@@ -24,6 +24,8 @@ import opencode_eligibility
 
 TEXT = {'.md', '.mdx', '.rst', '.txt', '.json', '.yaml', '.yml', '.py', '.js', '.ts', '.sh', '.sql'}
 SCOPED_TEXT = {'.mjs', '.cjs', '.sb'}
+LINKED_TEXT = TEXT | SCOPED_TEXT | {'.sv', '.swift', '.html'}
+LOCAL_LINK = re.compile(r'\]\((?:\./)?((?:[\w-][\w.-]*/)*[\w-][\w.-]*\.\w+)(?:#[^\s)]*)?\)')
 NAME = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]{0,127}\Z')
 MAX_FILE = 512 * 1024
 MAX_TOTAL = 16 * 1024 * 1024
@@ -274,7 +276,7 @@ def documents(folder, include_scoped_text=False):
     yield 'SKILL.md'
     for subdir in ('references', 'scripts', 'assets'):
         base = folder/subdir
-        if base.is_symlink():
+        if base.is_symlink() or (base/'SKILL.md').exists():
             continue
         for dirname, dirs, files in os.walk(base, followlinks=False):
             here = Path(dirname)
@@ -286,6 +288,32 @@ def documents(folder, include_scoped_text=False):
                 if (public_component(name) and path.suffix.casefold() in extensions
                         and cap.safe(path) and not path.is_symlink()):
                     yield str(path.relative_to(folder))
+
+
+def linked_file(folder, skill, receipt, requested):
+    """Exact lookup only. Do not crawl a staged package's other resources."""
+    if not receipt or not requested:
+        return
+    for ref in LOCAL_LINK.findall(skill):
+        if ref != requested:
+            continue
+        path = folder/ref
+        parts = Path(ref).parts
+        if (path.suffix.casefold() not in LINKED_TEXT or path.name.casefold() in {'source.json', 'skill.md'}
+                or not all(public_component(part) for part in parts) or not cap.safe(path)):
+            return
+        if parts[0] in ('references', 'scripts', 'assets') and path.suffix.casefold() in TEXT | SCOPED_TEXT:
+            return  # Already covered by documents(), including its directory limits.
+        if not receipt[2].get(path.relative_to(receipt[1]).as_posix()):
+            return
+        parent = folder
+        for part in parts[:-1]:
+            parent = parent/part
+            if parent.is_symlink() or (parent/'SKILL.md').exists():
+                return
+        # read() checks all path components again and verifies the staged digest.
+        yield ref, path
+        return
 
 
 def token(name, path, rel, instructions, text, package_digest):
@@ -329,18 +357,22 @@ def run(args, api=None):
     if not wanted and not (1 <= len(words) <= 32):
         raise ValueError('Use one to 32 distinct query terms')
     # A named support path selects only an already eligible document. Never open a caller-supplied path.
-    exact = args.query[0] if args.bundle and len(args.query) == 1 else ''
-    if not exact.startswith(('references/', 'scripts/', 'assets/', '../')) or not Path(exact).suffix:
-        exact = ''
+    query_path = args.query[0] if args.bundle and len(args.query) == 1 else ''
     records = []
     size = 0
     with closing(sqlite3.connect(':memory:')) as db:
         db.execute("CREATE VIRTUAL TABLE docs USING fts5(name, path, text, tokenize='porter unicode61')")
         for name, folder, skill, receipt, row, shared, scope in bundles(args, dirs, api):
+            # Dotted terms such as Node.js are also ordinary search terms.
+            # A bare root filename is exact only when the method links it.
+            exact = ''
+            if Path(query_path).suffix and ('/' in query_path or query_path in LOCAL_LINK.findall(skill)):
+                exact = query_path.removeprefix('./')
             include_scoped_text = bool(args.bundle) or scope == 'project'
             local = ((rel, folder/rel) for rel in documents(folder, include_scoped_text))
             support = staged_shelf.shared_files(folder,skill,receipt,row,shared)
-            for rel, candidate in itertools.chain(local,support):
+            linked = linked_file(folder, skill, receipt, wanted[1] if wanted else exact)
+            for rel, candidate in itertools.chain(local,support,linked):
                 if (exact and rel != exact) or (wanted and rel != wanted[1]):
                     continue
                 try:
