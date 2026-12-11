@@ -62,7 +62,7 @@ class PortableProvenance(unittest.TestCase):
 
     def test_actual_game_archives_and_native_identity_survive_portable_stage(self):
         # The regression was source-native prepare != staged-CODE-native prepare.
-        with tempfile.TemporaryDirectory(prefix='nstack-provenance-stage-',dir='/private/tmp') as tmp:
+        with tempfile.TemporaryDirectory(prefix='stackplus-provenance-stage-',dir='/private/tmp') as tmp:
             state=Path(tmp)
             with patch.object(install,'ROOT',ROOT):
                 code=install.stage(state)

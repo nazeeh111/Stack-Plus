@@ -88,6 +88,10 @@ class VaultSetupTests(unittest.TestCase):
                                   capture_output=True, text=True, check=True)
         install("--skip-vault")
         before = agents.read_bytes()
+        self.assertNotIn(b"vault", before.lower())
+        self.assertNotIn(b"QMD", before)
+        install("--skip-vault")
+        self.assertEqual(agents.read_bytes(), before)
         self.assertFalse(self.vault.exists())
         skills = home / ".agents/skills"
         binding = skills.lstat()

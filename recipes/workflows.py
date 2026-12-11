@@ -24,8 +24,8 @@ VERSION = '2.47.4'
 IMAGE = 'docker.io/n8nio/n8n:2.47.4@sha256:56a3f0d56c2888b53ca7d89de4aa3de702888f33667c96a1f1d7118548f979e9'
 ASSETS = Path(__file__).resolve().parents[1] / 'integrations/workflows/n8n'
 ASSET_NAMES = ('compose.json', 'fixture.json', 'miswired.json', 'invalid.json', 'SOURCE.json', 'LICENSE.n8n.md')
-STATE = Path(os.environ.get('NSTACK_STATE', Path.home() / 'Library/Application Support/nstack'))
-LABEL = 'io.nstack.workflow-owner'
+STATE = Path(os.environ.get('STACKPLUS_STATE', Path.home() / 'Library/Application Support/stackplus'))
+LABEL = 'io.stackplus.workflow-owner'
 
 
 def sha(data):
@@ -53,7 +53,7 @@ def safe_path(path):
 def coordinates(state):
     state = safe_path(state)
     owner = sha(str(state).encode())[:16]
-    return state / 'native-tools/workflows/n8n' / VERSION, 'nstack-n8n-' + owner, owner
+    return state / 'native-tools/workflows/n8n' / VERSION, 'stackplus-n8n-' + owner, owner
 
 
 def prepare(state=STATE, port=5678):
@@ -69,7 +69,7 @@ def prepare(state=STATE, port=5678):
     model['networks']['default']['labels'][LABEL] = owner
     for key in ('N8N_EDITOR_BASE_URL', 'WEBHOOK_URL'):
         model['services']['n8n']['environment'][key] = f'http://localhost:{port}/'
-    receipt = {'kind': 'nstack-n8n-owned-runtime-v1', 'version': VERSION, 'image': IMAGE,
+    receipt = {'kind': 'stackplus-n8n-owned-runtime-v1', 'version': VERSION, 'image': IMAGE,
                'project': project, 'owner': owner, 'port': port, 'assets': expected,
                'compose_sha256': sha((json.dumps(model, indent=2) + '\n').encode())}
     if root.exists():
@@ -94,7 +94,7 @@ def verify(root):
     root = safe_path(root)
     safe_path(root / 'OWNERSHIP.json')
     r = json.loads((root / 'OWNERSHIP.json').read_text())
-    if r.get('kind') != 'nstack-n8n-owned-runtime-v1' or r.get('image') != IMAGE:
+    if r.get('kind') != 'stackplus-n8n-owned-runtime-v1' or r.get('image') != IMAGE:
         raise ValueError('Unowned runtime preserved')
     if sha(safe_path(root / 'compose.json').read_bytes()) != r['compose_sha256']:
         raise ValueError('Runtime Compose changed; preserved')
@@ -310,7 +310,7 @@ def check(root, endpoint=None):
         require(compose(root, ['config', '--quiet'], endpoint=endpoint), 'Compose validation')
         seed(root, endpoint, fixtures=out)
         for fixture in ('fixture', 'miswired', 'invalid'):
-            proc = run(['import:workflow', '--input=/home/node/.n8n/nstack-' + fixture + '.json'], fixture + '-import')
+            proc = run(['import:workflow', '--input=/home/node/.n8n/stackplus-' + fixture + '.json'], fixture + '-import')
             # Fixtures are supplied via named-volume copy, never a host mount.
             require(proc, 'Fixture import')
         good = run(['execute', '--id=' + fixture_ids['fixture'], '--rawOutput'], 'good')
@@ -367,7 +367,7 @@ def check(root, endpoint=None):
     return result, out
 
 
-def extract_workflow(text, fixture_id='NstackFixture01'):
+def extract_workflow(text, fixture_id='stackplusFixture01'):
     decoder = json.JSONDecoder()
     for match in re.finditer(r'(?m)^[\[{]', text):
         try:
@@ -390,7 +390,7 @@ def seed(root, endpoint=None, fixtures=None):
         raise ValueError('Expected exactly one owned core container')
     # Only synthetic files enter the owned named volume; none are copied out.
     for name in ('fixture', 'miswired', 'invalid'):
-        require(docker(root, ['cp', (fixtures or root) / (name + '.json'), ids[0] + ':/home/node/.n8n/nstack-' + name + '.json'], endpoint=endpoint), 'Synthetic fixture copy')
+        require(docker(root, ['cp', (fixtures or root) / (name + '.json'), ids[0] + ':/home/node/.n8n/stackplus-' + name + '.json'], endpoint=endpoint), 'Synthetic fixture copy')
 
 
 def trigger_prepare(state=STATE):

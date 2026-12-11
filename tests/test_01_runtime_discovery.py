@@ -41,7 +41,7 @@ class RuntimeDiscovery(unittest.TestCase):
   with tempfile.TemporaryDirectory() as temporary:
    state=P(temporary);(state/'native-tools').mkdir()
    rows=[{'name':'string-command','description':'beacon conversion','command':'/example/bin/converter','guide':'/example/guide.md','documentation':'/example/docs.md','environment':{'API_KEY':'synthetic-not-a-credential'}},
-         {'name':'array-command','description':'beacon rendering','command':['python3','/example/render.py','--offline'],'invoke':['nstack','run','fixture','--']},
+         {'name':'array-command','description':'beacon rendering','command':['python3','/example/render.py','--offline'],'invoke':['stackplus','run','fixture','--']},
          {'name':'bad-command','description':'beacon unsupported','command':{'secret':'must-not-emit'},'invoke':['python3',{'secret':'must-not-emit'}]}]
    (state/'native-tools/index.json').write_text(json.dumps(rows))
    result=mod.search(state,['beacon']);found={row['name']:row for row in result['matches']}

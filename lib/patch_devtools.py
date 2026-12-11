@@ -5,7 +5,7 @@ import json
 
 REVISION = '0877ee00d2e43c1c04bba275e7d08cc1033e36e9'
 OLD = 'First check if these tools are available; if not, try to read the MCP configuration file to check if `--memoryDebugging` is enabled.'
-NEW = ('**nstack prerequisite adaptation:** First check the names of tools exposed by the native connected-tool interface and any non-secret capability/status metadata it provides. '
+NEW = ('**Stack+ prerequisite adaptation:** First check the names of tools exposed by the native connected-tool interface and any non-secret capability/status metadata it provides. '
        'If the memory tools are absent, report that capability gap; do not open MCP configuration files, configuration values or credential stores. '
        'Enabling `--memoryDebugging` or changing the server configuration requires the task\'s specific existing authority through the supported host interface.')
 

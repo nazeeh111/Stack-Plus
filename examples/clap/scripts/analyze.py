@@ -11,7 +11,7 @@ import sys
 import wave
 from pathlib import Path
 
-os.environ.setdefault('MPLCONFIGDIR', str(Path(os.environ.get('TMPDIR','/tmp'))/'nstack-clap-matplotlib'))
+os.environ.setdefault('MPLCONFIGDIR', str(Path(os.environ.get('TMPDIR','/tmp'))/'stackplus-clap-matplotlib'))
 import numpy as np
 import scipy
 import matplotlib
@@ -79,7 +79,7 @@ def build(input_path, output, config, reference):
     energy,db=decay(x)
     f=fit(db,fs,30)
     if abs(f['rt60_seconds']-ref['rt60_seconds']) > 1e-9:
-        raise ValueError('Independent calculation disagrees with pinned nstack estimator.')
+        raise ValueError('Independent calculation disagrees with pinned Stack+ estimator.')
     sensitivity=[fit(db,fs,d) for d in (20,30,40)]
     time=np.arange(len(x))/fs
     finite=np.isfinite(db)
@@ -90,7 +90,7 @@ def build(input_path, output, config, reference):
     shutil.copy2(ROOT/'regenerate.sh',output/'source'/'regenerate.sh')
     shutil.copy2(config,output/'source'/'parameters.json')
     shutil.copy2(input_path,output/'input.wav')
-    shutil.copy2(reference,output/'nstack-rt60.json')
+    shutil.copy2(reference,output/'stackplus-rt60.json')
     in_fit=(np.arange(len(x))>=f['start_sample']) & (np.arange(len(x))<f['stop_sample_exclusive'])
     with (output/'decay.csv').open('w',newline='') as stream:
         w=csv.writer(stream)

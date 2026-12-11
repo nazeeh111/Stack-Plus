@@ -18,7 +18,7 @@ class PublicCommands(unittest.TestCase):
         self.project = self.base/'project'
         self.project.mkdir()
         self.env = dict(os.environ, HOME=str(self.base/'home'), CODEX_HOME=str(self.base/'profile'),
-                        NSTACK_STATE=str(self.base/'state'), PYTHONDONTWRITEBYTECODE='1')
+                        STACKPLUS_STATE=str(self.base/'state'), PYTHONDONTWRITEBYTECODE='1')
         self.cli = ROOT/'stack+'
 
     def invoke(self, *args, ok=True):

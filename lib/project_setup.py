@@ -18,9 +18,9 @@ def configure(n,project,remove=False,trust=False):
   trust_baseline=fingerprint(config) if trust else None
   trust_before=config.read_text() if trust and config.exists() else ''
   baseline=fingerprint(path);before=path.read_text() if path.exists() else '';same(path,baseline)
-  existing=cm.tomllib.loads(before).get('mcp_servers',{}).get('nstack_project')
-  if existing is not None and not any(row['path']==str(path) and row['phase']!='rolled-back' for row in tx.rows):raise ValueError('Existing nstack_project registration is not owned by this setup')
-  updates=[(['mcp_servers','nstack_project','command'],sys.executable),(['mcp_servers','nstack_project','args'],[str(n.ROOT/'nstack.py'),'publisher',str(p)]),(['mcp_servers','nstack_project','env','NSTACK_STATE'],str(n.STATE)),(['mcp_servers','nstack_project','startup_timeout_sec'],120)]
+  existing=cm.tomllib.loads(before).get('mcp_servers',{}).get('stackplus_project')
+  if existing is not None and not any(row['path']==str(path) and row['phase']!='rolled-back' for row in tx.rows):raise ValueError('Existing stackplus_project registration is not owned by this setup')
+  updates=[(['mcp_servers','stackplus_project','command'],sys.executable),(['mcp_servers','stackplus_project','args'],[str(n.ROOT/'stackplus.py'),'publisher',str(p)]),(['mcp_servers','stackplus_project','env','STACKPLUS_STATE'],str(n.STATE)),(['mcp_servers','stackplus_project','startup_timeout_sec'],120)]
   after=cm.apply(before,updates,[]);spec={'updates':[[k,v] for k,v in updates],'retire':[]}
   if trust:
    trust_updates=[(['projects',str(p),'trust_level'],'trusted')];trust_after=cm.apply(trust_before,trust_updates,[])

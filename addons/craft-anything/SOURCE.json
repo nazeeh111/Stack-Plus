@@ -104,7 +104,7 @@
       "modification": "Unchanged MIT option; conventional addon license entry"
     }
   },
-  "port_patch_sha256": "bfd3b655b3df4c54ee49c4f443f8e90e2de0f1ad5c59035bab1008551511389c",
+  "port_patch_sha256": "72e932414a7c31148697749847b874730b4e48fcef072f35137f204b8c01e66f",
   "native_files": [
     "SKILL.md",
     "NATIVE-BINDINGS.md",

@@ -32,8 +32,8 @@ class DocumentTracking(unittest.TestCase):
                  lambda: path.chmod(baseline['metadata']['mode'])),
                 (lambda: os.chflags(path, path.stat().st_flags | stat.UF_NODUMP),
                  lambda: os.chflags(path, path.stat().st_flags & ~stat.UF_NODUMP)),
-                (lambda: subprocess.run(['/usr/bin/xattr', '-w', 'com.nstack.concurrent', 'edit', str(path)], check=True),
-                 lambda: subprocess.run(['/usr/bin/xattr', '-d', 'com.nstack.concurrent', str(path)], check=True)),
+                (lambda: subprocess.run(['/usr/bin/xattr', '-w', 'com.stackplus.concurrent', 'edit', str(path)], check=True),
+                 lambda: subprocess.run(['/usr/bin/xattr', '-d', 'com.stackplus.concurrent', str(path)], check=True)),
             ):
                 change()
                 with self.assertRaisesRegex(ValueError, 'conflict'):

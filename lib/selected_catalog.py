@@ -209,7 +209,7 @@ def stage(row, catalog, destination, local):
             # Original native builder applies the reviewed patches, closures and licenses.
             home, state = work/"isolated-home", work/"state"
             home.mkdir()
-            isolated_env = dict(os.environ, HOME=str(home), CODEX_HOME=str(home/".codex"), NSTACK_STATE=str(state))
+            isolated_env = dict(os.environ, HOME=str(home), CODEX_HOME=str(home/".codex"), STACKPLUS_STATE=str(state))
             subprocess.run([sys.executable, "-B", ROOT/"native_setup.py", "install", "--only", name,
                             "--home", home, "--codex-home", home/".codex", "--state", state],
                            cwd=ROOT, env=isolated_env, check=True, stdout=sys.stderr)

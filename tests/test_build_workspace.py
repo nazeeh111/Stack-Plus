@@ -1,10 +1,10 @@
 import importlib.util,json,pathlib,sys,tempfile,unittest
 from unittest.mock import patch
 P=pathlib.Path;ROOT=P(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'lib'));import build_workspace
-spec=importlib.util.spec_from_file_location('workspace_nstack',ROOT/'nstack.py');n=importlib.util.module_from_spec(spec);spec.loader.exec_module(n)
+spec=importlib.util.spec_from_file_location('workspace_stackplus',ROOT/'stackplus.py');n=importlib.util.module_from_spec(spec);spec.loader.exec_module(n)
 class Workspaces(unittest.TestCase):
  def fixture(self,root):
-  n.STATE=root/'state';project=root/'project';project.mkdir();st=project.stat();scope=n.sha(json.dumps([str(project),st.st_dev,st.st_ino]).encode());prefix=n.STATE/'workspaces'/scope/'P198/123';source=prefix/'build-source';(source/'.git').mkdir(parents=True);(source/'.git/HEAD').write_text('pinned fixture');(source/'module.py').write_text('value=1');(prefix/'nstack-retirement.json').write_text('precious note');c=n.component('P198');saved={'id':'P198','project':str(project),'prefix':str(prefix),'source':str(source),'source_repository':c['repository'],'revision':c['revision'],'phase':'active','pristine_files':build_workspace.source_snapshot(n,source)};record=n.STATE/'workspace-owners'/scope/'P198/current.json';n.dump(record,saved);return project,prefix,source,record
+  n.STATE=root/'state';project=root/'project';project.mkdir();st=project.stat();scope=n.sha(json.dumps([str(project),st.st_dev,st.st_ino]).encode());prefix=n.STATE/'workspaces'/scope/'P198/123';source=prefix/'build-source';(source/'.git').mkdir(parents=True);(source/'.git/HEAD').write_text('pinned fixture');(source/'module.py').write_text('value=1');(prefix/'stackplus-retirement.json').write_text('precious note');c=n.component('P198');saved={'id':'P198','project':str(project),'prefix':str(prefix),'source':str(source),'source_repository':c['repository'],'revision':c['revision'],'phase':'active','pristine_files':build_workspace.source_snapshot(n,source)};record=n.STATE/'workspace-owners'/scope/'P198/current.json';n.dump(record,saved);return project,prefix,source,record
  def test_actual_snapshot_rejects_hidden_edits_without_running_git(self):
   previous=n.STATE
   try:
@@ -30,6 +30,6 @@ class Workspaces(unittest.TestCase):
    with tempfile.TemporaryDirectory() as t:
     project,prefix,source,record=self.fixture(P(t).resolve())
     with patch.object(n,'component',side_effect=ValueError('No longer admitted')):result=build_workspace.prepare(n,'P198',project,retire=True)
-    retained=P(result['retained']);self.assertFalse(prefix.exists());self.assertEqual((retained/'nstack-retirement.json').read_text(),'precious note');self.assertEqual(n.load(record)['phase'],'retired')
+    retained=P(result['retained']);self.assertFalse(prefix.exists());self.assertEqual((retained/'stackplus-retirement.json').read_text(),'precious note');self.assertEqual(n.load(record)['phase'],'retired')
   finally:n.STATE=previous
 if __name__=='__main__':unittest.main()

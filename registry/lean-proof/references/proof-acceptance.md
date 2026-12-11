@@ -2,7 +2,7 @@
 
 Write down the intended statement independently of the proposed proof. Check the types, quantifiers, units and side conditions against the original claim. A formal proof about natural numbers may leave the corresponding claim about integers open.
 
-Build the named module in the project's pinned Lake environment. On a Stack+ Mac, `stack+ tools lake` gives the launcher, normally `nstack-extra lake`. In the examples below, substitute that launcher for `lake` when needed.
+Build the named module in the project's pinned Lake environment. On a Stack+ Mac, `stack+ tools lake` gives the launcher, normally `stackplus-extra lake`. In the examples below, substitute that launcher for `lake` when needed.
 
 ## Check the claim and its assumptions
 

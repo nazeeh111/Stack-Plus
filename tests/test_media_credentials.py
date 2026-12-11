@@ -15,8 +15,8 @@ from patch_media import finalize_credentials, PRIVACY_BOUNDARY
 
 
 PIN = '3d78ac0fa6671c31ba69186d084951aeb8dc8e18'
-SOURCE = pathlib.Path(os.environ.get('NSTACK_TEST_P215_SOURCE', str(
-    pathlib.Path.home() / 'Library/Application Support/nstack/sources/heygen-com--hyperframes' / PIN)))
+SOURCE = pathlib.Path(os.environ.get('STACKPLUS_TEST_P215_SOURCE', str(
+    pathlib.Path.home() / 'Library/Application Support/stackplus/sources/heygen-com--hyperframes' / PIN)))
 
 
 @unittest.skipUnless(SOURCE.is_dir(), 'Acquire the exact pinned P215 source for offline client-admission checks')
@@ -76,7 +76,7 @@ class MediaCredentials(unittest.TestCase):
         self.assertIn('`references/motion.md` (Seeing motion)', entry.read_text())
         guide = (entry.parent/'references/motion.md').read_text()
         original = (self.source/'skills/hyperframes/references/motion.md').read_text()
-        self.assertIn('"$NSTACK_HYPERFRAMES" keyframes --shot', guide)
+        self.assertIn('"$STACKPLUS_HYPERFRAMES" keyframes --shot', guide)
         self.assertEqual([line for line in guide.splitlines() if line.startswith('#')],
                          [line for line in original.splitlines() if line.startswith('#')])
         for reference in ('types/character.md', 'review.md'):

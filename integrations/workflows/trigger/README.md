@@ -1,6 +1,6 @@
 # Trigger.dev source preparation, runtime gated
 
-The manifest pins official Trigger.dev4.8.3 at645cc47dd2eeb99387f604cad2c90ba2ef568680, separately recording installed skill source41ad1995b30573a9b55cfaab80c3293b7c35c1f8 and SDK4.8.3. `python3 recipes/workflows.py trigger-prepare` fetches all13 files in hosting/docker plus the Apache2.0 license, verifies Git blob hashes, and retains exact source/modes under NSTACK_STATE. It does not run generate-secrets.sh, create accounts, install SDK/CLI, start containers or deploy a task.
+The manifest pins official Trigger.dev4.8.3 at645cc47dd2eeb99387f604cad2c90ba2ef568680, separately recording installed skill source41ad1995b30573a9b55cfaab80c3293b7c35c1f8 and SDK4.8.3. `python3 recipes/workflows.py trigger-prepare` fetches all13 files in hosting/docker plus the Apache2.0 license, verifies Git blob hashes, and retains exact source/modes under STACKPLUS_STATE. It does not run generate-secrets.sh, create accounts, install SDK/CLI, start containers or deploy a task.
 
 The official combined stack has11 services, including one init service; workloads add more containers. Official guidance is3vCPU/6GB webapp plus4vCPU/8GB worker. The observed shared Docker VM has about7.75GiB RAM, so full startup is not accepted here. Do not raise Docker VM memory implicitly or run this alongside other heavy stacks without a resource decision.
 

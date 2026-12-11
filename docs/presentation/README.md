@@ -1,16 +1,13 @@
 # Read-only discovery: task → component → route
 
-This session was run from the public source recorded below on November 17, 2026,
-using Python 3.14. The state path was absent before and after all three commands.
-It did not read the user's deployed state, fetch source, build a skill, install a
-runtime, alter host configuration or contact a model provider.
+The checked-in outputs below were regenerated from the Stack+ checkout on December 11, 2026. Each command reads the local registry. The state directory remained absent. These commands need no installed specialist runtime or provider connection.
 
-Use an absent temporary path of your choice for `NSTACK_STATE`:
+Use an unused path for `STACKPLUS_STATE`.
 
 ```sh
-NSTACK_STATE=/tmp/stackplus-discovery-example ./stack+ search web-ui-design --brief
-NSTACK_STATE=/tmp/stackplus-discovery-example ./stack+ show L010
-NSTACK_STATE=/tmp/stackplus-discovery-example ./stack+ route L010
+STACKPLUS_STATE=/tmp/stackplus-discovery-example ./stack+ search web-ui-design --brief
+STACKPLUS_STATE=/tmp/stackplus-discovery-example ./stack+ show L010
+STACKPLUS_STATE=/tmp/stackplus-discovery-example ./stack+ route L010
 ```
 
 | Raw output | Useful evidence |
@@ -27,12 +24,9 @@ macOS permissions, optional runtimes or a live activation/rollback. Follow
 
 ## Source identity
 
-Repository: `nazeeh111/Stack-Plus`
+The [November session](https://github.com/nazeeh111/Stack-Plus/tree/c7f6c73bb3ae7fd5aba7c9bd41d8514a932926b7) used the previous launcher. Run the commands here from the same revision as the linked JSON to reproduce the new instruction text.
 
-Default-branch head: `c7f6c73bb3ae7fd5aba7c9bd41d8514a932926b7`
-
-The presentation changes only documentation and its assets. This record does
-not assert that an unpublished engineering successor is merged into the default.
+The [dispatch diagram](dispatch.svg) plots the two quoted audience-ready times from the [opening desk exercise](../../evals/01/acceptance-handoff/README.md). Its vertical mark is the 09:32 deadline.
 
 ## Reading the illustration
 

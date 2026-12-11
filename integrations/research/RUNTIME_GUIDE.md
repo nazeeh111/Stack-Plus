@@ -9,7 +9,7 @@ Use an existing reviewed Codex0.169.0 client or the explicit private [client rec
 The AIS host dispatcher also needs the pinned optional `websockets==17.4`
 dependency used by its executor relay. Bind the run to a verified existing host
 Python that contains it, and check the dispatcher import before any launch.
-The nstack-wide test interpreter, engine dependency interpreter and Linux
+The Stack+ test interpreter, engine dependency interpreter and Linux
 scientific-image Python are separate prerequisites. A passing inert launch plan
 does not establish that the host can import the live dispatcher. Do not silently
 install packages into a global interpreter or reuse an unverified default.

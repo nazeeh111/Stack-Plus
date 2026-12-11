@@ -24,7 +24,7 @@ VERSION = '2.12.0'
 SOURCE_HASH = 'c65e429b19dea27751dcf2873eb4fe8963c378eba3340d53be1a133ef1697ab4'
 LOCK_HASH = '11f7b9c9873573222fe6990219226054fa342f50e71767949f6a5040b3ff8ca0'
 REPOSITORY = 'https://github.com/NVIDIA/skillspector.git'
-STATE = Path(os.environ.get('NSTACK_STATE', Path.home() / 'Library/Application Support/nstack'))
+STATE = Path(os.environ.get('STACKPLUS_STATE', Path.home() / 'Library/Application Support/stackplus'))
 MAX_FILES = 10_000
 MAX_BYTES = 64 * 1024 * 1024
 SENSITIVE_NAMES = {'.env', '.env.local', '.env.production', '.env.development', 'auth.json',
@@ -149,7 +149,7 @@ def verify(root):
     git = shutil.which('git')
     if not git:
         raise ValueError('Existing Git binary required for source verification')
-    with tempfile.TemporaryDirectory(prefix='nstack-skillspector-verify-', dir='/private/tmp') as tmp:
+    with tempfile.TemporaryDirectory(prefix='stackplus-skillspector-verify-', dir='/private/tmp') as tmp:
         home = Path(tmp) / 'home'; home.mkdir()
         rows = source_inventory(root, git, isolated_env(home, tmp))
     if receipt.get('source_files') != rows or receipt.get('runtime_files') != runtime_inventory(root):
@@ -193,7 +193,7 @@ def install(state=STATE, python=None, uv=None):
     root.parent.mkdir(parents=True, exist_ok=True)
     root.mkdir(mode=0o700)  # stable venv shebang path; concurrent/incomplete roots fail closed
     write_json(root / 'INSTALLING.json', {'revision': REVISION, 'status': 'incomplete'})
-    with tempfile.TemporaryDirectory(prefix='nstack-skillspector-install-', dir='/private/tmp') as directory:
+    with tempfile.TemporaryDirectory(prefix='stackplus-skillspector-install-', dir='/private/tmp') as directory:
         work = Path(directory); home = work / 'home'; home.mkdir()
         env = isolated_env(home, work, [python.parent, Path(uv).parent])
         env['UV_CACHE_DIR'] = str(work / 'uv-cache')
@@ -335,7 +335,7 @@ def run(root, targets, outdir, timeout=300):
     receipt = {'revision': REVISION, 'version': VERSION, 'status': 'incomplete',
                'offline': True, 'provider_calls': False, 'results': []}
     try:
-        with tempfile.TemporaryDirectory(prefix='nstack-skillspector-run-', dir='/private/tmp') as directory:
+        with tempfile.TemporaryDirectory(prefix='stackplus-skillspector-run-', dir='/private/tmp') as directory:
             work = Path(directory); home = work / 'home'; home.mkdir()
             env = isolated_env(home, work)
             prefix, proof = network_guard(root, work, env)
@@ -399,7 +399,7 @@ def main():
         else:
             binary = verify(root)
         if args.command == 'help':
-            with tempfile.TemporaryDirectory(prefix='nstack-skillspector-help-', dir='/private/tmp') as directory:
+            with tempfile.TemporaryDirectory(prefix='stackplus-skillspector-help-', dir='/private/tmp') as directory:
                 work = Path(directory); home = work / 'home'; home.mkdir()
                 env = isolated_env(home, work); prefix, _ = network_guard(root, work, env)
                 print(capture([*prefix, binary, 'scan', '--help'], work, env, 30).stdout)

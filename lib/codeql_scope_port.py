@@ -33,7 +33,7 @@ and version range to the installed pack used by this analysis. This schematic ex
 needs the actual language/version and generated filenames before use:
 
 ```yaml
-name: nstack-task/scoped-models
+name: stackplus-task/scoped-models
 version: 0.0.0
 library: true
 extensionTargets:
@@ -50,7 +50,7 @@ or exit status. For example, after setting absolute `OUTPUT_DIR` and `SUITE_FILE
 ```bash
 codeql resolve extensions \\
   --additional-packs="$OUTPUT_DIR/extensions" \\
-  --model-packs=nstack-task/scoped-models \\
+  --model-packs=stackplus-task/scoped-models \\
   -- "$SUITE_FILE"
 ```
 

@@ -25,7 +25,7 @@ DMG_SHA256 = 'bbb777d221a4ffe693323c1b6e625f02e71bfa04d74d32a5d50c4542655ed664'
 APP_MANIFEST_SHA256 = '7e1b2c59efc743bff09888ce70479f00d4c517f2cfa274bec56d2eb33f5f156c'
 CLI_SHA256 = '53d86f0e541be5b8eb0e5ab67b7a0aa421bfa2f05eea5e207a9721a32039d114'
 TEAM = 'DJ6XS33FX8'
-STATE = Path(os.environ.get('NSTACK_STATE', Path.home() / 'Library/Application Support/nstack'))
+STATE = Path(os.environ.get('STACKPLUS_STATE', Path.home() / 'Library/Application Support/stackplus'))
 TOOLS = {
     'triage', 'native-functions-list', 'native-sections-list', 'native-strings-browse',
     'native-functions-search', 'native-strings-find', 'native-function-show',
@@ -152,7 +152,7 @@ def install(state=STATE, dmg=None):
     with writer(root.parent):
         if root.exists() or root.is_symlink():
             return verify(state)
-        with tempfile.TemporaryDirectory(prefix='nstack-craft-install-', dir='/private/tmp') as directory:
+        with tempfile.TemporaryDirectory(prefix='stackplus-craft-install-', dir='/private/tmp') as directory:
             temporary = Path(directory)
             image = concrete(dmg) if dmg else temporary / 'official.dmg'
             if dmg is None:
@@ -271,7 +271,7 @@ def execute(state, source, out, tool='triage', params=None):
         (run / 'sandbox.sb').write_text(rules)
         # Test only a synthetic owned file outside the readable paths. Never
         # inspect an actual credential/personal file to check containment.
-        with tempfile.TemporaryDirectory(prefix='nstack-craft-guard-', dir=runtime_root(state).parent) as guarddir:
+        with tempfile.TemporaryDirectory(prefix='stackplus-craft-guard-', dir=runtime_root(state).parent) as guarddir:
             sentinel = Path(guarddir) / 'synthetic.txt'
             sentinel.write_text('synthetic guard only')
             probe = ('import errno,json,socket,sys\n'
@@ -322,7 +322,7 @@ def assert_fixture(documents, negative, expected_hash):
     strings = documents[2].get('result', {}).get('matches', [])
     if not any(f.get('name') == '_craft_answer' for f in functions):
         raise ValueError('Known fixture function absent from parsed results')
-    if not any(m.get('text') == 'NSTACK_CRAFT_SENTINEL' for m in strings):
+    if not any(m.get('text') == 'STACKPLUS_CRAFT_SENTINEL' for m in strings):
         raise ValueError('Known fixture string absent from parsed results')
     if negative.get('result', {}).get('matches') != [] or negative['result'].get('total') != 0:
         raise ValueError('Absent-string control did not return zero matches')
@@ -339,7 +339,7 @@ def check(state=STATE):
     run = root.parent / ('check-' + uuid.uuid4().hex)
     run.mkdir(mode=0o700)
     source = run / 'fixture.c'
-    source.write_text('#include <stdio.h>\nint craft_answer(void){return 42;}\nint main(void){puts("NSTACK_CRAFT_SENTINEL");return craft_answer();}\n')
+    source.write_text('#include <stdio.h>\nint craft_answer(void){return 42;}\nint main(void){puts("STACKPLUS_CRAFT_SENTINEL");return craft_answer();}\n')
     target = run / 'fixture'
     checked([compiler, '-O0', '-g', '-o', target, source], cwd=run)
     original = digest(target)
@@ -357,12 +357,12 @@ def check(state=STATE):
     write(metadata / 'help.json', help_result)
     results = [execute(state, target, run / 'evidence', 'triage'),
                execute(state, target, run / 'evidence', 'native-functions-list', {'limit': 50}),
-               execute(state, target, run / 'evidence', 'native-strings-find', {'pattern': 'NSTACK_CRAFT_SENTINEL'})]
+               execute(state, target, run / 'evidence', 'native-strings-find', {'pattern': 'STACKPLUS_CRAFT_SENTINEL'})]
     documents = [json.loads(Path(r['output']).read_text()) for r in results]
     if digest(target) != original:
         raise ValueError('Synthetic target changed')
     # A non-matching search must not manufacture the known marker.
-    negative = execute(state, target, run / 'evidence', 'native-strings-find', {'pattern': 'NSTACK_ABSENT_SENTINEL'})
+    negative = execute(state, target, run / 'evidence', 'native-strings-find', {'pattern': 'STACKPLUS_ABSENT_SENTINEL'})
     assert_fixture(documents, json.loads(Path(negative['output']).read_text()), original)
     result = {'passed': True, 'fixture': str(run), 'checks': results, 'negative': negative,
               'input_unchanged': True, 'target_executed': False, 'provider_calls': 0,

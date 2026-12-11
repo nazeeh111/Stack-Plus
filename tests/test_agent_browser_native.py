@@ -1,6 +1,6 @@
 """Real pinned source replay and safe CLI guide introspection, no accounts/install.
 
-Optional NSTACK_AGENT_BROWSER_SOURCE and NSTACK_AGENT_BROWSER_BINARY provide an
+Optional STACKPLUS_AGENT_BROWSER_SOURCE and STACKPLUS_AGENT_BROWSER_BINARY provide an
 existing offline source/native binary in isolated clone checks. Missing source
 reports an explicit skip; no network or dependency acquisition occurs.
 """
@@ -22,7 +22,7 @@ from closure import validate
 from patch_agent_browser import REVISION, VERSION, materialize_runtime_guides, patch_core, render_runtime_wrapper, session_commands
 from skill_build import materialize
 
-STATE = pathlib.Path.home() / 'Library/Application Support/nstack'
+STATE = pathlib.Path.home() / 'Library/Application Support/stackplus'
 SOURCE = STATE / 'sources/vercel-labs--agent-browser' / REVISION
 BINARY = STATE / 'native-tools/agent-browser/0.41.2/agent-browser'
 
@@ -30,9 +30,9 @@ BINARY = STATE / 'native-tools/agent-browser/0.41.2/agent-browser'
 class AgentBrowserNative(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.source = pathlib.Path(os.environ.get('NSTACK_AGENT_BROWSER_SOURCE', SOURCE))
+        cls.source = pathlib.Path(os.environ.get('STACKPLUS_AGENT_BROWSER_SOURCE', SOURCE))
         try:
-            receipt = json.loads((cls.source / '.nstack-source.json').read_text())
+            receipt = json.loads((cls.source / '.stackplus-source.json').read_text())
         except (OSError, ValueError) as exc:
             raise unittest.SkipTest('Exact offline browser source unavailable; no fetch: ' + type(exc).__name__)
         if receipt.get('revision') != REVISION or receipt.get('repository') != 'vercel-labs/agent-browser':
@@ -41,7 +41,7 @@ class AgentBrowserNative(unittest.TestCase):
             if f.is_file():
                 if hashlib.sha256(f.read_bytes()).hexdigest() != receipt['files'].get(str(f.relative_to(cls.source))):
                     raise AssertionError('Pinned source guide changed')
-        cls.temp = tempfile.TemporaryDirectory(prefix='nstack-browser-port-')
+        cls.temp = tempfile.TemporaryDirectory(prefix='stackplus-browser-port-')
         cls.addClassCleanup(cls.temp.cleanup)
         cls.base = pathlib.Path(cls.temp.name)
         cls.registry = json.loads((ROOT / 'registry/manifest.json').read_text())
@@ -118,8 +118,8 @@ class AgentBrowserNative(unittest.TestCase):
         for name in ['form-automation.sh', 'capture-workflow.sh']:
             path = self.core / 'templates' / name
             text = path.read_text()
-            self.assertIn('${NSTACK_TASK_SESSION:?', text)
-            self.assertIn('agent-browser --session "$NSTACK_TASK_SESSION" "$@"', text)
+            self.assertIn('${STACKPLUS_TASK_SESSION:?', text)
+            self.assertIn('agent-browser --session "$STACKPLUS_TASK_SESSION" "$@"', text)
             self.assertNotIn('agent-browser open ', text)
             self.assertNotIn('/tmp/form-result.png', text)
             r = subprocess.run(['/bin/bash', '-n', str(path)], text=True, capture_output=True)
@@ -143,7 +143,7 @@ class AgentBrowserNative(unittest.TestCase):
         fake.chmod(0o755)
         for name, worker in [('form-automation.sh', 'worker-one'), ('capture-workflow.sh', 'worker-two')]:
             output = self.base / ('output with spaces ' + worker)
-            env = {'PATH': str(fakebin) + ':/usr/bin:/bin', 'LANG': 'C', 'NSTACK_TASK_SESSION': worker}
+            env = {'PATH': str(fakebin) + ':/usr/bin:/bin', 'LANG': 'C', 'STACKPLUS_TASK_SESSION': worker}
             result = subprocess.run(['/bin/bash', str(self.core / 'templates' / name),
                                      'https://example.com', str(output)], env=env,
                                     cwd=self.base, text=True, capture_output=True)
@@ -157,7 +157,7 @@ class AgentBrowserNative(unittest.TestCase):
             record.unlink()
 
     def test_staged_cli_serves_exact_native_core_and_refs_without_live_reactivation(self):
-        binary = pathlib.Path(os.environ.get('NSTACK_AGENT_BROWSER_BINARY', BINARY))
+        binary = pathlib.Path(os.environ.get('STACKPLUS_AGENT_BROWSER_BINARY', BINARY))
         if not binary.is_file():
             self.skipTest('Reviewed native binary unavailable; no install')
         config = self.base / 'empty-cli-config.json'
@@ -203,10 +203,10 @@ class BrowserGuideContextAndGuard(unittest.TestCase):
         source += '\ntimeout 60 agent-browser get title\n' + '```\n`agent-browser storage local clear`\n'
         result = session_commands(source)
         self.assertTrue(result.startswith(prose))
-        self.assertIn('timeout 60 agent-browser --session "$NSTACK_TASK_SESSION" get title', result)
+        self.assertIn('timeout 60 agent-browser --session "$STACKPLUS_TASK_SESSION" get title', result)
         for command in commands:
-            self.assertIn('agent-browser --session "$NSTACK_TASK_SESSION" ' + command, result)
-        self.assertIn('`agent-browser --session "$NSTACK_TASK_SESSION" storage local clear`', result)
+            self.assertIn('agent-browser --session "$STACKPLUS_TASK_SESSION" ' + command, result)
+        self.assertIn('`agent-browser --session "$STACKPLUS_TASK_SESSION" storage local clear`', result)
         self.assertEqual(session_commands(result), result)
 
     def test_wrapper_rejects_unscoped_future_commands_and_preserves_exact_arguments(self):

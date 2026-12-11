@@ -15,7 +15,7 @@ from closure import links,validate
 from patch_game import REPOSITORY,REVISION,SUPPORT,FRAMEWORK,materialize as game_materialize
 from skill_build import materialize
 
-SOURCE=pathlib.Path(os.environ.get('NSTACK_GAME_SOURCE',pathlib.Path.home()/'Library/Application Support/nstack/sources/Donchitos--Claude-Code-Game-Studios'/REVISION))
+SOURCE=pathlib.Path(os.environ.get('STACKPLUS_GAME_SOURCE',pathlib.Path.home()/'Library/Application Support/stackplus/sources/Donchitos--Claude-Code-Game-Studios'/REVISION))
 SHA=lambda data:hashlib.sha256(data).hexdigest()
 
 
@@ -26,10 +26,10 @@ def fenced(text,language):
 class GameNative(unittest.TestCase):
  @classmethod
  def setUpClass(cls):
-  if not (SOURCE/'.nstack-source.json').is_file():raise unittest.SkipTest('Exact offline game source unavailable; no fetch')
+  if not (SOURCE/'.stackplus-source.json').is_file():raise unittest.SkipTest('Exact offline game source unavailable; no fetch')
   cls.registry=json.loads((ROOT/'registry/manifest.json').read_text());cls.component=next(c for c in cls.registry['components'] if c['id']=='P283')
   cls.specs=[s for s in cls.registry['skills'] if s['candidate_id']=='P283' and s['delivery']=='narrow-patched leaf']
-  cls.temp=tempfile.TemporaryDirectory(prefix='nstack-game-native-');cls.addClassCleanup(cls.temp.cleanup);cls.base=pathlib.Path(cls.temp.name);cls.outputs={}
+  cls.temp=tempfile.TemporaryDirectory(prefix='stackplus-game-native-');cls.addClassCleanup(cls.temp.cleanup);cls.base=pathlib.Path(cls.temp.name);cls.outputs={}
   for spec in cls.specs:
    out=cls.base/spec['native_name'];out.mkdir();entry=materialize(SOURCE,out,spec,cls.component,cls.registry);cls.outputs[spec['native_name']]=(out,out/entry/'SKILL.md',spec)
 
@@ -100,7 +100,7 @@ class GameNative(unittest.TestCase):
    self.assertFalse((out/'source/project.yaml').exists())
 
  def test_exact_source_archives_notice_and_current_port_provenance(self):
-  receipt=json.loads((SOURCE/'.nstack-source.json').read_text())
+  receipt=json.loads((SOURCE/'.stackplus-source.json').read_text())
   for out,entry,spec in self.outputs.values():
    record=json.loads((out/'NATIVE-ADAPTATION.json').read_text());self.assertEqual(record['revision'],REVISION);self.assertEqual(record['port_sha256'],SHA((ROOT/'lib/patch_game.py').read_bytes()))
    for rel,mod in record['modifications'].items():
@@ -110,10 +110,10 @@ class GameNative(unittest.TestCase):
    for rel in FRAMEWORK:self.assertIsNone(record['modifications'][rel]['active_path'])
 
  def test_wrong_source_or_missing_required_persona_fails_before_output(self):
-  source=self.base/'incomplete-source';source.mkdir();receipt=json.loads((SOURCE/'.nstack-source.json').read_text());(source/'.nstack-source.json').write_text(json.dumps(receipt));spec=self.specs[0];out=self.base/'missing-persona-output'
+  source=self.base/'incomplete-source';source.mkdir();receipt=json.loads((SOURCE/'.stackplus-source.json').read_text());(source/'.stackplus-source.json').write_text(json.dumps(receipt));spec=self.specs[0];out=self.base/'missing-persona-output'
   with self.assertRaisesRegex(ValueError,'Missing or linked game support'):game_materialize(source,out,spec,self.component)
   self.assertFalse(out.exists())
-  receipt['revision']='wrong';(source/'.nstack-source.json').write_text(json.dumps(receipt))
+  receipt['revision']='wrong';(source/'.stackplus-source.json').write_text(json.dumps(receipt))
   with self.assertRaisesRegex(ValueError,'Wrong pinned game source'):game_materialize(source,out,spec,self.component)
   self.assertFalse(out.exists())
 

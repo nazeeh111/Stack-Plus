@@ -70,7 +70,7 @@ def main():
         'isolation':'Fresh HOME/CWD,empty tool PATH,clean environment,no global/project config,Keychain optout,cookiesoff; not an OS sandbox'}
     started=time.monotonic();exit_code=2
     try:
-        with tempfile.TemporaryDirectory(prefix='nstack-l30d-',dir='/private/tmp' if sys.platform=='darwin' else '/tmp') as directory:
+        with tempfile.TemporaryDirectory(prefix='stackplus-l30d-',dir='/private/tmp' if sys.platform=='darwin' else '/tmp') as directory:
             work=P(directory);home=work/'home';home.mkdir();(work/'bin').mkdir();(work/'tmp').mkdir()
             env=clean_environment(home,work)
             argv=[sys.executable,'-I','-B',str(engine),'--research-only','--search',','.join(sources),

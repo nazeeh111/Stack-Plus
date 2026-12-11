@@ -24,7 +24,7 @@ from docker_client import LocalDocker, docker_binary
 ASSETS = HERE / 'integrations/rea/linux'
 PINS = json.loads((ASSETS / 'PINS.json').read_text())
 STATIC_TOOLS = frozenset(json.loads((ASSETS / 'static-tools.json').read_text()))
-DEFAULT_STATE = Path(os.environ.get('NSTACK_STATE', Path.home() / 'Library/Application Support/nstack')) / 'native-tools/rea-linux/6.9.0'
+DEFAULT_STATE = Path(os.environ.get('STACKPLUS_STATE', Path.home() / 'Library/Application Support/stackplus')) / 'native-tools/rea-linux/6.9.0'
 MAX_INPUT = 128 * 1024 * 1024
 MAX_MESSAGE = 128 * 1024 * 1024
 FORBIDDEN = {'.ssh', '.codex', '.claude', '.config', '.aws', '.gnupg', '.docker', '.git', '.obsidian', 'knowledge', 'credentials', 'secrets', 'passwords', 'keychains', '.env', '.netrc', '.npmrc', '.pypirc', '.git-credentials'}
@@ -181,7 +181,7 @@ def verify(state, built=False, client=None):
         build = json.loads((state / 'BUILD.json').read_text())
         if build['identity'] != identity() or build['context_sha256'] != receipt['context_sha256']: raise ValueError('Build receipt source mismatch')
         actual = json.loads(capture(client, [client.binary, 'image', 'inspect', build['image_id']]))[0]
-        if actual['Id'] != build['image_id'] or actual['Config']['Labels'].get('nstack.rea.identity') != identity(): raise ValueError('Owned built image differs')
+        if actual['Id'] != build['image_id'] or actual['Config']['Labels'].get('stackplus.rea.identity') != identity(): raise ValueError('Owned built image differs')
         return build
     return receipt
 
@@ -195,9 +195,9 @@ def metadata_gate(state, client):
     base = json.loads(capture(client, [client.binary, 'image', 'inspect', PINS['base']]))[0]
     if base['Id'] != PINS['base_config_sha256'] or base['Architecture'] != 'amd64': raise ValueError('Pinned base image missing/mismatched; acquire exact reviewed digest explicitly')
     unique = uuid.uuid4().hex
-    signed = capture(client, metadata_args(state, 'nstack-rea-signature-' + unique, '/usr/bin/sqv --keyring /usr/share/keyrings/debian-archive-keyring.pgp --cleartext --output /tmp/authenticated /metadata/metadata/InRelease && cat /tmp/authenticated', client))
+    signed = capture(client, metadata_args(state, 'stackplus-rea-signature-' + unique, '/usr/bin/sqv --keyring /usr/share/keyrings/debian-archive-keyring.pgp --cleartext --output /tmp/authenticated /metadata/metadata/InRelease && cat /tmp/authenticated', client))
     if PINS['debian_packages_sha256'] not in signed: raise ValueError('Package index not authenticated by signed release')
-    simulated = capture(client, metadata_args(state, 'nstack-rea-simulate-' + unique, 'apt-get --simulate --no-download --no-install-recommends -o Debug::NoLocking=1 install /metadata/debs/*.deb', client))
+    simulated = capture(client, metadata_args(state, 'stackplus-rea-simulate-' + unique, 'apt-get --simulate --no-download --no-install-recommends -o Debug::NoLocking=1 install /metadata/debs/*.deb', client))
     actual = {}
     for line in simulated.splitlines():
         if line.startswith('Inst '):
@@ -214,10 +214,10 @@ def metadata_gate(state, client):
 def build(state, client):
     state = concrete(state); prepared = verify(state); metadata_gate(state, client)
     if (state / 'BUILD.json').exists(): return verify(state, built=True, client=client)
-    tag = 'nstack-rea-linux:' + identity()[:16]
+    tag = 'stackplus-rea-linux:' + identity()[:16]
     # Build context contains only pinned public artifacts. No network, secret or host mounts.
     with (state / 'build.log').open('w') as log:
-        capture(client, [client.binary, 'build', '--platform', 'linux/amd64', '--network=none', '--pull=false', '--label', 'nstack.rea.identity=' + identity(), '--tag', tag, '--file', state / 'context/Dockerfile', state / 'context'], timeout=1200, stdout=log, stderr=log)
+        capture(client, [client.binary, 'build', '--platform', 'linux/amd64', '--network=none', '--pull=false', '--label', 'stackplus.rea.identity=' + identity(), '--tag', tag, '--file', state / 'context/Dockerfile', state / 'context'], timeout=1200, stdout=log, stderr=log)
     actual = json.loads(capture(client, [client.binary, 'image', 'inspect', tag]))[0]
     result = {'identity': identity(), 'context_sha256': prepared['context_sha256'], 'image_id': actual['Id'], 'tag': tag, 'platform': 'linux/amd64', 'base': PINS['base'], 'readiness': 'Built original payload; real JS/native/MCP acceptance separate'}
     save(state / 'BUILD.json', result)
@@ -315,7 +315,7 @@ def cleanup_container(name, task, client):
 
 def mcp(state, source, out, client):
     built = verify(state, built=True, client=client); task = owned_task(state, source, out)
-    name = 'nstack-rea-' + uuid.uuid4().hex
+    name = 'stackplus-rea-' + uuid.uuid4().hex
     argv = container_args(built['image_id'], task, name, ['mcp'], client.binary)
     pending = {}; lock = threading.Lock(); emit_lock = threading.Lock(); errors = []; calls = []; rejected = []
     with (task / 'upstream.stderr').open('w') as stderr:

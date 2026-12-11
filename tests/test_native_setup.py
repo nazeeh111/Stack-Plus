@@ -8,7 +8,7 @@ from transaction import fingerprint
 
 class NativeSetup(unittest.TestCase):
  def setUp(self):
-  saved=native.nstack.STATE;self.addCleanup(setattr,native.nstack,'STATE',saved)
+  saved=native.stackplus.STATE;self.addCleanup(setattr,native.stackplus,'STATE',saved)
  def args(self,home,state):
   return argparse.Namespace(home=str(home),state=str(state),only=['obsidian-markdown'],agent_reach=False,repository_docs=False,replace=True,vault=None)
  def assert_source_bundle(self,entry,expected):
@@ -31,7 +31,7 @@ class NativeSetup(unittest.TestCase):
   (source/'LICENSE').write_text('MIT fixture\n')
   leaf=next(s for name,s in native.selection() if name=='obsidian-markdown')
   receipt={'content_sha256':'fixture','builder_sha256':'fixture','entry_dir':'skills/entry','files':{str(p.relative_to(source)):native.sha(p.read_bytes()) for p in source.rglob('*') if p.is_file()}}
-  (source/'.nstack-release.json').write_text(json.dumps(receipt,sort_keys=True,indent=2,ensure_ascii=False)+'\n')
+  (source/'.stackplus-release.json').write_text(json.dumps(receipt,sort_keys=True,indent=2,ensure_ascii=False)+'\n')
   return source,leaf,receipt
  def test_explicit_codex_home_preserves_default_guidance_and_rolls_back(self):
   with tempfile.TemporaryDirectory() as temp:
@@ -39,8 +39,8 @@ class NativeSetup(unittest.TestCase):
    default=home/'.codex/AGENTS.md';default.parent.mkdir();default.write_text('Default host guidance untouched.\n');before=fingerprint(default)
    custom=home/'custom-codex';custom.mkdir();(custom/'AGENTS.md').write_text('Custom host guidance.\n');original=fingerprint(custom/'AGENTS.md')
    args=self.args(home,state);args.codex_home=str(custom)
-   with patch.object(native.nstack,'build',return_value=source),patch.object(native.nstack,'registered_release',return_value=(r,{},leaf)):
-    result=native.apply(args);self.assertIn('Custom host guidance.',(custom/'AGENTS.md').read_text());self.assertIn('<!-- nstack:start -->',(custom/'AGENTS.md').read_text());self.assertEqual(fingerprint(default),before)
+   with patch.object(native.stackplus,'build',return_value=source),patch.object(native.stackplus,'registered_release',return_value=(r,{},leaf)):
+    result=native.apply(args);self.assertIn('Custom host guidance.',(custom/'AGENTS.md').read_text());self.assertIn('<!-- stackplus:start -->',(custom/'AGENTS.md').read_text());self.assertEqual(fingerprint(default),before)
     self.assertFalse(native.apply(args)['changed'])
     args.codex_home=str(home/'different-codex')
     with self.assertRaisesRegex(ValueError,'another Codex instructions path'):native.apply(args)
@@ -48,7 +48,7 @@ class NativeSetup(unittest.TestCase):
  def test_complete_support_is_retained_but_only_the_selected_entry_is_exposed(self):
   with tempfile.TemporaryDirectory() as temp:
    base=pathlib.Path(temp).resolve();source,leaf,r=self.fixture(base);state=base/'state'
-   with patch.object(native.nstack,'build',return_value=source),patch.object(native.nstack,'registered_release',return_value=(r,{},leaf)):
+   with patch.object(native.stackplus,'build',return_value=source),patch.object(native.stackplus,'registered_release',return_value=(r,{},leaf)):
     release,index=native.prepare(state,[('obsidian-markdown',leaf)],[])
     entry=release/'skills/obsidian-markdown';self.assertEqual((entry/'../../support.md').resolve().read_text(),'Required retained support.\n')
     self.assertEqual(list((release/'skills').iterdir()),[entry]);self.assertIn('name: obsidian-markdown\n',(entry/'SKILL.md').read_text());self.assertTrue((release/'bundles/obsidian-markdown/UPSTREAM-RELEASE.json').is_file())
@@ -94,12 +94,12 @@ class NativeSetup(unittest.TestCase):
   rows=native.selection();self.assertEqual(len(rows),170);self.assertEqual(len({n for n,_ in rows}),170)
   for name,s in rows:
    self.assertIn(s['delivery'],['intact upstream leaf','narrow-patched leaf','native runtime/method adapter']);self.assertFalse(name.startswith(s['candidate_id'].lower()+'-'))
-   self.assertEqual(native.nstack.component(s['candidate_id'])['deployment'],'on demand')
+   self.assertEqual(native.stackplus.component(s['candidate_id'])['deployment'],'on demand')
  def test_explicit_untangle_addition_preserves_base_repeat_and_rollback(self):
   with tempfile.TemporaryDirectory() as temp:
    base=pathlib.Path(temp).resolve();home=base/'home';home.mkdir();state=base/'state';source,leaf,r=self.fixture(base)
    args=self.args(home,state);args.untangle_codebase=True
-   with patch.object(native.nstack,'build',return_value=source),patch.object(native.nstack,'registered_release',return_value=(r,{},leaf)):
+   with patch.object(native.stackplus,'build',return_value=source),patch.object(native.stackplus,'registered_release',return_value=(r,{},leaf)):
     result=native.apply(args);self.assertEqual(result['skills'],2)
     shared=home/'.agents/skills';self.assertEqual({p.name for p in shared.iterdir()},{'obsidian-markdown','untangle-codebase'})
     entry=shared/'untangle-codebase';provenance=json.loads((entry/'SOURCE.json').read_text())
@@ -120,7 +120,7 @@ class NativeSetup(unittest.TestCase):
     legacy=home/'.agents/skills/own';legacy.mkdir(parents=True);(legacy/'SKILL.md').write_text('Original dirty user skill.\n');original=fingerprint(legacy.parent)
     config=home/'.codex/config.toml';config.parent.mkdir();config.write_text('model = "keep-model"\n');config_before=fingerprint(config)
     args=self.args(home,state);setattr(args,addon.replace('-','_'),True)
-    with patch.object(native.nstack,'build',return_value=source),patch.object(native.nstack,'registered_release',return_value=(r,{},leaf)):
+    with patch.object(native.stackplus,'build',return_value=source),patch.object(native.stackplus,'registered_release',return_value=(r,{},leaf)):
      result=native.apply(args);shared=home/'.agents/skills';entry=shared/exposed
      self.assertEqual({p.name for p in shared.iterdir()},{'obsidian-markdown',exposed})
      self.assertEqual((entry/'references'/reference).read_bytes(),(ROOT/'addons'/addon/'references'/reference).read_bytes())
@@ -137,7 +137,7 @@ class NativeSetup(unittest.TestCase):
    base=pathlib.Path(temp).resolve();home=base/'home';home.mkdir();state=base/'state';source,leaf,r=self.fixture(base)
    legacy=home/'.agents/skills/own';legacy.mkdir(parents=True);(legacy/'SKILL.md').write_text('Original dirty bytes.\n');before=fingerprint(legacy.parent)
    args=self.args(home,state);args.creative_reframing=True
-   with patch.object(native.nstack,'build',return_value=source),patch.object(native.nstack,'registered_release',return_value=(r,{},leaf)):
+   with patch.object(native.stackplus,'build',return_value=source),patch.object(native.stackplus,'registered_release',return_value=(r,{},leaf)):
     result=native.apply(args);entry=home/'.agents/skills/creative-reframing'
     self.assertEqual(result['skills'],2);self.assertEqual(len(list((entry/'references/techniques').glob('*.md'))),15)
     for rel,record in json.loads((entry/'SOURCE.json').read_text())['upstream_files'].items():self.assertEqual(native.sha((entry/rel).read_bytes()),record['sha256'])
@@ -148,7 +148,7 @@ class NativeSetup(unittest.TestCase):
    base=pathlib.Path(temp).resolve();home=base/'home';home.mkdir();state=base/'state';source,leaf,r=self.fixture(base)
    legacy=home/'.agents/skills/01';legacy.mkdir(parents=True);(legacy/'SKILL.md').write_text('Original dirty01 bytes\n');original=fingerprint(legacy.parent)
    args=self.args(home,state);args.adaptive_routing=True
-   with patch.object(native.nstack,'build',return_value=source),patch.object(native.nstack,'registered_release',return_value=(r,{},leaf)):
+   with patch.object(native.stackplus,'build',return_value=source),patch.object(native.stackplus,'registered_release',return_value=(r,{},leaf)):
     result=native.apply(args);shared=home/'.agents/skills';self.assertEqual({p.name for p in shared.iterdir()},{'obsidian-markdown','01'})
     entry=shared/'01';self.assertIn("name: '01'\n",(entry/'SKILL.md').read_text())
     self.assertIn('  opencode/autoinvoke: false\n',(entry/'SKILL.md').read_text());self.assertIn('allow_implicit_invocation: false\n',(entry/'agents/openai.yaml').read_text())
@@ -160,7 +160,7 @@ class NativeSetup(unittest.TestCase):
    base=pathlib.Path(temp).resolve();home=base/'home';home.mkdir();state=base/'state';source,leaf,r=self.fixture(base)
    legacy=home/'.agents/skills/own';legacy.mkdir(parents=True);(legacy/'SKILL.md').write_text('Original dirty bytes\n');original=fingerprint(legacy.parent)
    args=self.args(home,state);args.llm_council=True
-   with patch.object(native.nstack,'build',return_value=source),patch.object(native.nstack,'registered_release',return_value=(r,{},leaf)):
+   with patch.object(native.stackplus,'build',return_value=source),patch.object(native.stackplus,'registered_release',return_value=(r,{},leaf)):
     result=native.apply(args);shared=home/'.agents/skills';self.assertEqual({p.name for p in shared.iterdir()},{'obsidian-markdown',native.skill_names.canonical('llm-council')})
     entry=shared/native.skill_names.canonical('llm-council');self.assertTrue((entry/'references/contracts.md').is_file());self.assertTrue((entry/'references/five-lens.md').is_file())
     self.assertEqual(json.loads((entry/'SOURCE.json').read_text())['revision'],'55ee36e89e0f3f780099ac50332fbb3ec8d14738');self.assertTrue((entry/'private-source.json').is_file());self.assertTrue((entry/'scripts/fetch_source.py').is_file())
@@ -171,7 +171,7 @@ class NativeSetup(unittest.TestCase):
   with tempfile.TemporaryDirectory() as temp:
    base=pathlib.Path(temp).resolve();home=base/'home';home.mkdir();state=base/'state';source,leaf,r=self.fixture(base)
    args=self.args(home,state);args.llm_council=True;args.roast_room=True;args.council_of_high_intelligence=True
-   with patch.object(native.nstack,'build',return_value=source),patch.object(native.nstack,'registered_release',return_value=(r,{},leaf)):
+   with patch.object(native.stackplus,'build',return_value=source),patch.object(native.stackplus,'registered_release',return_value=(r,{},leaf)):
     result=native.apply(args);shared=home/'.agents/skills';self.assertEqual(result['skills'],4)
     self.assertEqual(len(list((shared/native.skill_names.canonical('roast-room')/'personas').glob('*.md'))),12)
     self.assertEqual(len(list((shared/native.skill_names.canonical('council-of-high-intelligence')/'personas').glob('*.md'))),18)
@@ -188,7 +188,7 @@ class NativeSetup(unittest.TestCase):
    base=pathlib.Path(temp).resolve();home=base/'home';home.mkdir();state=base/'state';source,leaf,r=self.fixture(base)
    legacy=home/'.agents/skills/custom';legacy.mkdir(parents=True);(legacy/'SKILL.md').write_text('uncommitted original bytes\n');original=fingerprint(legacy.parent)
    args=self.args(home,state);args.cloudflare_security_audit=True;args.strix=True
-   with patch.object(native.nstack,'build',return_value=source),patch.object(native.nstack,'registered_release',return_value=(r,{},leaf)):
+   with patch.object(native.stackplus,'build',return_value=source),patch.object(native.stackplus,'registered_release',return_value=(r,{},leaf)):
     result=native.apply(args);shared=home/'.agents/skills';self.assertEqual({p.name for p in shared.iterdir()},{'obsidian-markdown','code-security-review','strix-security-testing'})
     for name in ['cloudflare-security-audit','strix-security-testing']:
      exposed=native.skill_names.canonical(name);entry=shared/exposed;expected=native.addon_definition(name)['frozen_files']
@@ -203,7 +203,7 @@ class NativeSetup(unittest.TestCase):
    base=pathlib.Path(temp).resolve();home=base/'home';home.mkdir();state=base/'state';source,leaf,r=self.fixture(base)
    legacy=home/'.agents/skills/own';legacy.mkdir(parents=True);(legacy/'SKILL.md').write_text('uncommitted original\n');old=fingerprint(legacy.parent)
    args=self.args(home,state);args.skillspector=True
-   with patch.object(native.nstack,'build',return_value=source),patch.object(native.nstack,'registered_release',return_value=(r,{},leaf)):
+   with patch.object(native.stackplus,'build',return_value=source),patch.object(native.stackplus,'registered_release',return_value=(r,{},leaf)):
     result=native.apply(args);entry=home/'.agents/skills'/native.skill_names.canonical('skillspector');self.assertEqual(result['skills'],2)
     self.assertTrue((entry/'upstream/ORIGINAL-SKILL.md').is_file());self.assertTrue((entry/'references/native-operation.md').is_file())
     provenance=json.loads((entry/'SOURCE.json').read_text());recipe=pathlib.Path(provenance['runtime_recipe']);self.assertTrue(recipe.is_relative_to(state/'releases'));self.assertEqual(recipe.read_bytes(),(ROOT/'recipes/skillspector.py').read_bytes())
@@ -213,7 +213,7 @@ class NativeSetup(unittest.TestCase):
   with tempfile.TemporaryDirectory() as temp:
    base=pathlib.Path(temp).resolve();home=base/'home';home.mkdir();state=base/'state';source,leaf,r=self.fixture(base)
    args=self.args(home,state);args.adaptive_routing=True;args.raea=True
-   with patch.object(native.nstack,'build',return_value=source),patch.object(native.nstack,'registered_release',return_value=(r,{},leaf)):
+   with patch.object(native.stackplus,'build',return_value=source),patch.object(native.stackplus,'registered_release',return_value=(r,{},leaf)):
     result=native.apply(args);shared=home/'.agents/skills'
     self.assertEqual({p.name for p in shared.iterdir()},{'obsidian-markdown','01',native.skill_names.canonical('raea')})
     recipe=pathlib.Path(json.loads((shared/native.skill_names.canonical('raea')/'SOURCE.json').read_text())['runtime_recipe'])
@@ -229,7 +229,7 @@ class NativeSetup(unittest.TestCase):
    old=home/'.agents/skills/old';old.mkdir(parents=True);(old/'SKILL.md').write_text('dirty original bytes\n')
    agents=home/'.codex/AGENTS.md';agents.parent.mkdir();agents.write_text('Unrelated user instructions.\n');old_root=fingerprint(old.parent);old_agents=fingerprint(agents)
    args=argparse.Namespace(home=str(home),state=str(state),only=['obsidian-markdown'],agent_reach=False,repository_docs=False,replace=True,vault=None)
-   with patch.object(native.nstack,'build',return_value=source),patch.object(native.nstack,'registered_release',return_value=(r,{},leaf)):
+   with patch.object(native.stackplus,'build',return_value=source),patch.object(native.stackplus,'registered_release',return_value=(r,{},leaf)):
     result=native.apply(args);journal=pathlib.Path(result['run'])/'journal.json';before=journal.read_bytes();self.assertFalse(native.apply(args)['changed']);self.assertEqual(journal.read_bytes(),before)
    (home/'new-note.md').write_text('preserve after install\n');subprocess.run([str(state/'rollback.sh')],check=True,capture_output=True)
    self.assertEqual(fingerprint(old.parent),old_root);self.assertEqual(fingerprint(agents),old_agents);self.assertEqual((home/'new-note.md').read_text(),'preserve after install\n');self.assertFalse((state/'rollback.sh').exists())
@@ -237,14 +237,14 @@ class NativeSetup(unittest.TestCase):
   with tempfile.TemporaryDirectory() as temp:
    base=pathlib.Path(temp).resolve();home=base/'home';state=base/'state';home.mkdir();source,leaf,r=self.fixture(base)
    args=argparse.Namespace(home=str(home),state=str(state),only=['obsidian-markdown'],agent_reach=False,repository_docs=False,replace=False,vault=None)
-   with patch.object(native.nstack,'build',return_value=source),patch.object(native.nstack,'registered_release',return_value=(r,{},leaf)),patch.object(native.Transaction,'replace_file',side_effect=RuntimeError('interrupted')):
+   with patch.object(native.stackplus,'build',return_value=source),patch.object(native.stackplus,'registered_release',return_value=(r,{},leaf)),patch.object(native.Transaction,'replace_file',side_effect=RuntimeError('interrupted')):
     with self.assertRaisesRegex(RuntimeError,'interrupted'):native.apply(args)
    self.assertTrue((home/'.agents/skills').is_symlink());self.assertTrue((state/'rollback.sh').is_symlink())
    subprocess.run([str(state/'rollback.sh')],check=True,capture_output=True);self.assertFalse((home/'.agents/skills').exists());self.assertFalse((state/'native-skill-index.json').exists())
  def test_rewritten_self_seal_and_writable_modes_do_not_authenticate_tampering(self):
   with tempfile.TemporaryDirectory() as temp:
    base=pathlib.Path(temp).resolve();source,leaf,r=self.fixture(base);state=base/'state'
-   with patch.object(native.nstack,'build',return_value=source),patch.object(native.nstack,'registered_release',return_value=(r,{},leaf)):
+   with patch.object(native.stackplus,'build',return_value=source),patch.object(native.stackplus,'registered_release',return_value=(r,{},leaf)):
     release,_=native.prepare(state,[('obsidian-markdown',leaf)],[]);skill=release/'bundles/obsidian-markdown/skills/entry/SKILL.md'
     skill.chmod(0o644)
     with self.assertRaisesRegex(ValueError,'release changed'):native.prepare(state,[('obsidian-markdown',leaf)],[])
@@ -257,7 +257,7 @@ class NativeSetup(unittest.TestCase):
    old=home/'.agents/skills/old';old.mkdir(parents=True);(old/'SKILL.md').write_text('preserve original\n');before=fingerprint(old.parent)
    shared=base/'shared';shared.mkdir();(shared/'AGENTS.md').write_text('shared instructions\n');(home/'.codex').symlink_to(shared)
    args=argparse.Namespace(home=str(home),state=str(state),only=['obsidian-markdown'],agent_reach=False,repository_docs=False,replace=True,vault=None)
-   with patch.object(native.nstack,'build',return_value=source),patch.object(native.nstack,'registered_release',return_value=(r,{},leaf)):
+   with patch.object(native.stackplus,'build',return_value=source),patch.object(native.stackplus,'registered_release',return_value=(r,{},leaf)):
     with self.assertRaisesRegex(ValueError,'Linked profile target parent'):native.apply(args)
    self.assertEqual(fingerprint(old.parent),before);self.assertEqual((shared/'AGENTS.md').read_text(),'shared instructions\n');self.assertFalse((state/'rollback.sh').exists())
  def test_concurrent_instruction_edit_is_preserved_before_profile_mutation(self):
@@ -268,13 +268,13 @@ class NativeSetup(unittest.TestCase):
    original=native.guidance
    def race(text,state,vault):
     result=original(text,state,vault);agents.write_text('concurrent user edit\n');return result
-   with patch.object(native.nstack,'build',return_value=source),patch.object(native.nstack,'registered_release',return_value=(r,{},leaf)),patch.object(native,'guidance',side_effect=race):
+   with patch.object(native.stackplus,'build',return_value=source),patch.object(native.stackplus,'registered_release',return_value=(r,{},leaf)),patch.object(native,'guidance',side_effect=race):
     with self.assertRaisesRegex(ValueError,'Concurrent change'):native.apply(args)
    self.assertEqual(agents.read_text(),'concurrent user edit\n');self.assertFalse((home/'.agents/skills').exists());self.assertFalse((state/'rollback.sh').exists())
  def test_missing_owned_root_can_be_repaired_without_changing_original_rollback(self):
   with tempfile.TemporaryDirectory() as temp:
    base=pathlib.Path(temp).resolve();home=base/'home';home.mkdir();state=base/'state';source,leaf,r=self.fixture(base)
-   with patch.object(native.nstack,'build',return_value=source),patch.object(native.nstack,'registered_release',return_value=(r,{},leaf)):
+   with patch.object(native.stackplus,'build',return_value=source),patch.object(native.stackplus,'registered_release',return_value=(r,{},leaf)):
     result=native.apply(self.args(home,state));journal=pathlib.Path(result['run'])/'journal.json';before=journal.read_bytes();root=home/'.agents/skills';root.unlink()
     repaired=native.apply(self.args(home,state));self.assertTrue(repaired['repaired_removed_entry']);self.assertEqual(journal.read_bytes(),before);self.assertTrue(root.is_symlink())
    subprocess.run([str(state/'rollback.sh')],check=True,capture_output=True);self.assertFalse(root.exists())
@@ -284,7 +284,7 @@ class NativeSetup(unittest.TestCase):
    old=home/'.agents/skills/old';old.mkdir(parents=True);(old/'dirty').write_text('original dirty bytes');before=fingerprint(old.parent);original=transaction.replace_entry
    def crash(source,target):
     original(source,target);raise RuntimeError('after exchange')
-   with patch.object(native.nstack,'build',return_value=source),patch.object(native.nstack,'registered_release',return_value=(r,{},leaf)),patch.object(transaction,'replace_entry',side_effect=crash):
+   with patch.object(native.stackplus,'build',return_value=source),patch.object(native.stackplus,'registered_release',return_value=(r,{},leaf)),patch.object(transaction,'replace_entry',side_effect=crash):
     with self.assertRaisesRegex(RuntimeError,'after exchange'):native.apply(self.args(home,state))
    subprocess.run([str(state/'rollback.sh')],check=True,capture_output=True);self.assertEqual(fingerprint(old.parent),before)
  def test_unwritable_instruction_parent_fails_before_root_switch(self):
@@ -300,7 +300,7 @@ class NativeSetup(unittest.TestCase):
   with tempfile.TemporaryDirectory() as temp:
    base=pathlib.Path(temp).resolve();home=base/'home';home.mkdir();state=base/'state';source,leaf,r=self.fixture(base)
    previous=state/'runs/previous/rollback.sh';previous.parent.mkdir(parents=True);previous.write_text('#!/bin/sh\nexit 0\n');previous.chmod(0o700);(state/'rollback.sh').symlink_to(previous)
-   with patch.object(native.nstack,'build',return_value=source),patch.object(native.nstack,'registered_release',return_value=(r,{},leaf)):
+   with patch.object(native.stackplus,'build',return_value=source),patch.object(native.stackplus,'registered_release',return_value=(r,{},leaf)):
     result=native.apply(self.args(home,state))
    (state/'.native-rollback-previous').symlink_to(previous)
    native.rollback(result['run'],True);self.assertEqual((state/'rollback.sh').resolve(),previous)
@@ -309,7 +309,7 @@ class NativeSetup(unittest.TestCase):
   self.assertIn('No project-init step is required.',new);self.assertNotIn('an authorized setup owner runs',new);self.assertIn('private local Git at /vault',new);self.assertTrue(new.startswith('User safeguard.'))
  def test_instruction_refresh_is_idempotent_and_preserves_user_rules(self):
   state=pathlib.Path('/state');vault='/vault'
-  old='User safeguard.\n\n<!-- nstack:start -->\n## Selected toolkit\n\nKeep routine tasks native. Old inventory paragraph.\n\nRetain approved plugins.\n\nPrivate vault policy and correction rules.\n<!-- nstack:end -->\n\nUser footer.\n'
+  old='User safeguard.\n\n<!-- stackplus:start -->\n## Selected toolkit\n\nKeep routine tasks native. Old inventory paragraph.\n\nRetain approved plugins.\n\nPrivate vault policy and correction rules.\n<!-- stackplus:end -->\n\nUser footer.\n'
   first=native.guidance(old,state,vault)
   self.assertTrue(first.startswith('User safeguard.'))
   self.assertIn('User footer.',first)

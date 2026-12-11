@@ -28,7 +28,7 @@ class FixedToolModel(BaseChatModel):
     """A scripted local function, never an inference provider."""
     @property
     def _llm_type(self):
-        return "nstack-synthetic-fixed-tool"
+        return "stackplus-synthetic-fixed-tool"
 
     def bind_tools(self, tools, **kwargs):
         return self
@@ -112,7 +112,7 @@ def main():
     parser.add_argument("phase", choices=["pause", "crash", "resume", "wrong-result"])
     args = parser.parse_args()
     checks = controls()
-    config = {"configurable": {"thread_id": "nstack-synthetic-thread"}}
+    config = {"configurable": {"thread_id": "stackplus-synthetic-thread"}}
     with sqlite3.connect("/work/checkpoints.sqlite", check_same_thread=False) as connection:
         app = graph(connection)
         if args.phase == "pause":

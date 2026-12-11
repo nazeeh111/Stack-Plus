@@ -52,16 +52,16 @@ def port_review_method(name,original,out):
  refs=out/'references';refs.mkdir(exist_ok=True)
  (refs/'review-prompt.md').write_text('# Independent read-only review prompt\n\n'+prompt(original))
  if name=='result-to-claim':
-  import nstack
-  source=nstack.acquire(REPOSITORY,REVISION)
+  import stackplus
+  source=stackplus.acquire(REPOSITORY,REVISION)
   tools=out/'tools';tools.mkdir(exist_ok=True)
   shutil.copy2(source/'tools/evidence_check.py',tools/'evidence_check.py')
 
 def patch(name,out):
  # Upstream names required shared protocols in plain text as well as links.
  # Retain the actual common documentation/helpers, not invented substitutes.
- import nstack
- source=nstack.acquire(REPOSITORY,REVISION)
+ import stackplus
+ source=stackplus.acquire(REPOSITORY,REVISION)
  if out.parts[-3:]!=('skills','skills-codex',name):raise ValueError('Research support requires its source-relative entry layout')
  root=out.parents[2]
  for rel in ('skills/skills-codex/shared-references','skills/shared-references','tools'):

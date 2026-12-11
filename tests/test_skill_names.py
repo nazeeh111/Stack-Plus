@@ -40,8 +40,8 @@ class SkillNames(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.base = Path(self.temporary.name).resolve()
-        previous = native.nstack.STATE
-        self.addCleanup(setattr, native.nstack, 'STATE', previous)
+        previous = native.stackplus.STATE
+        self.addCleanup(setattr, native.stackplus, 'STATE', previous)
         self.actual_host_lines = names.HOST_LINES
         bindings = patch.object(names, 'HOST_LINES', {})
         bindings.start()
@@ -102,7 +102,7 @@ class SkillNames(unittest.TestCase):
             spec = selected[exposed]
             receipt = {'content_sha256': source_name, 'builder_sha256': 'fixture', 'entry_dir': str(entry),
                        'files': {rel: native.sha(data) for rel, data in files.items()}}
-            (root / '.nstack-release.json').write_text(json.dumps(receipt, sort_keys=True, indent=2) + '\n')
+            (root / '.stackplus-release.json').write_text(json.dumps(receipt, sort_keys=True, indent=2) + '\n')
             builds[(spec['candidate_id'], spec['source_path'])] = root
             receipts[root] = (receipt, {}, spec)
         return builds, receipts, payloads, addons
@@ -147,7 +147,7 @@ class SkillNames(unittest.TestCase):
                                      else native.sha(names.entry_name(installed, exposed)))
                     self.assertEqual((bundle / receipt['original']).read_bytes(), original)
                     if source == 'unslop':
-                        self.assertIn(b'nstack profile:', installed)
+                        self.assertIn(b'Stack+ profile:', installed)
                         self.assertIn(b'`/ui-polish`', installed)
                         self.assertIn(b'`$ui-polish`', installed)
                         self.assertIn(b'Copy `skills/unslop` to `~/.claude/skills/unslop`.', installed)
@@ -180,8 +180,8 @@ class SkillNames(unittest.TestCase):
         real_addon = native.addon_definition
         def definition(name):
             return copy.deepcopy(addons[name]) if name in addons else real_addon(name)
-        with patch.object(native.nstack, 'build', side_effect=lambda candidate, path: builds[(candidate, path)]), \
-                patch.object(native.nstack, 'registered_release', side_effect=lambda root: receipts[root]), \
+        with patch.object(native.stackplus, 'build', side_effect=lambda candidate, path: builds[(candidate, path)]), \
+                patch.object(native.stackplus, 'registered_release', side_effect=lambda root: receipts[root]), \
                 patch.object(native, 'addon_definition', side_effect=definition):
             args = self.args(home, state, legacy=True)
             with patch.dict(names.RENAMES, {}, clear=True):
@@ -255,7 +255,7 @@ class SkillNames(unittest.TestCase):
         with patch.dict(names.RENAMES, {'future-source': 'future-exposure'}):
             after, _ = native.prepare(state, [], [])
         self.assertNotEqual(before, after)
-        with patch.object(native.nstack, 'build', side_effect=AssertionError('must not build')):
+        with patch.object(native.stackplus, 'build', side_effect=AssertionError('must not build')):
             with self.assertRaisesRegex(ValueError, 'Canonical skill names collide'):
                 native.prepare(state, [('frontend-design', {}), ('web-ui-design', {})], [])
 
@@ -331,15 +331,15 @@ class SkillNames(unittest.TestCase):
             (root / 'LICENSE').write_text('Original source rights.\n')
             receipt = {'content_sha256': name, 'builder_sha256': 'fixture', 'entry_dir': '.',
                        'files': {p.name: native.sha(p.read_bytes()) for p in root.iterdir()}}
-            (root / '.nstack-release.json').write_text(json.dumps(receipt, sort_keys=True, indent=2) + '\n')
+            (root / '.stackplus-release.json').write_text(json.dumps(receipt, sort_keys=True, indent=2) + '\n')
             spec = selected[names.canonical(name)]
             sources[(spec['candidate_id'], spec['source_path'])] = root
             receipts[root] = (receipt, {}, spec)
         state = self.base / 'state'
         # Isolate metadata exposure; invocation rewriting has separate contracts.
         with patch.object(names, 'HOST_INVOCATIONS', {}), \
-                patch.object(native.nstack, 'build', side_effect=lambda candidate, path: sources[(candidate, path)]), \
-                patch.object(native.nstack, 'registered_release', side_effect=lambda root: receipts[root]):
+                patch.object(native.stackplus, 'build', side_effect=lambda candidate, path: sources[(candidate, path)]), \
+                patch.object(native.stackplus, 'registered_release', side_effect=lambda root: receipts[root]):
             release, index = native.prepare(state, [(names.canonical(name), selected[names.canonical(name)]) for name in names.DESCRIPTIONS], [])
         for row in index:
             active = Path(row['skill_path'])

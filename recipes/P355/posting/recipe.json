@@ -10,9 +10,9 @@
     "LICENSE": "LICENSE"
   },
   "prerequisites": "Python3 standard library only. No whole upstream skill, collection installer, model, service or global tool.",
-  "acquire": "nstack commission P355 posting",
+  "acquire": "stackplus commission P355 posting",
   "lock_resolution": "Copy only the exact registered helper files and root notice from Git-verified pinned source into a private immutable closure; hash every file and recipe. No external dependency resolution.",
-  "invoke": "nstack run P355 posting -- /absolute/project/posting.html",
-  "check": "nstack check P355 posting",
-  "deactivate": "No daemon or project skill registration. Each lookup exits; nstack remove-runtime P355 posting quarantines only its owned bytes."
+  "invoke": "stackplus run P355 posting -- /absolute/project/posting.html",
+  "check": "stackplus check P355 posting",
+  "deactivate": "No daemon or project skill registration. Each lookup exits; stackplus remove-runtime P355 posting quarantines only its owned bytes."
 }

@@ -14,10 +14,10 @@
     "Node>=22",
     "npm"
   ],
-  "acquire": "nstack commission P049 cli",
-  "invoke": "nstack run P049 cli -- EXPLICIT_INPUT --output EXPLICIT_OUTPUT",
-  "verify": "nstack check P049 cli",
+  "acquire": "stackplus commission P049 cli",
+  "invoke": "stackplus run P049 cli -- EXPLICIT_INPUT --output EXPLICIT_OUTPUT",
+  "verify": "stackplus check P049 cli",
   "deactivate": "Each invocation exits. No remote scan, shell hook, server, clipboard operation or automatic package update is configured.",
-  "remove": "nstack remove-runtime P049 cli",
+  "remove": "stackplus remove-runtime P049 cli",
   "lock_resolution": "Exact1.19.0 npm integrity plus frozen package-lock. Source skill pin is separate provenance; no release equivalence is assumed."
 }

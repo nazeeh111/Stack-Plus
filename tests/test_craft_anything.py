@@ -33,11 +33,11 @@ class CraftAnything(unittest.TestCase):
             return {'id': 'ev_' + str(number), 'subject': {'sha256': original}, 'result': result}
         docs = [evidence(1, {'format': 'mach-o', 'architecture': 'arm64'}),
                 evidence(2, {'functions': [{'name': '_craft_answer'}]}),
-                evidence(3, {'matches': [{'text': 'NSTACK_CRAFT_SENTINEL'}]})]
+                evidence(3, {'matches': [{'text': 'STACKPLUS_CRAFT_SENTINEL'}]})]
         negative = evidence(4, {'matches': [], 'total': 0})
         m.assert_fixture(docs, negative, original)
         docs[2] = evidence(3, {'matches': [], 'total': 0})
-        docs[2]['params'] = {'pattern': 'NSTACK_CRAFT_SENTINEL'}
+        docs[2]['params'] = {'pattern': 'STACKPLUS_CRAFT_SENTINEL'}
         with self.assertRaises(ValueError):
             m.assert_fixture(docs, negative, original)
 

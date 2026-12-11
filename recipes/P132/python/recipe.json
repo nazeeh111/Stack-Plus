@@ -13,10 +13,10 @@
     "sha256": "c8a8bca774167f3e7eb7e0befa8ffe5b1509dca74d53677cc3517863896be5ce",
     "backend": "setuptools.build_meta"
   },
-  "prerequisites": "Existing uv and Git; source-specific compiler/system libraries and backend prerequisites from nstack show P132. This recipe selects CPU/basic package only; it installs no weights, provider extras, device driver, daemon or global tool. Build/submodule incompatibility fails closed.",
-  "acquire": "nstack commission P132 python",
+  "prerequisites": "Existing uv and Git; source-specific compiler/system libraries and backend prerequisites from stackplus show P132. This recipe selects CPU/basic package only; it installs no weights, provider extras, device driver, daemon or global tool. Build/submodule incompatibility fails closed.",
+  "acquire": "stackplus commission P132 python",
   "lock_resolution": "Fetch and check out only this exact commit in a private owned build prefix. Resolve explicit source build-system requirements to a hash lock, build one wheel without build isolation, verify its distribution metadata, resolve runtime dependencies to a second hash lock, sync with required hashes. Retain source/wheel/interpreter/uv identity and all environment file hashes. Repeat commissioning verifies the existing lock without resolving upgrades.",
-  "invoke": "From a bounded project: nstack run P132 python -- /absolute/project/script.py [arguments]. Use only the registered package API, actual task inputs and current project permissions.",
-  "check": "nstack check P132 python (actual import and distribution identity only). Then execute the distinct output, negative control and independent comparison from the component acceptance checks; import success is not domain acceptance.",
-  "deactivate": "Each script exits normally; stop only a task-owned service started by that script after reconciling effects. nstack remove-runtime P132 python quarantines the exact owned environment and lock into private recovery. No global registration is created."
+  "invoke": "From a bounded project: stackplus run P132 python -- /absolute/project/script.py [arguments]. Use only the registered package API, actual task inputs and current project permissions.",
+  "check": "stackplus check P132 python (actual import and distribution identity only). Then execute the distinct output, negative control and independent comparison from the component acceptance checks; import success is not domain acceptance.",
+  "deactivate": "Each script exits normally; stop only a task-owned service started by that script after reconciling effects. stackplus remove-runtime P132 python quarantines the exact owned environment and lock into private recovery. No global registration is created."
 }

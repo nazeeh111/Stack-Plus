@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Small OpenCode V2 adapter. Reuse nstack files without copying host secrets."""
+"""Small OpenCode V2 adapter. Reuse Stack+ files without copying host secrets."""
 import argparse, hashlib, json, os, pathlib, re, shlex, subprocess, sys
 P = pathlib.Path
 ROOT = P(__file__).resolve().parent
@@ -104,7 +104,7 @@ def plan(home, state, cli, codex=None, vault=None, vault_write=None, harness_onl
     agents = home / '.codex/AGENTS.md'
     skills = home / '.agents/skills'
     if not agents.is_file() or agents.is_symlink() or not skills.is_dir():
-        raise ValueError('Install the native nstack collection and user instructions first')
+        raise ValueError('Install the native Stack+ collection and user instructions first')
     if not cli.is_file() or not os.access(cli, os.X_OK):
         raise ValueError('An existing executable OpenCode V2 CLI is required')
     version = subprocess.run([str(cli), '--version'], check=True, text=True, capture_output=True).stdout.strip()
@@ -141,7 +141,7 @@ def plan(home, state, cli, codex=None, vault=None, vault_write=None, harness_onl
         native_version = subprocess.run([str(codex), '--version'], check=True, text=True, capture_output=True).stdout.strip()
         if not native_version.startswith('codex-cli '):
             raise ValueError('Expected a native Codex CLI executable')
-        plugin = directory / 'plugins/nstack-codex'
+        plugin = directory / 'plugins/stackplus-codex'
         for name in ('package.json', 'gui-experimental.cjs'):
             files[plugin / name] = (ROOT / 'integrations/opencode-codex' / name).read_bytes()
         if harness_only:
@@ -287,7 +287,7 @@ def rollback(run, chain=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__); sub = parser.add_subparsers(dest='command', required=True)
     install = sub.add_parser('install'); install.add_argument('--home', default=str(P.home()))
-    install.add_argument('--state', default=str(P.home() / 'Library/Application Support/nstack'))
+    install.add_argument('--state', default=os.environ.get('STACKPLUS_STATE', str(P.home() / 'Library/Application Support/stackplus')))
     install.add_argument('--cli', default='/Applications/OpenCode.app/Contents/Resources/opencode-cli')
     install.add_argument('--codex-harness', metavar='EXECUTABLE', help='Add a native Codex terminal command in OpenCode Desktop ' + ', '.join(LAUNCHER_VERSIONS))
     install.add_argument('--harness-only', action='store_true', help='Install only the auto-discovered Codex Desktop command, preserving the OpenCode profile')

@@ -31,7 +31,7 @@ def patch(id,name,source,out):
    t=change(t,anchor,anchor+'\n\nSource claim, not an established general rule: the cited churn relationship and roughly 2x discount effect require verification for the actual market; do not infer causation or a price change from them alone.')
    ref.write_text(t)
  elif id=='P347':
-  s=s.replace('${CLAUDE_PLUGIN_ROOT}','${NSTACK_SEO_ROOT}')
+  s=s.replace('${CLAUDE_PLUGIN_ROOT}','${STACKPLUS_SEO_ROOT}')
   # Preserve every domain and trigger; only replace credential-discovery probes.
   s=re.sub(r'Google API credentials detected via `[^`]+google_auth.py --check`', 'already authorized Google API access or supplied Google exports are available',s)
   s=re.sub(r'Matomo credentials detected via `[^`]+matomo_auth.py --check`', 'already authorized Matomo access or supplied Matomo exports are available',s)
@@ -41,7 +41,7 @@ def patch(id,name,source,out):
   if name=='seo-audit':
    roles=re.findall(r'^   - `(seo-[a-z-]+)`',s,re.M)+['seo-dataforseo']
    retain_roles(source,out,roles,'seo')
-   s+='\n## Host binding\n\nRead the complete selected role prompts in [the retained source index](references/domain-prompts.md); use native delegation or the original inline sequential fallback. Keep the selected model and effort; source tool names/frontmatter are host bindings. NSTACK_SEO_ROOT is the verified package root. Credential-discovery probes in source references are inactive: use only already authorized connected access or supplied exports, and report unavailable data. No paid API or account change follows from an audit.\n'
+   s+='\n## Host binding\n\nRead the complete selected role prompts in [the retained source index](references/domain-prompts.md); use native delegation or the original inline sequential fallback. Keep the selected model and effort; source tool names/frontmatter are host bindings. STACKPLUS_SEO_ROOT is the verified package root. Credential-discovery probes in source references are inactive: use only already authorized connected access or supplied exports, and report unavailable data. No paid API or account change follows from an audit.\n'
  elif id=='P351':
   if name=='ads-audit':
    roles=re.findall(r'^- `(audit-[a-z-]+)`',s,re.M)+['audit-tracking','audit-creative','audit-budget','audit-policy-compliance','audit-regulatory-compliance']

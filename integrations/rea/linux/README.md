@@ -27,7 +27,7 @@ docker pull --platform linux/amd64 node@sha256:c8c4a7483bb04544293c82a3eecc3081c
 
 Before build, the exact base's existing sqv verifies Debian InRelease with its built-in official keyring and default cryptographic policy. Authenticated index identity and an actual apt no-install simulation must agree with the frozen14-package set. A new dependency or failed signature stops. There is no signature, policy, permission or unrestricted fallback. The reviewed install uses dpkg on exactly those local hash-verified .debs, with build networking disabled. The full original archives, package notices, Ghidra notices and distro notices remain; no npm/lifecycle hook or upstream setup runs.
 
-A changed prepared tree, archive, source identity or built image is refused and preserved. Source updates require a separate reviewed preparation; the recipe does not overwrite changed installations. Default private state is `~/Library/Application Support/nstack/native-tools/rea-linux/6.9.0`; `--state` precedes the command when a different explicit state root is needed.
+A changed prepared tree, archive, source identity or built image is refused and preserved. Source updates require a separate reviewed preparation; the recipe does not overwrite changed installations. Default private state is `~/Library/Application Support/stackplus/native-tools/rea-linux/6.9.0`; `--state` precedes the command when a different explicit state root is needed.
 
 ## Static MCP for one selected task
 

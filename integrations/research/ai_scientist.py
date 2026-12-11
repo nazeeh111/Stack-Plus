@@ -32,8 +32,8 @@ def module(name, path):
     return value
 
 
-queue = module('nstack_ais_queue', CODE/'request_queue.py')
-LocalDocker = module('nstack_ais_local_docker', HERE.parents[1]/'lib/docker_client.py').LocalDocker
+queue = module('stackplus_ais_queue', CODE/'request_queue.py')
+LocalDocker = module('stackplus_ais_local_docker', HERE.parents[1]/'lib/docker_client.py').LocalDocker
 
 
 def save(path, value):
@@ -84,12 +84,12 @@ def load_plan(path):
 
 
 def owned_children(client, plan, ledger):
-    ids = client.run(['ps', '-aq', '--filter', 'label=nstack.research.owner='+plan['owner']]).stdout.split()
+    ids = client.run(['ps', '-aq', '--filter', 'label=stackplus.research.owner='+plan['owner']]).stdout.split()
     verified = []
     for ident in ids:
         info = json.loads(client.run(['inspect', ident]).stdout)[0]
-        labels = info['Config'].get('Labels') or {}; launch = labels.get('nstack.research.launch', '')
-        if labels.get('nstack.research.owner') != plan['owner'] or not re.fullmatch('[0-9a-f]{32}', launch):
+        labels = info['Config'].get('Labels') or {}; launch = labels.get('stackplus.research.launch', '')
+        if labels.get('stackplus.research.owner') != plan['owner'] or not re.fullmatch('[0-9a-f]{32}', launch):
             raise ValueError('Child cleanup ownership differs')
         record = queue.read_object(ledger/(launch+'.json'))
         if record.get('owner') != plan['owner'] or record.get('launch') != launch:
@@ -106,7 +106,7 @@ class Client:
 
 
 async def run_original(client, plan, state, controller_id):
-    dispatch = module('nstack_ais_native_dispatch', CODE/'native_dispatch.py')
+    dispatch = module('stackplus_ais_native_dispatch', CODE/'native_dispatch.py')
     settings = dict(plan['host_dispatch_policy'])
     settings['deadline_at'] = time.time()+settings['deadline_seconds_after_launch']
     settings['receipt_root'] = str(state/'requests'); settings['ledger'] = str(state/'queue/ledger')
@@ -219,7 +219,7 @@ def execute(plan, inputs, state, endpoint):
     if (not re.fullmatch('[a-z0-9][a-z0-9_-]*',plan['task_name'])
             or state.expanduser().absolute()!=state.resolve()
             or next(row['source'] for row in plan['controller_mounts']
-                    if row['destination']=='/run/nstack-native-bridge') != str(state/'queue')):
+                    if row['destination']=='/run/stackplus-native-bridge') != str(state/'queue')):
         raise ValueError('Concrete run state or task name differs')
     actual_inputs = tree(inputs)
     if actual_inputs != plan['input_sha256']: raise ValueError('Frozen explicit input view differs')
@@ -240,11 +240,11 @@ def execute(plan, inputs, state, endpoint):
             # volume/container merely because its name matches the launch file.
             exists = client.run(['volume','inspect',volume],check=False)
             if exists.returncode == 0: raise ValueError('Owned volume name already exists; preserve it')
-            client.run(['volume','create','--label','nstack.research.owner='+plan['owner'],volume]); created_volume=True
+            client.run(['volume','create','--label','stackplus.research.owner='+plan['owner'],volume]); created_volume=True
             meta=json.loads(client.run(['volume','inspect',volume]).stdout)[0]
-            if meta['Mountpoint'] != plan['volume_mountpoint'] or meta['Labels'].get('nstack.research.owner') != plan['owner']:
+            if meta['Mountpoint'] != plan['volume_mountpoint'] or meta['Labels'].get('stackplus.research.owner') != plan['owner']:
                 raise ValueError('Actual daemon volume path/owner differs')
-            command=['run','-d','--pull=never','--name',controller,'--label','nstack.research.controller='+plan['owner'],
+            command=['run','-d','--pull=never','--name',controller,'--label','stackplus.research.controller='+plan['owner'],
                     '--network','none','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges',
                     '--user',plan['controller_user'],'--group-add',str(plan['controller_socket_gid']),
                     '--cpus','2','--memory','2147483648','--pids-limit','4096',
@@ -267,7 +267,7 @@ def execute(plan, inputs, state, endpoint):
             (staging/'private-control/docker-config/config.json').write_text('{"auths":{}}\n')
             (staging/'private-control/empty.env').write_text('')
             client.run(['cp','-a',str(staging),ident+':'+plan['volume_mountpoint']])
-            proof="import os,json;from pathlib import Path, PurePosixPath;p=Path(os.environ['NSTACK_RUN_ROOT']);s=p.stat();assert os.getuid()==s.st_uid and s.st_mode&511==448;assert Path('/var/run/docker.sock').stat().st_gid==int(os.environ['NSTACK_SOCKET_GID']);print(json.dumps({'uid':os.getuid(),'run_mode':oct(s.st_mode&511),'socket_gid':Path('/var/run/docker.sock').stat().st_gid}))"
+            proof="import os,json;from pathlib import Path, PurePosixPath;p=Path(os.environ['STACKPLUS_RUN_ROOT']);s=p.stat();assert os.getuid()==s.st_uid and s.st_mode&511==448;assert Path('/var/run/docker.sock').stat().st_gid==int(os.environ['STACKPLUS_SOCKET_GID']);print(json.dumps({'uid':os.getuid(),'run_mode':oct(s.st_mode&511),'socket_gid':Path('/var/run/docker.sock').stat().st_gid}))"
             receipt['initialization']=json.loads(client.run(['exec',ident,'/usr/local/bin/python','-I','-B','-c',proof]).stdout)
             receipt.update(asyncio.run(run_original(client,plan,state,ident)))
             receipt['state']='original_pipeline_completed' if receipt['controller_exit']==0 else 'original_pipeline_failed'
@@ -286,7 +286,7 @@ def execute(plan, inputs, state, endpoint):
                     children=owned_children(client,plan,state/'queue/ledger')
                     if children:receipt['child_cleanup_exit']=client.run(['rm','-f',*children],check=False).returncode
                     info=json.loads(client.run(['inspect',ident]).stdout)[0]
-                    if info['Config']['Labels'].get('nstack.research.controller') != plan['owner']:raise ValueError('Controller cleanup ownership differs')
+                    if info['Config']['Labels'].get('stackplus.research.controller') != plan['owner']:raise ValueError('Controller cleanup ownership differs')
                     receipt['controller_cleanup_exit']=client.run(['rm','-f',info['Id']],check=False).returncode
                 if created_volume and receipt['artifact_exported']:
                     receipt['volume_cleanup_exit']=client.run(['volume','rm',volume],check=False).returncode

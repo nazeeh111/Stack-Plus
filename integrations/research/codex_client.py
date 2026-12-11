@@ -33,7 +33,7 @@ def compatible(path):
 def discover(explicit=None, state=None):
     choices = [explicit] if explicit else [
         shutil.which('codex'),
-        Path.home()/'Library/Application Support/nstack/bin/0.169.0/codex',
+        Path.home()/'Library/Application Support/stackplus/bin/0.169.0/codex',
         Path(state)/'codex' if state else None]
     for path in choices:
         if not path: continue
@@ -53,7 +53,7 @@ def acquire(state):
         raise ValueError('Private client parent must be canonical')
     # Disposable downloads/extraction stay off synced folders. Only the verified
     # executable, first-party notices and acquisition receipt become durable.
-    with tempfile.TemporaryDirectory(prefix='nstack-research-client-', dir='/private/tmp') as temporary:
+    with tempfile.TemporaryDirectory(prefix='stackplus-research-client-', dir='/private/tmp') as temporary:
         archive = Path(temporary)/'client.tar.gz'
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
         with opener.open(PIN['asset']['browser_download_url'], timeout=120) as response, archive.open('wb') as output:

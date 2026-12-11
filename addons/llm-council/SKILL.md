@@ -5,7 +5,7 @@ description: "Run Remy’s original five-lens council: independent drafts, anony
 
 # Remy's LLM Council
 
-This is `aiwithremy/claude-skills-llm-council` at `55ee36e89e0f3f780099ac50332fbb3ec8d14738`, separate from the two persona councils. The upstream has no license grant, so its complete original `SKILL.md` and `README.md` stay private. [The manifest](private-source.json) pins their bytes. Use the task-selected source root or `~/Library/Application Support/nstack/source-packs/remy-council/55ee36e89e0f3f780099ac50332fbb3ec8d14738/`. If absent, the free source-only recipe is:
+This is `aiwithremy/claude-skills-llm-council` at `55ee36e89e0f3f780099ac50332fbb3ec8d14738`, separate from the two persona councils. The upstream has no license grant, so its complete original `SKILL.md` and `README.md` stay private. [The manifest](private-source.json) pins their bytes. Use the task-selected source root or `~/Library/Application Support/stackplus/source-packs/remy-council/55ee36e89e0f3f780099ac50332fbb3ec8d14738/`. If absent, the free source-only recipe is:
 
     python3 "<this-skill>/scripts/fetch_source.py" /absolute/new/private/source-root
 

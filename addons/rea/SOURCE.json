@@ -5,13 +5,13 @@
   "observed_date": "2026-11-16",
   "operative_port": {
     "binding": "NATIVE-BINDINGS.md",
-    "binding_sha256": "25926308d8ed1dc5fcd37ec8f0a294372d118a4c4cefb027748c1f0bebfe1ab3",
+    "binding_sha256": "a6c561e5f54c26271090961f0cadd45edd483987ff24cdb0a7042125a8b7265d",
     "entry": "SKILL.md",
-    "entry_sha256": "ab4362054f7dc2bbb6946b00e05d3852a87d7afae570104818a534e08a4f9040",
+    "entry_sha256": "4efe870b2393d8519d77a7502cf1a6a30b66f8a0ce37b9361d6e2a83ae853178",
     "hash_scope": "Repository operative port before native canonical-name rewrite; native installation records its own adapted bytes",
     "method_status": "Complete upstream method operative; references retain exact upstream bytes",
     "patch": "PORT.patch",
-    "patch_sha256": "3e81b6a016e72b816539d198b38cd052dbe06de598d41ab8f323c155e4d09a48",
+    "patch_sha256": "e296ba3f3e562f3070b402092aa2a12a807ee5e593e2e76e2817d88e844d3f13",
     "preimage": "upstream/ORIGINAL-SKILL.md",
     "preimage_sha256": "bca2b4594eb3279db14578b9437741ebc6733f72fd1231bd33db77514034c1f9",
     "transformations": [

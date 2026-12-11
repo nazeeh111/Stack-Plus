@@ -2,7 +2,7 @@
 
 This supplement changes execution only. Keep both upstream review lines: genuine scanner findings and independent source-aware judgment. Use it for agent skills and their bundled tool/plugin code. General application code audits belong with the relevant security specialist.
 
-Locate this skill's `runtime_recipe` in nstack's current native-tools index, or resolve `recipes/skillspector.py` from the installed nstack code. The recipe has explicit `install`, `verify`, `help`, and `run` commands. Runtime acquisition is on demand and needs the user's existing installation authority. It acquires only the pinned official source and frozen Python dependencies in private nstack state. It does not install packages globally or enable a service.
+Locate this skill's `runtime_recipe` in Stack+’s current native-tools index, or resolve `recipes/skillspector.py` from the installed Stack+ code. The recipe has explicit `install`, `verify`, `help`, and `run` commands. Runtime acquisition is on demand and needs the user's existing installation authority. It acquires only the pinned official source and frozen Python dependencies in private Stack+ state. It does not install packages globally or enable a service.
 
 ```sh
 python3 <recipe> install

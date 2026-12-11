@@ -15,9 +15,9 @@
  
 +def _native_staging_target(src: Path, dst: Path) -> bool:
 +    """Validate owned run copies before copytree/copy2 can follow any alias."""
-+    if os.environ.get("NSTACK_NATIVE_BRIDGE") != "1":
++    if os.environ.get("STACKPLUS_NATIVE_BRIDGE") != "1":
 +        return False
-+    roots = [Path(value) for value in json.loads(os.environ["NSTACK_NATIVE_STAGING_ROOTS"])]
++    roots = [Path(value) for value in json.loads(os.environ["STACKPLUS_NATIVE_STAGING_ROOTS"])]
 +    if not roots or any(not value.is_absolute() or value.resolve() != value
 +                        or value.stat().st_uid != os.getuid()
 +                        or value.stat().st_mode & 0o077 for value in roots):

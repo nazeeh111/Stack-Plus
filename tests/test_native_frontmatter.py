@@ -53,9 +53,9 @@ class NativeFrontmatter(unittest.TestCase):
         registry = json.loads((ROOT / 'registry/manifest.json').read_text())
         spec = next(s for s in registry['skills']
                     if s['candidate_id'] == 'P006' and s['source_path'] == 'office-hours/SKILL.md')
-        source = (pathlib.Path.home() / 'Library/Application Support/nstack/sources'
+        source = (pathlib.Path.home() / 'Library/Application Support/stackplus/sources'
                   / spec['source_repository'].replace('/', '--') / spec['revision'])
-        if not (source / '.nstack-source.json').is_file():
+        if not (source / '.stackplus-source.json').is_file():
             self.skipTest('Pinned offline source absent; no acquisition')
         original = (source / spec['source_path']).read_text()
         header = original.split('\n---\n', 1)[0]

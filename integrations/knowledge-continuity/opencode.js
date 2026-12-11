@@ -22,7 +22,7 @@ async function boundedJSON(file, bound = 65536) {
 export async function setup(ctx) {
   const configured = ctx.options?.settings ?? fileURLToPath(new URL("./settings.json", import.meta.url))
   const cfg = await boundedJSON(configured)
-  if (cfg.version !== 1 || cfg.enabled !== true || process.env.NSTACK_KNOWLEDGE_DISABLED === "1" || !/^v?2\.(?:3\.0|4\.5)$/.test(ctx.app?.version ?? "")) return
+  if (cfg.version !== 1 || cfg.enabled !== true || process.env.STACKPLUS_KNOWLEDGE_DISABLED === "1" || !/^v?2\.(?:3\.0|4\.5)$/.test(ctx.app?.version ?? "")) return
   const directory = ctx.location?.directory
   if (typeof directory !== "string" || !path.isAbsolute(directory) || ctx.location.workspaceID) return
   if (await realpath(directory) !== directory) return

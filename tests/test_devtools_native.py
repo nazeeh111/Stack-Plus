@@ -16,9 +16,9 @@ from skill_build import materialize
 
 class DevToolsNative(unittest.TestCase):
     def test_prerequisite_only_change_preserves_methods_support_and_original(self):
-        default = pathlib.Path.home() / 'Library/Application Support/nstack/sources/ChromeDevTools--chrome-devtools-mcp' / REVISION
-        source = pathlib.Path(os.environ.get('NSTACK_DEVTOOLS_SOURCE', default))
-        receipt_path = source / '.nstack-source.json'
+        default = pathlib.Path.home() / 'Library/Application Support/stackplus/sources/ChromeDevTools--chrome-devtools-mcp' / REVISION
+        source = pathlib.Path(os.environ.get('STACKPLUS_DEVTOOLS_SOURCE', default))
+        receipt_path = source / '.stackplus-source.json'
         if not receipt_path.is_file():
             self.skipTest('Exact offline DevTools source unavailable; no network acquisition')
         receipt = json.loads(receipt_path.read_text())
@@ -28,7 +28,7 @@ class DevToolsNative(unittest.TestCase):
         component = next(c for c in manifest['components'] if c['id'] == 'P065')
         specs = [s for s in manifest['skills'] if s['candidate_id'] == 'P065']
         self.assertEqual(len(specs), 2)
-        with tempfile.TemporaryDirectory(prefix='nstack-devtools-') as temp:
+        with tempfile.TemporaryDirectory(prefix='stackplus-devtools-') as temp:
             for spec in specs:
                 folder = source / pathlib.Path(spec['source_path']).parent
                 for file in folder.rglob('*'):

@@ -37,9 +37,9 @@ class ShinkaBindingTests(unittest.TestCase):
             manifest={'workspace':task,'read_roots':[task],'write_roots':[],
                       'deny_roots':[],'receipt_dir':receipts,'context_reference':root/'context.json',
                       '_manifest_path':root/'manifest.json'}
-            modules={'nstack_shinka_source':types.SimpleNamespace(verify_source=lambda *_:source),
-                     'nstack_shinka_client':types.SimpleNamespace(discover=lambda *_:client),
-                     'nstack_shinka_transport':types.SimpleNamespace(load_manifest=lambda *_:manifest,
+            modules={'stackplus_shinka_source':types.SimpleNamespace(verify_source=lambda *_:source),
+                     'stackplus_shinka_client':types.SimpleNamespace(discover=lambda *_:client),
+                     'stackplus_shinka_transport':types.SimpleNamespace(load_manifest=lambda *_:manifest,
                          current_context=lambda *_:{},clean_environment=lambda:{'PATH':'/usr/bin:/bin'})}
             args=argparse.Namespace(source_state=root,python=python,codex=str(client),manifest=root/'manifest.json',
                 task_dir=task,results_dir=task/'results',state=root/'private',num_generations=3,eval_time='00:01:30',

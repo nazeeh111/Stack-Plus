@@ -32,7 +32,7 @@ class LocalDocker:
             raise ValueError('Docker endpoint is not an existing local Unix socket')
         # Resolve socket aliases only, without opening user Docker configuration.
         self.endpoint = 'unix://' + str(socket.resolve())
-        self._temporary = tempfile.TemporaryDirectory(prefix='nstack-docker-client-',
+        self._temporary = tempfile.TemporaryDirectory(prefix='stackplus-docker-client-',
             dir='/private/tmp' if Path('/private/tmp').is_dir() else None)
         self.root = Path(self._temporary.name)
         home, config = self.root / 'home', self.root / 'config'

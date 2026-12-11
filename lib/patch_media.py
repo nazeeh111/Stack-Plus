@@ -21,7 +21,7 @@ def include_cli_motion(source, entry, revision):
     raw = origin.read_bytes()
     if hashlib.sha256(raw).hexdigest() != '80b9bd70c011b7fc679f351cb41b993b16d610af1cda316eaf9d19bf9c08372f':
         raise ValueError('Review the revised HyperFrames motion guide before packaging it')
-    text = raw.decode().replace('npx hyperframes', '"$NSTACK_HYPERFRAMES"')
+    text = raw.decode().replace('npx hyperframes', '"$STACKPLUS_HYPERFRAMES"')
     # These two optional readings belong to the video production leaf.
     for name in ('types/character.md', 'review.md'):
         target = f'https://github.com/heygen-com/hyperframes/blob/{revision}/{relative}/{name}'
@@ -201,7 +201,7 @@ def patch(id,name,spec,out):
  p=out/'SKILL.md';s=p.read_text()
  if id=='P215':
   for file in out.rglob('*.md'):
-   text=file.read_text();text=text.replace('npx hyperframes', '"$NSTACK_HYPERFRAMES"')
+   text=file.read_text();text=text.replace('npx hyperframes', '"$STACKPLUS_HYPERFRAMES"')
    text=text.replace("Local or the person's own key (only when they ask)", 'Available native or free local tools')
    text=text.replace('Use local tools only when the person asks, not as a fallback.','Use available native or free local tools when they fit the task.')
    text=re.sub(r'(?m)^\*\*(?:Sign in|Host apps|HeyGen|Credits)\.\*\*.*$', 'Use current native subscription capabilities and free local tools first. No provider sign-in, new credential, credit purchase or paid API call is authorized by this skill. State consequential costs and dependency limits plainly; ask only for actual new spending or required access.',text)

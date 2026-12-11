@@ -30,7 +30,7 @@ class NativeSiblingBinding(unittest.TestCase):
         self.assertEqual(outputs, [outputs[0]] * len(outputs))
 
     def test_animation_patch_removes_the_actual_wrapped_foreign_loader(self):
-        with tempfile.TemporaryDirectory(prefix="nstack-dcc-binding-", dir="/private/tmp") as temp:
+        with tempfile.TemporaryDirectory(prefix="stackplus-dcc-binding-", dir="/private/tmp") as temp:
             out = pathlib.Path(temp)
             (out / "scripts").mkdir()
             raw = ("---\nname: scenario-unreal-animation\ndescription: Source animation method\n---\n"
@@ -46,7 +46,7 @@ class NativeSiblingBinding(unittest.TestCase):
             self.assertIn("Keep `ue_anim.py`, original method and source paths.", result)
 
     def test_source_sibling_roots_resolve_discovery_symlinks_without_renaming_source_paths(self):
-        with tempfile.TemporaryDirectory(prefix="nstack-dcc-roots-", dir="/private/tmp") as temp:
+        with tempfile.TemporaryDirectory(prefix="stackplus-dcc-roots-", dir="/private/tmp") as temp:
             base = pathlib.Path(temp)
             for number, (relative, variable) in enumerate(patch_dcc.SIBLING_ROOTS.items()):
                 with self.subTest(relative=relative):

@@ -79,7 +79,7 @@ def prepare(state, supplied):
 def gate(state, client):
     docker = client.binary
     verify(state)
-    argv = [docker, 'run', '--rm', '--name', 'nstack-fpga-metadata-'+uuid.uuid4().hex[:12],
+    argv = [docker, 'run', '--rm', '--name', 'stackplus-fpga-metadata-'+uuid.uuid4().hex[:12],
         '--pull=never', '--platform', 'linux/amd64', '--network', 'none', '--read-only', '--user', '1000:1000',
         '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges', '--pids-limit', '64', '--memory', '512m', '--cpus', '1',
         '--tmpfs', '/tmp:rw,nosuid,nodev,size=256m,mode=1777', '--mount',
@@ -103,10 +103,10 @@ def gate(state, client):
 def build(state, client):
     docker = client.binary
     gate(state, client)
-    tag = 'nstack-fpga-linux:'+identity()[:16]
+    tag = 'stackplus-fpga-linux:'+identity()[:16]
     try:
         text = capture(client, [docker, 'build', '--platform', 'linux/amd64', '--network=none', '--pull=false',
-            '--label', 'nstack.fpga.identity='+identity(), '--tag', tag, '--file', state/'context/Dockerfile', state/'context'], timeout=600)
+            '--label', 'stackplus.fpga.identity='+identity(), '--tag', tag, '--file', state/'context/Dockerfile', state/'context'], timeout=600)
     except subprocess.TimeoutExpired as error:
         raise ValueError('Image build exceeded 600 seconds; no runtime readiness claim') from error
     (state/'build.log').write_text(text)
@@ -120,13 +120,13 @@ def check(state, output, client):
     verify(state)
     built = json.loads((state/'BUILD.json').read_text())
     image = json.loads(capture(client, [docker, 'image', 'inspect', built['image_id']]))[0]
-    if built['identity'] != identity() or image['Config']['Labels'].get('nstack.fpga.identity') != identity():
+    if built['identity'] != identity() or image['Config']['Labels'].get('stackplus.fpga.identity') != identity():
         raise ValueError('Owned EDA image differs')
     if output.exists() or output.is_symlink():
         raise ValueError('Preserve existing evidence; choose a new output directory')
     output.mkdir(parents=True, mode=0o700)
     skill = HERE.parents[1]/'addons/fpga-development'
-    name = 'nstack-fpga-check-'+uuid.uuid4().hex[:12]
+    name = 'stackplus-fpga-check-'+uuid.uuid4().hex[:12]
     argv = [docker, 'run', '--rm', '--name', name, '--pull=never', '--platform', 'linux/amd64',
         '--network', 'none', '--read-only', '--user', '1000:1000', '--cap-drop', 'ALL', '--security-opt',
         'no-new-privileges', '--pids-limit', '64', '--memory', '512m', '--cpus', '1',

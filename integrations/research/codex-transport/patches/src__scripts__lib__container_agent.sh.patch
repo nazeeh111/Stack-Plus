@@ -7,7 +7,7 @@
 +
 +# Native transport replaces model dispatch after original role preparation.
 +# Every actual task-source/workspace copy is sealed; credentials stay on host.
-+nstack_native_role() {
++stackplus_native_role() {
 +  local origin role
 +  for origin in "${BASH_SOURCE[@]}"; do
 +    role="${origin##*/}"
@@ -21,11 +21,11 @@
 +}
 +
 +append_native_sealed_masks() {
-+  [ "${NSTACK_NATIVE_BRIDGE:-0}" = "1" ] || return 0
++  [ "${STACKPLUS_NATIVE_BRIDGE:-0}" = "1" ] || return 0
 +  local source="$1" destination="$2" role masks_file flag mount existing found
-+  role="$(nstack_native_role)" || return $?
++  role="$(stackplus_native_role)" || return $?
 +  masks_file="$(mktemp "${TMPDIR:-/tmp}/native-masks-XXXXXX")" || return $?
-+  if ! "$PYTHON_BIN" "${NSTACK_NATIVE_BRIDGE_HELPER:?}" --mode masks --role "$role" \
++  if ! "$PYTHON_BIN" "${STACKPLUS_NATIVE_BRIDGE_HELPER:?}" --mode masks --role "$role" \
 +      --source "$source" --destination "$destination" > "$masks_file"; then
 +    rm -f "$masks_file"; return 2
 +  fi
@@ -42,13 +42,13 @@
 +}
 +
 +append_native_agent_controls() {
-+  [ "${NSTACK_NATIVE_BRIDGE:-0}" = "1" ] || return 0
++  [ "${STACKPLUS_NATIVE_BRIDGE:-0}" = "1" ] || return 0
 +  docker_cmd+=(
 +    --read-only --cap-drop ALL --security-opt no-new-privileges
-+    --security-opt "seccomp=${NSTACK_NATIVE_AGENT_SECCOMP:?}"
-+    --label nstack.research.agent=true --pids-limit 128
-+    --cpus "${NSTACK_NATIVE_AGENT_CPUS:?}" --memory "${NSTACK_NATIVE_AGENT_MEMORY:?}"
-+    --memory-swap "${NSTACK_NATIVE_AGENT_MEMORY:?}"
++    --security-opt "seccomp=${STACKPLUS_NATIVE_AGENT_SECCOMP:?}"
++    --label stackplus.research.agent=true --pids-limit 128
++    --cpus "${STACKPLUS_NATIVE_AGENT_CPUS:?}" --memory "${STACKPLUS_NATIVE_AGENT_MEMORY:?}"
++    --memory-swap "${STACKPLUS_NATIVE_AGENT_MEMORY:?}"
 +    --tmpfs /tmp:rw,nosuid,nodev,size=268435456,mode=1777
 +    --tmpfs /home/agent-home:rw,nosuid,nodev,size=67108864,mode=0700,uid=$(id -u),gid=$(id -g)
 +  )
@@ -61,7 +61,7 @@
  }
  
  should_mount_docker_sock() {
-+  [ "${NSTACK_NATIVE_BRIDGE:-0}" != "1" ] || return 1
++  [ "${STACKPLUS_NATIVE_BRIDGE:-0}" != "1" ] || return 1
    case "${AGENT_CONTAINER_MOUNT_DOCKER_SOCK:-0}" in
      1|true|TRUE|yes|YES|y|Y) return 0 ;;
    esac
@@ -69,7 +69,7 @@
  }
  
  append_passthrough_envs() {
-+  [ "${NSTACK_NATIVE_BRIDGE:-0}" != "1" ] || return 0
++  [ "${STACKPLUS_NATIVE_BRIDGE:-0}" != "1" ] || return 0
    local keys_raw="${AGENT_CONTAINER_PASSTHROUGH_KEYS:-}"
    [ -n "$keys_raw" ] || return 0
  
@@ -77,7 +77,7 @@
  # Docker inherits these values from its own environment. Keeping values out of
  # the command arguments prevents secrets from appearing in process listings.
  append_secret_passthrough_envs() {
-+  [ "${NSTACK_NATIVE_BRIDGE:-0}" != "1" ] || return 0
++  [ "${STACKPLUS_NATIVE_BRIDGE:-0}" != "1" ] || return 0
    local keys_raw="${AGENT_CONTAINER_SECRET_PASSTHROUGH_KEYS:-}"
    [ -n "$keys_raw" ] || return 0
  
@@ -85,7 +85,7 @@
  }
  
  append_codex_backup_env() {
-+  [ "${NSTACK_NATIVE_BRIDGE:-0}" != "1" ] || return 0
++  [ "${STACKPLUS_NATIVE_BRIDGE:-0}" != "1" ] || return 0
    local -n backup_command="$1"
    local agent="$2"
    [ "$agent" = "codex" ] || return 0
@@ -93,7 +93,7 @@
      docker_cmd+=(-v "$task_source_mount")
    fi
    append_task_sealed_masks "$task_source_container"
-+  if [ "${NSTACK_NATIVE_BRIDGE:-0}" = "1" ] && [ -n "$task_source_mount" ]; then
++  if [ "${STACKPLUS_NATIVE_BRIDGE:-0}" = "1" ] && [ -n "$task_source_mount" ]; then
 +    append_native_sealed_masks "${TASK_SOURCE_DIR:?}" "$task_source_container" || return $?
 +  fi
    docker_cmd+=(-e "TASK_SOURCE_DIR=$task_source_container")
@@ -103,8 +103,8 @@
  
    [ -n "${AGENT_TASK_SEALED_DIRS:-}" ] || return 0
    local empty_dir="${AGENT_TASK_SEAL_EMPTY_DIR:-}"
-+  if [ "${NSTACK_NATIVE_BRIDGE:-0}" = "1" ]; then
-+    empty_dir="${NSTACK_NATIVE_EMPTY_MASK:?}"
++  if [ "${STACKPLUS_NATIVE_BRIDGE:-0}" = "1" ]; then
++    empty_dir="${STACKPLUS_NATIVE_EMPTY_MASK:?}"
 +  fi
    if [[ "$empty_dir" != /* ]] || [ -L "$empty_dir" ] || [ ! -d "$empty_dir" ]; then
      echo "AGENT_TASK_SEAL_EMPTY_DIR must be an absolute, non-symlink directory" >&2
@@ -114,7 +114,7 @@
  
  seed_auth_into_home() {
 +  # Return before enumerating or probing any host credential path.
-+  [ "${NSTACK_NATIVE_BRIDGE:-0}" != "1" ] || return 0
++  [ "${STACKPLUS_NATIVE_BRIDGE:-0}" != "1" ] || return 0
    local agent="$1"
    local auth_root="$2"
    local home_dir="$3"
@@ -128,7 +128,7 @@
 -    -w /workspace
 -  )
 +  docker_cmd+=(-v "$container_mount_root:/workspace" -w /workspace)
-+  if [ "${NSTACK_NATIVE_BRIDGE:-0}" = "1" ]; then
++  if [ "${STACKPLUS_NATIVE_BRIDGE:-0}" = "1" ]; then
 +    append_native_agent_controls "$container_mount_root" /workspace || return $?
 +  else
 +    docker_cmd+=(-v "$container_home_dir:/home/agent-home")
@@ -140,7 +140,7 @@
    local workdir_readonly="${AGENT_WORKDIR_READONLY:-0}"
    local AGENT_CONTAINER_ACTIVE_DENY_ENV_KEYS="${AGENT_CONTAINER_DENY_ENV_KEYS:-}"
    local -a AGENT_INNER_CMD=("${AGENT_INNER_CMD[@]}")
-+  if [ "${NSTACK_NATIVE_BRIDGE:-0}" = "1" ]; then
++  if [ "${STACKPLUS_NATIVE_BRIDGE:-0}" = "1" ]; then
 +    [ "$agent" = "codex" ] && [ "$use_container" = "1" ] \
 +      && [ "$container_network" = "none" ] && [ -z "$container_env_file" ] || return 2
 +  fi
@@ -151,9 +151,9 @@
          return "$docker_rc"
        fi
  
-+      if [ "${NSTACK_NATIVE_BRIDGE:-0}" = "1" ]; then
-+        "$PYTHON_BIN" "$NSTACK_NATIVE_BRIDGE_HELPER" --mode dispatch \
-+          --role "$(nstack_native_role)" --container "$container_session_name" \
++      if [ "${STACKPLUS_NATIVE_BRIDGE:-0}" = "1" ]; then
++        "$PYTHON_BIN" "$STACKPLUS_NATIVE_BRIDGE_HELPER" --mode dispatch \
++          --role "$(stackplus_native_role)" --container "$container_session_name" \
 +          --cwd "$container_work_dir" -- "${AGENT_INNER_CMD[@]}"
 +        return $?
 +      fi
@@ -170,7 +170,7 @@
 -      -w "$container_work_dir"
 -    )
 +    docker_cmd+=(-w "$container_work_dir")
-+    if [ "${NSTACK_NATIVE_BRIDGE:-0}" = "1" ]; then
++    if [ "${STACKPLUS_NATIVE_BRIDGE:-0}" = "1" ]; then
 +      append_native_agent_controls "$container_mount_root" "$workspace_root" || return $?
 +    else
 +      docker_cmd+=(-v "$container_home_dir:/home/agent-home")
@@ -183,9 +183,9 @@
        "${AGENT_INNER_CMD[@]}"
      )
 +
-+    if [ "${NSTACK_NATIVE_BRIDGE:-0}" = "1" ]; then
-+      "$PYTHON_BIN" "$NSTACK_NATIVE_BRIDGE_HELPER" --mode oneshot \
-+        --role "$(nstack_native_role)" --cwd "$container_work_dir" \
++    if [ "${STACKPLUS_NATIVE_BRIDGE:-0}" = "1" ]; then
++      "$PYTHON_BIN" "$STACKPLUS_NATIVE_BRIDGE_HELPER" --mode oneshot \
++        --role "$(stackplus_native_role)" --cwd "$container_work_dir" \
 +        --inner-count "${#AGENT_INNER_CMD[@]}" -- "${docker_cmd[@]}"
 +      return $?
 +    fi
@@ -196,7 +196,7 @@
      return 2
    fi
  
-+  if [ "${NSTACK_NATIVE_BRIDGE:-0}" = "1" ]; then
++  if [ "${STACKPLUS_NATIVE_BRIDGE:-0}" = "1" ]; then
 +    echo "native bridge does not commission direct provider/figure command pipelines" >&2
 +    return 2
 +  fi

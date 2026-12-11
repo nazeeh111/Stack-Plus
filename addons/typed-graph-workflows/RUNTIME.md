@@ -2,7 +2,7 @@
 
 The accepted macOS arm64 pin is edge-20261117-54ced5d / 0.15.1-edge+54ced5d, source54ced5d3f573a45bfbe717dd2099cd1fa3b06220. This optional runtime is separate from skill installation. Its source runner/pin are under runtime/; no binary is committed here.
 
-On an existing installation, resolve `Omnigraph local` in the nstack native-tools index. Invoke its recorded Python runner with an explicit owned project:
+On an existing installation, resolve `Omnigraph local` in the Stack+ native-tools index. Invoke its recorded Python runner with an explicit owned project:
 
 ```text
 python3 <runtime-root>/run-local.py --workspace /absolute/project -- version

@@ -10,9 +10,9 @@
     "LICENSE": "LICENSE"
   },
   "prerequisites": "Python3 standard library only. No whole upstream skill, collection installer, model, service or global tool.",
-  "acquire": "nstack commission P198 ux",
+  "acquire": "stackplus commission P198 ux",
   "lock_resolution": "Copy only the exact registered helper files and root notice from Git-verified pinned source into a private immutable closure; hash every file and recipe. No external dependency resolution.",
-  "invoke": "nstack run P198 ux -- keyboard focus visible",
-  "check": "nstack check P198 ux",
-  "deactivate": "No daemon or project skill registration. Each lookup exits; nstack remove-runtime P198 ux quarantines only its owned bytes."
+  "invoke": "stackplus run P198 ux -- keyboard focus visible",
+  "check": "stackplus check P198 ux",
+  "deactivate": "No daemon or project skill registration. Each lookup exits; stackplus remove-runtime P198 ux quarantines only its owned bytes."
 }

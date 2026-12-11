@@ -6,7 +6,7 @@ from skill_build import materialize
 from closure import validate
 from patch_prospecting import FILES
 P=pathlib.Path
-SOURCES={'P333':('iOfficeAI/OfficeCLI','c56512c8c7b76fe284f09940e4cd492470099d3e','NSTACK_OFFICE_SOURCE'),'P343':('coreyhaines31/marketingskills','88c79f6528a9347420e57ceb1fff9a60de651768','NSTACK_MARKETING_SOURCE')}
+SOURCES={'P333':('iOfficeAI/OfficeCLI','c56512c8c7b76fe284f09940e4cd492470099d3e','STACKPLUS_OFFICE_SOURCE'),'P343':('coreyhaines31/marketingskills','88c79f6528a9347420e57ceb1fff9a60de651768','STACKPLUS_MARKETING_SOURCE')}
 
 def block(text,start,end):return text[text.index(start):text.index(end,text.index(start)+len(start))]
 
@@ -15,13 +15,13 @@ class SourceFidelity(unittest.TestCase):
  def setUpClass(cls):
   cls.sources={}
   for cid,(repo,pin,key) in SOURCES.items():
-   p=P(os.environ.get(key,P.home()/'Library/Application Support/nstack/sources'/repo.replace('/','--')/pin))
-   if not (p/'.nstack-source.json').exists():raise unittest.SkipTest('Exact offline source unavailable; no acquisition: '+repo)
-   receipt=json.loads((p/'.nstack-source.json').read_text());assert (receipt['repository'],receipt['revision'])==(repo,pin)
+   p=P(os.environ.get(key,P.home()/'Library/Application Support/stackplus/sources'/repo.replace('/','--')/pin))
+   if not (p/'.stackplus-source.json').exists():raise unittest.SkipTest('Exact offline source unavailable; no acquisition: '+repo)
+   receipt=json.loads((p/'.stackplus-source.json').read_text());assert (receipt['repository'],receipt['revision'])==(repo,pin)
    for rel,digest in receipt['files'].items():
     if hashlib.sha256((p/rel).read_bytes()).hexdigest()!=digest:raise AssertionError('Pinned source drift: '+rel)
    cls.sources[cid]=p
-  cls.temp=tempfile.TemporaryDirectory(prefix='nstack-source-fidelity-');cls.addClassCleanup(cls.temp.cleanup)
+  cls.temp=tempfile.TemporaryDirectory(prefix='stackplus-source-fidelity-');cls.addClassCleanup(cls.temp.cleanup)
   cls.registry=json.loads((ROOT/'registry/manifest.json').read_text());comps={c['id']:c for c in cls.registry['components']};cls.outputs={}
   for spec in cls.registry['skills']:
    if spec['candidate_id']!='P333' and not(spec['candidate_id']=='P343' and P(spec['source_path']).parent.name in ('prospecting','cold-email')):continue

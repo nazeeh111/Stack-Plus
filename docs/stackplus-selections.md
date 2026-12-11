@@ -9,6 +9,7 @@ Select **01** once in a conversation and describe the finished outcome. The lead
 X Factor is an autonomous research framework for algorithmic discovery, mathematical proof, and computational science. Start with a problem name or link. Choose when to receive explanations, practice a checked finding, or request a manuscript from the research record. The commands below stage the pinned skill and runtime and run a checked example. [X Factor source](https://github.com/nazeeh111/X-Factor)
 
 ```sh
+tool="$PWD/stack+"
 ./stack+ selections x-factor --json
 ./stack+ selections --stage x-factor ../x-factor-workspace
 cd ../x-factor-workspace/bundle/package
@@ -20,7 +21,14 @@ The stage destination must be new. The Stack+ staging command uses Python 3.11 o
 
 To use an existing model CLI, run `./research "Your question" --model YOUR_COMMAND` inside the staged package. For a first checked run, the [model connection guide](https://github.com/nazeeh111/X-Factor/blob/2d34193d9d70540f62b7eb9ede65931778337a31/docs/connect.md) includes a working tool and verifier.
 
-To install the staged engine in an existing research project, run its `research --setup --project /path/to/project`. Setup remembers when you want explanations and when you want to be consulted. You can connect an existing Obsidian vault, create a new one, or skip it. For a shared notebook with Stack+ starter notes, create it once with `./stack+ vault` in the Stack+ checkout, then select that folder in X Factor. After research, `research --save-note RUN` saves the checked result. Setup also offers three optional Stack+ skills for that project. Choose any, or skip to research. Use `--skills-dir DIR` when your host reads a different project skill directory. A host can run the staged skill on the original objective using the sibling engine. With Stack+ already installed, run `stack+ find --bundle x-factor --json "persistent X Factor investigation"` from the staged project. Use `stack+ find --bundle x-factor --instructions --read MATCH_ID` to reopen the skill. Keep the skill with its sibling engine and keep the resulting research runs with that project.
+To install the staged engine in an existing research project, run its `research --setup --project /path/to/project`. Setup remembers when you want explanations and when you want to be consulted. You can connect an existing Obsidian vault, create a new one, or skip it. For a shared notebook with Stack+ starter notes, create it once with `./stack+ vault` in the Stack+ checkout, then select that folder in X Factor. After research, `research --save-note RUN` saves the checked result. Setup also offers three optional Stack+ skills for that project. Choose any, or skip to research. Use `--skills-dir DIR` when your host reads a different project skill directory. A host can run the staged skill on the original objective using the sibling engine. In the staged project, use the checkout path saved in `tool` above. Run both commands in the same shell with Codex on your PATH. For OpenCode include `--host opencode` on both.
+
+```sh
+"$tool" find --project "$PWD" --bundle x-factor --json "persistent X Factor investigation"
+"$tool" find --project "$PWD" --bundle x-factor --method --read MATCH_ID
+```
+
+Replace `MATCH_ID` with the returned ID. Keep the skill with its sibling engine and save the research runs with that project.
 
 If your installed `stack+ find --help` lists `--root`, you can open the staged skill from a different project while honoring that project's skill rules:
 
@@ -30,7 +38,7 @@ stack+ find --project /absolute/path/to/caller-project \
   --bundle x-factor --json "persistent X Factor investigation"
 ```
 
-Reuse those scope options with `--instructions --read MATCH_ID` to open the match. Give the host the matched skill path and the objective explicitly. Choose the run collection in the project where you want its evidence to live.
+Reuse those scope options with `--method --read MATCH_ID` to open the match. Give the host the matched skill path and the objective explicitly. Choose the run collection in the project where you want its evidence to live.
 
 ## Choose and stage one method
 

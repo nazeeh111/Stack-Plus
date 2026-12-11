@@ -53,7 +53,7 @@ class LangSmithRegistration(unittest.TestCase):
             state, runtime, index = self.fixture(directory)
             original = [{'name': 'Other', 'local': 'preserve'},
                         {'name': 'LangChain / LangGraph', 'runtime_root': str(runtime.root),
-                         'shared_runtime_id': 'nstack-ai-workflows-fixture-pin',
+                         'shared_runtime_id': 'stackplus-ai-workflows-fixture-pin',
                          'checks': {'rich': 'deployment evidence'}}]
             index.write_text(json.dumps(original) + '\n')
             before = fingerprint(index)

@@ -5,7 +5,7 @@ metadata:
   version: "2"
 ---
 
-> nstack native binding: read [NATIVE-BINDINGS.md](NATIVE-BINDINGS.md) for verified routes, on-demand capabilities and host prerequisites. The static CLI is commissioned; other upstream interfaces need their actual matching route and task acceptance.
+> Stack+ native binding: read [NATIVE-BINDINGS.md](NATIVE-BINDINGS.md) for verified routes, on-demand capabilities and host prerequisites. The static CLI is commissioned; other upstream interfaces need their actual matching route and task acceptance.
 
 # Craft Anything: evidence-first investigation
 

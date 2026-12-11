@@ -20,7 +20,7 @@ class UnslopAddon(unittest.TestCase):
  def test_complete_support_original_attribution_and_frozen_bytes(self):
   with tempfile.TemporaryDirectory() as t:
    root=pathlib.Path(t);digest=self.fixture(root)
-   with patch.object(a,'SOURCE_TREE_SHA256',digest),patch.object(native.nstack,'acquire',return_value=root):
+   with patch.object(a,'SOURCE_TREE_SHA256',digest),patch.object(native.stackplus,'acquire',return_value=root):
     spec=native.addon_definition('unslop');original=(root/'skills/unslop/references/tokens.md').read_bytes();(root/'skills/unslop/references/tokens.md').write_text('changed cache after verification');files=native.addon_files(spec)
     self.assertEqual(files['skills/unslop/references/tokens.md'][0],original)
     self.assertEqual(files['skills/unslop/UPSTREAM_SKILL.md'][0],(root/'skills/unslop/SKILL.md').read_bytes())
@@ -30,7 +30,7 @@ class UnslopAddon(unittest.TestCase):
     self.assertEqual(spec['provenance']['license'],'CC-BY-4.0');self.assertEqual(spec['entry'],pathlib.Path('skills/unslop'))
  def test_cache_receipt_cannot_authorize_modified_source(self):
   with tempfile.TemporaryDirectory() as t:
-   root=pathlib.Path(t);digest=self.fixture(root);(root/'skills/unslop/references/tokens.md').write_text('tampered');(root/'.nstack-source.json').write_text('{"claimed":"valid"}')
-   with patch.object(a,'SOURCE_TREE_SHA256',digest),patch.object(native.nstack,'acquire',return_value=root):
-    with self.assertRaisesRegex(ValueError,'reviewed pinned tree'):a.definition(native.nstack)
+   root=pathlib.Path(t);digest=self.fixture(root);(root/'skills/unslop/references/tokens.md').write_text('tampered');(root/'.stackplus-source.json').write_text('{"claimed":"valid"}')
+   with patch.object(a,'SOURCE_TREE_SHA256',digest),patch.object(native.stackplus,'acquire',return_value=root):
+    with self.assertRaisesRegex(ValueError,'reviewed pinned tree'):a.definition(native.stackplus)
 if __name__=='__main__':unittest.main()

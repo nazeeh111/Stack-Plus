@@ -58,12 +58,12 @@ class CirqNative(unittest.TestCase):
             self.assertTrue(alias.is_symlink())
             self.assertEqual(list(target.iterdir()), [])
 
-    @unittest.skipUnless(os.environ.get('NSTACK_CIRQ_PYTHON'), 'Explicit reviewed Cirq interpreter not selected')
+    @unittest.skipUnless(os.environ.get('STACKPLUS_CIRQ_PYTHON'), 'Explicit reviewed Cirq interpreter not selected')
     def test_real_cpu_contract_and_wrong_result_controls(self):
         with tempfile.TemporaryDirectory(prefix='cirq-test-', dir='/private/tmp') as tmp:
             output = Path(tmp)/'check'
             result = subprocess.run([sys.executable, str(INTEGRATION/'check.py'), '--python',
-                os.environ['NSTACK_CIRQ_PYTHON'], '--out', str(output)], capture_output=True, text=True, timeout=210)
+                os.environ['STACKPLUS_CIRQ_PYTHON'], '--out', str(output)], capture_output=True, text=True, timeout=210)
             self.assertEqual(result.returncode, 0, result.stdout+result.stderr+(output/'execution.json').read_text())
             data = json.loads((output/'RESULT.json').read_text())
             self.assertTrue(data['passed'])

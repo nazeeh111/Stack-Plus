@@ -76,7 +76,7 @@ def inspect(project,binary=None,include_plugins=False):
     return value['result']
   raise ValueError('Native inventory timed out: '+method)
  try:
-  request(1,'initialize',{'clientInfo':{'name':'nstack-inventory','version':'1.0'},'capabilities':{'experimentalApi':True}});send({'method':'initialized','params':{}})
+  request(1,'initialize',{'clientInfo':{'name':'stackplus-inventory','version':'1.0'},'capabilities':{'experimentalApi':True}});send({'method':'initialized','params':{}})
   # Supported effective-config metadata is necessary for server names. Do not
   # request source layers or inspect credential files; discard the raw response.
   data=request(2,'skills/list',{'cwds':[str(project)],'forceReload':True});configuration=request(3,'config/read',{'includeLayers':False,'cwd':str(project)})

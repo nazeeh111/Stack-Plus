@@ -21,12 +21,12 @@ def module(name, filename):
     return value
 
 
-t = module('nstack_managed_transport', 'transport.py')
-g = module('nstack_metadata', 'metadata_gate.py')
-a = module('nstack_no_model_setup', 'app_server_no_model.py')
-live = module('nstack_bounded_turn', 'app_server_turn.py')
-relay_module = module('nstack_stdio_relay', 'executor_relay.py')
-atomic = module('nstack_private_atomic', 'docker_guard.py').atomic_json
+t = module('stackplus_managed_transport', 'transport.py')
+g = module('stackplus_metadata', 'metadata_gate.py')
+a = module('stackplus_no_model_setup', 'app_server_no_model.py')
+live = module('stackplus_bounded_turn', 'app_server_turn.py')
+relay_module = module('stackplus_stdio_relay', 'executor_relay.py')
+atomic = module('stackplus_private_atomic', 'docker_guard.py').atomic_json
 
 
 class DispatchRefusal(RuntimeError):
@@ -167,10 +167,10 @@ class HostDispatcher:
         info = json.loads(self.docker_capture(['inspect', request['container']]).stdout)[0]
         # Read only enumerated policy metadata, never Config.Env values.
         labels = info['Config'].get('Labels') or {}
-        launch = labels.get('nstack.research.launch', '')
-        if (labels.get('nstack.research.owner') != self.policy['owner']
+        launch = labels.get('stackplus.research.launch', '')
+        if (labels.get('stackplus.research.owner') != self.policy['owner']
                 or not re.fullmatch('[0-9a-f]{32}', launch)
-                or labels.get('nstack.research.agent') != 'true'
+                or labels.get('stackplus.research.agent') != 'true'
                 or info['Image'] not in self.policy['images']):
             raise DispatchRefusal('prepared container identity differs')
         ledger = Path(self.policy['ledger']) / (launch + '.json')

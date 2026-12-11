@@ -50,7 +50,7 @@ guard_spec.loader.exec_module(docker_guard)
 
 class ResearchTransport(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(prefix="nstack-transport-test-", dir="/private/tmp")
+        self.temp = tempfile.TemporaryDirectory(prefix="stackplus-transport-test-", dir="/private/tmp")
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name).resolve()
         self.workspace = self.root / "public"
@@ -311,7 +311,7 @@ for line in sys.stdin:
         namespace = {'__name__': 'reviewed_setup_binding'}
         exec(compile(item['replace_after'], 'reviewed_setup_binding', 'exec'), namespace)
         setup = self.workspace / 'setup.py'
-        with patch.dict(os.environ, {'NSTACK_NATIVE_BRIDGE': '1'}), \
+        with patch.dict(os.environ, {'STACKPLUS_NATIVE_BRIDGE': '1'}), \
              patch.object(subprocess, 'run', side_effect=AssertionError('setup executed')):
             self.assertTrue(namespace['run_task_setup'](self.workspace, {}))
             setup.write_text('raise RuntimeError("must not execute")\n')
@@ -370,7 +370,7 @@ for line in sys.stdin:
                   'forbidden_mount_fragments': ['private-control'],
                   'bind_roots': [{'root': str(self.workspace), 'writable': False}]}
         policy_path = self.private/'policy.json'; policy_path.write_text(json.dumps(policy))
-        environment = {'NSTACK_DOCKER_GUARD_POLICY': str(policy_path), 'NSTACK_NATIVE_EMPTY_MASK': str(empty)}
+        environment = {'STACKPLUS_DOCKER_GUARD_POLICY': str(policy_path), 'STACKPLUS_NATIVE_EMPTY_MASK': str(empty)}
         with patch.dict(os.environ, environment):
             output = io.BytesIO()
             with patch.object(sys, 'stdout', SimpleNamespace(buffer=output)):
@@ -451,8 +451,8 @@ for line in sys.stdin:
     def test_staged_skill_copy_is_writable_without_changing_source_or_untracked_paths(self):
         specification=json.loads((SOURCE.parent/'patches/manifest.json').read_text())
         item=next(row for row in specification['files'] if row['path']=='src/investigation/skill_scope.py')
-        original_root=Path(os.environ.get('NSTACK_AIS_ORIGINAL_SOURCE',
-                           '/private/tmp/nstack-research-AI-Scientist-v3'))
+        original_root=Path(os.environ.get('STACKPLUS_AIS_ORIGINAL_SOURCE',
+                           '/private/tmp/stackplus-research-AI-Scientist-v3'))
         original=original_root/'src/investigation/skill_scope.py'
         if not original.is_file(): self.skipTest('Actual reviewed original source unavailable')
         raw=original.read_text();self.assertEqual(engine_patches.digest(raw.encode()),item['original_sha256'])
@@ -467,7 +467,7 @@ for line in sys.stdin:
         before={str(p.relative_to(src)):(p.read_bytes(),p.stat().st_mode) for p in src.rglob('*') if p.is_file()}
         canonical=self.private/'canonical';canonical.mkdir();(canonical/'SKILL.md').write_text('protected original')
         protected=((canonical/'SKILL.md').read_bytes(),(canonical/'SKILL.md').stat().st_mode)
-        with patch.dict(os.environ,{'NSTACK_NATIVE_BRIDGE':'1','NSTACK_NATIVE_STAGING_ROOTS':json.dumps([str(self.workspace)])}):
+        with patch.dict(os.environ,{'STACKPLUS_NATIVE_BRIDGE':'1','STACKPLUS_NATIVE_STAGING_ROOTS':json.dumps([str(self.workspace)])}):
             for _ in range(2):
                 namespace['stage_skill_tree'](src,dst)
                 (dst/'SKILL.md').write_text((dst/'SKILL.md').read_text().replace('{TASK}','real task'))
@@ -519,11 +519,11 @@ for line in sys.stdin:
     def test_launch_rejects_volume_identity_mismatch_before_source_or_docker_side_effects(self):
         spec=importlib.util.spec_from_file_location('reviewed_ais_volume',SOURCE.parent.parent/'ai_scientist.py')
         driver=importlib.util.module_from_spec(spec);spec.loader.exec_module(driver)
-        mount='/var/lib/docker/volumes/nstack-owned/_data'
+        mount='/var/lib/docker/volumes/stackplus-owned/_data'
         base={'owner':'a'*32,'image_id':'sha256:'+'b'*64,
               'host_dispatch_policy':{'max_requests':1,'turn_timeout_seconds':1,'deadline_seconds_after_launch':30},
-              'volume':'nstack-owned','volume_mountpoint':mount,'linux_root':mount+'/run',
-              'controller_mounts':[{'type':'volume','source':'nstack-owned','destination':mount}]}
+              'volume':'stackplus-owned','volume_mountpoint':mount,'linux_root':mount+'/run',
+              'controller_mounts':[{'type':'volume','source':'stackplus-owned','destination':mount}]}
         cases=[]
         for field,value in [('source','retained-other-run'),('destination','/other-destination')]:
             case=json.loads(json.dumps(base));case['controller_mounts'][0][field]=value;cases.append(case)
@@ -784,8 +784,8 @@ for name,family,address in [('unix',socket.AF_UNIX,str(w/'synthetic-docker.sock'
 print(json.dumps(r))
 ''')
         profile = transport.policy(self.manifest, read_only=False)
-        command = [shutil.which("codex"), "sandbox", "-P", "nstack_probe", "-C", str(self.workspace),
-                   "-c", "permissions.nstack_probe=" + transport.toml(profile), "--",
+        command = [shutil.which("codex"), "sandbox", "-P", "stackplus_probe", "-C", str(self.workspace),
+                   "-c", "permissions.stackplus_probe=" + transport.toml(profile), "--",
                    "/usr/bin/python3", str(probe), str(self.workspace), str(self.private)]
         result = subprocess.run(command, capture_output=True, text=True, timeout=30,
                                 env=transport.clean_environment())

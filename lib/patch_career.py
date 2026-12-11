@@ -4,7 +4,7 @@ P=pathlib.Path
 MODULES=('tracker.mjs','verify-cv-facts.mjs','ats-payload.mjs','prepare-application.mjs','followup-cadence.mjs','followup-seed.mjs','path-resolver.mjs','tracker-parse.mjs','tracker-utils.mjs','funnel-velocity.mjs','funnel-stages.mjs','stats.mjs','lib/cli-flags.mjs','lib/dir-lock.mjs','lib/is-main-module.mjs','lib/local-today.mjs','lib/scan-history-columns.mjs','lib/tsv-formula-escape.mjs','lib/yaml-document.mjs')
 YAML_INTEGRITY='sha512-muutsYr+e2+d3rTgUGslq5rxbBlUy3cJ61IsHag2QNDQV+7zXWjkUpmALIajhrlLlrgRUiymj6U3zUr/TMK84Q=='
 ARGPARSE_INTEGRITY='sha512-8+9WqebbFzpX9OR+Wa6O29asIogeRMzcGtAINdpMHHyAg10f05aSFVBbcEqGf/PXw1EjAZ+q2/bEBg3DvurK3Q=='
-WRAPPER=r'''// Original nstack read-only adapter. Node >=24; no network operation.
+WRAPPER=r'''// Original Stack+ read-only adapter. Node >=24; no network operation.
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -67,10 +67,10 @@ def materialize(source,out):
  (runtime/'DATA_CONTRACT.md').write_text(contract)
  boundary='Do not submit the form. Stop before Submit, Send, or Apply. Continue only after the candidate confirms they submitted it.'
  if boundary not in (source/'modes/apply.md').read_text():raise ValueError('Pinned draft-only boundary changed')
- package={'name':'nstack-career-preparation','version':'0.0.0','private':True,'type':'module','dependencies':{'js-yaml':'5.3.0'}}
+ package={'name':'stackplus-career-preparation','version':'0.0.0','private':True,'type':'module','dependencies':{'js-yaml':'5.3.0'}}
  lock={'name':package['name'],'version':package['version'],'lockfileVersion':3,'requires':True,'packages':{'':package,'node_modules/js-yaml':{'version':'5.3.0','resolved':'https://registry.npmjs.org/js-yaml/-/js-yaml-5.3.0.tgz','integrity':YAML_INTEGRITY,'license':'MIT','dependencies':{'argparse':'^2.0.1'},'bin':{'js-yaml':'bin/js-yaml.js'}},'node_modules/argparse':{'version':'2.0.1','resolved':'https://registry.npmjs.org/argparse/-/argparse-2.0.1.tgz','integrity':ARGPARSE_INTEGRITY,'license':'Python-2.0'}}}
  for name,data in [('package.json',package),('package-lock.json',lock)]: (runtime/name).write_text(json.dumps(data,indent=2)+'\n')
- (runtime/'nstack-prepare.mjs').write_text(WRAPPER)
+ (runtime/'stackplus-prepare.mjs').write_text(WRAPPER)
  (runtime/'AGENTS.md').write_text('''# Isolated preparation only
 
 Current user authority, Codex model and native output control. No author profile,
@@ -109,7 +109,7 @@ provider calls, hooks, schedulers or an upstream controller.
 
 Required mode playbooks are retained at ../../../runtime/career-ops/modes/.
 The optional native preparation lane is separate: read ../../../runtime/career-ops/AGENTS.md
-and DATA_CONTRACT.md. Its nstack-prepare.mjs supports facts, payload, tracker-check
+and DATA_CONTRACT.md. Its stackplus-prepare.mjs supports facts, payload, tracker-check
 and one-application followup only, using explicit campaign-relative files and an
 isolated copy with the included dependency lock. It does not implement every
 original CLI mode. Use the actual upstream project/runtime only after its own

@@ -23,10 +23,10 @@ def module(name,path):
 
 
 def command(args):
-    preparation=module('nstack_shinka_source',HERE/'source-runtime/runtime.py')
+    preparation=module('stackplus_shinka_source',HERE/'source-runtime/runtime.py')
     source=preparation.verify_source(args.source_state,'shinka')
-    transport=module('nstack_shinka_transport',HERE/'codex-transport/transport.py')
-    client_module=module('nstack_shinka_client',HERE/'codex_client.py')
+    transport=module('stackplus_shinka_transport',HERE/'codex-transport/transport.py')
+    client_module=module('stackplus_shinka_client',HERE/'codex_client.py')
     client=client_module.discover(args.codex)
     if client is None:raise ValueError('Reviewed existing Codex0.169.0 required; private client acquisition is separate')
     manifest=transport.load_manifest(args.manifest);transport.current_context(manifest['context_reference'])

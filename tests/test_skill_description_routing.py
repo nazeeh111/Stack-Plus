@@ -17,11 +17,11 @@ discovery=importlib.util.module_from_spec(spec);spec.loader.exec_module(discover
 class DescriptionRouting(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        native=Path.home()/'Library/Application Support/nstack'
+        native=Path.home()/'Library/Application Support/stackplus'
         if not (native/'native-skill-index.json').is_file():
             raise unittest.SkipTest('Actual installed catalog unavailable')
         cls.live=json.loads((native/'native-skill-index.json').read_text())
-        cls.tmp=tempfile.TemporaryDirectory(prefix='nstack-description-routing-',dir='/private/tmp')
+        cls.tmp=tempfile.TemporaryDirectory(prefix='stackplus-description-routing-',dir='/private/tmp')
         cls.state=Path(cls.tmp.name);rows=[];cls.originals={};cls.adapted={}
         for row in cls.live:
             name=row['name'];raw=Path(row['skill_path']).read_bytes()

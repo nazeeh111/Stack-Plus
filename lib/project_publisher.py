@@ -2,10 +2,10 @@
 import json,os,pathlib,sys
 
 TOOLS=[
- {'name':'activate_leaf','description':'Build and expose one eligible nstack specialist in this project only. Inspect nstack show first. Returns the exact reviewed skill path to read. Trials/substitutes stay locked.',
+ {'name':'activate_leaf','description':'Build and expose one eligible Stack+ specialist in this project only. Inspect stackplus show first. Returns the exact reviewed skill path to read. Trials/substitutes stay locked.',
   'inputSchema':{'type':'object','properties':{'candidate_id':{'type':'string'},'source_path':{'type':'string'}},'required':['candidate_id','source_path'],'additionalProperties':False},
   'annotations':{'readOnlyHint':False,'destructiveHint':False,'idempotentHint':True,'openWorldHint':True}},
- {'name':'deactivate_leaf','description':'Remove only a journaled nstack shelf link from this project; retain source, build and project artifacts.',
+ {'name':'deactivate_leaf','description':'Remove only a journaled Stack+ shelf link from this project; retain source, build and project artifacts.',
   'inputSchema':{'type':'object','properties':{'name':{'type':'string'}},'required':['name'],'additionalProperties':False},
   'annotations':{'readOnlyHint':False,'destructiveHint':False,'idempotentHint':True,'openWorldHint':False}},
  {'name':'verify_shelf','description':'Verify this project shelf against immutable source/build identities and its ownership journal.',
@@ -45,7 +45,7 @@ def serve(n,project):
    method=request.get('method');params=request.get('params',{});id=request.get('id')
    if method=='initialize':
     version=params.get('protocolVersion');supported=('2024-11-05','2025-03-26','2025-06-18','2025-11-25')
-    result={'protocolVersion':version if version in supported else '2025-06-18','capabilities':{'tools':{'listChanged':False}},'serverInfo':{'name':'nstack-project-publisher','version':'1.0.0'},'instructions':'One project only. Search the installed inventory; activate the exact eligible leaf; read returned SKILL.md; verify actual outputs. No arbitrary command, credential, account or global setting operation is provided.'};initialized=True
+    result={'protocolVersion':version if version in supported else '2025-06-18','capabilities':{'tools':{'listChanged':False}},'serverInfo':{'name':'stackplus-project-publisher','version':'1.0.0'},'instructions':'One project only. Search the installed inventory; activate the exact eligible leaf; read returned SKILL.md; verify actual outputs. No arbitrary command, credential, account or global setting operation is provided.'};initialized=True
    elif method=='notifications/initialized' and initialized:ready=True;continue
    elif method=='ping':result={}
    elif not ready:raise ValueError('Complete initialization first')

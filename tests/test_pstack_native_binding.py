@@ -19,9 +19,9 @@ class PstackNativeBinding(unittest.TestCase):
         cls.component = next(c for c in cls.manifest['components'] if c['id'] == 'P028')
         cls.specs = [s for s in cls.manifest['skills']
                      if s['candidate_id'] == 'P028' and s.get('native_name')]
-        cls.source = (Path.home() / 'Library/Application Support/nstack/sources'
+        cls.source = (Path.home() / 'Library/Application Support/stackplus/sources'
                       / 'cursor--plugins' / cls.specs[0]['revision'])
-        if not (cls.source / '.nstack-source.json').is_file():
+        if not (cls.source / '.stackplus-source.json').is_file():
             raise unittest.SkipTest('Pinned offline pstack absent; no acquisition')
         cls.pstack = cls.source / 'harness/pstack/claude-code'
 
@@ -31,7 +31,7 @@ class PstackNativeBinding(unittest.TestCase):
                            'P028', file, self.source)
 
     def test_pinned_architecture_and_conditional_arena_keep_complete_design_contract(self):
-        with tempfile.TemporaryDirectory(prefix='nstack-pstack-test-') as tmp:
+        with tempfile.TemporaryDirectory(prefix='stackplus-pstack-test-') as tmp:
             for name in ('pstack-architect', 'pstack-blast-radius'):
                 spec = next(s for s in self.specs if s['native_name'] == name)
                 out = Path(tmp) / name
@@ -110,7 +110,7 @@ class PstackNativeBinding(unittest.TestCase):
 
     def test_required_how_why_and_named_principles_are_callable_source_support(self):
         from patch_pstack import SOURCE_SHA256
-        with tempfile.TemporaryDirectory(prefix='nstack-pstack-support-') as tmp:
+        with tempfile.TemporaryDirectory(prefix='stackplus-pstack-support-') as tmp:
             for name in ('pstack-architect', 'pstack-blast-radius'):
                 spec = next(s for s in self.specs if s['native_name'] == name)
                 out = Path(tmp) / name
@@ -189,7 +189,7 @@ class PstackNativeBinding(unittest.TestCase):
             self.port(rel, raw.replace('3. Pick the runners.', '3. Runners.', 1))
 
     def test_raw_source_guard_catches_changes_outside_replaced_lines(self):
-        with tempfile.TemporaryDirectory(prefix='nstack-pstack-drift-') as tmp:
+        with tempfile.TemporaryDirectory(prefix='stackplus-pstack-drift-') as tmp:
             relative = 'harness/pstack/claude-code/skills/architect/SKILL.md'
             file = Path(tmp) / relative
             file.parent.mkdir(parents=True)

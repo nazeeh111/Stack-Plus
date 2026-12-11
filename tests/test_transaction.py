@@ -22,6 +22,22 @@ class TransactionTests(unittest.TestCase):
 if __name__=='__main__':unittest.main()
 
 class RecoveryTests(unittest.TestCase):
+ def test_both_generations_of_recorded_absence_restore_only_owned_keys(self):
+  import config_merge as cm
+  from unittest.mock import patch
+  for sentinel in ('nstack_absent','stackplus_absent'):
+   with self.subTest(sentinel=sentinel),tempfile.TemporaryDirectory() as t:
+    root=P(t).resolve();p=root/'config';updates=[(['owned'],cm.MISSING)]
+    before='owned=1\nother=1\n';after=cm.apply(before,updates,[]);p.write_text(before)
+    tx=Transaction(root/'run')
+    config={'updates':[[['owned'],{sentinel:True}]],'retire':[]}
+    with tx.lock():tx.replace_file(p,after.encode(),config=config)
+    p.write_text(after.replace('other=1','other=3'))
+    with patch.object(cm,'inverse',wraps=cm.inverse) as inverse,tx.lock():
+     tx.rollback()
+     self.assertIs(inverse.call_args.args[3][0][1],cm.MISSING)
+    self.assertEqual(cm.tomllib.loads(p.read_text()),{'owned':1,'other':3})
+
  def test_expected_source_baseline_rejects_concurrent_edit(self):
   with tempfile.TemporaryDirectory() as t:
    root=P(t).resolve();p=root/'config';p.write_text('before');before=fingerprint(p);p.write_text('client edit');tx=Transaction(root/'run')
@@ -57,7 +73,7 @@ class RecoveryTests(unittest.TestCase):
   import subprocess
   from transaction import metadata
   with tempfile.TemporaryDirectory() as t:
-   root=P(t).resolve();p=root/'config';p.write_text('before');os.chflags(p,stat.UF_TRACKED);subprocess.run(['/usr/bin/xattr','-w','com.nstack.fixture','retained',str(p)],check=True);subprocess.run(['/bin/chmod','+a','everyone allow readattr',str(p)],check=True);before=fingerprint(p);tx=Transaction(root/'run')
+   root=P(t).resolve();p=root/'config';p.write_text('before');os.chflags(p,stat.UF_TRACKED);subprocess.run(['/usr/bin/xattr','-w','com.stackplus.fixture','retained',str(p)],check=True);subprocess.run(['/bin/chmod','+a','everyone allow readattr',str(p)],check=True);before=fingerprint(p);tx=Transaction(root/'run')
    with tx.lock():tx.replace_file(p,b'after',0o600)
    self.assertEqual(metadata(p)['xattrs'],before['metadata']['xattrs']);self.assertEqual(metadata(p)['acl_sha256'],before['metadata']['acl_sha256'])
    with tx.lock():tx.rollback()

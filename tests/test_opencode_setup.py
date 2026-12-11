@@ -184,7 +184,7 @@ class OpenCodeSetupTests(unittest.TestCase):
             added = json.loads(config.read_text())
             self.assertNotIn('model', added); self.assertNotIn('providers', added)
             self.assertEqual(added['plugins'][0]['options'], {'codex': str(codex)})
-            plugin = home / '.config/opencode/plugins/nstack-codex'
+            plugin = home / '.config/opencode/plugins/stackplus-codex'
             self.assertTrue((plugin / 'gui-experimental.cjs').is_file())
             journal = P(result['run']) / 'journal.json'; saved = journal.read_bytes()
             self.assertFalse(m.apply(home, state, cli, codex)['changed']); self.assertEqual(journal.read_bytes(), saved)
@@ -201,7 +201,7 @@ class OpenCodeSetupTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'preserved'): m.apply(home, state, cli, codex)
             self.assertEqual(config.read_text(), '{"model":"user-choice"}\n')
             config.write_bytes(before)
-            plugin = home / '.config/opencode/plugins/nstack-codex/package.json'; plugin.parent.mkdir(parents=True)
+            plugin = home / '.config/opencode/plugins/stackplus-codex/package.json'; plugin.parent.mkdir(parents=True)
             plugin.write_text('unowned plugin bytes\n')
             with self.assertRaisesRegex(ValueError, 'preserved'): m.apply(home, state, cli, codex)
             self.assertEqual(plugin.read_text(), 'unowned plugin bytes\n'); self.assertEqual(config.read_bytes(), before)
@@ -262,9 +262,9 @@ class OpenCodeSetupTests(unittest.TestCase):
             codex.chmod(0o755)
             config = home / '.config/opencode/opencode.jsonc'
             config.parent.mkdir(parents=True)
-            config.write_text('// customized\n{"plugins":["-nstack-codex"]}\n')
+            config.write_text('// customized\n{"plugins":["-stackplus-codex"]}\n')
             initial = config.read_bytes()
-            plugin = config.parent / 'plugins/nstack-codex'
+            plugin = config.parent / 'plugins/stackplus-codex'
             result = m.apply(home, state, cli, codex, harness_only=True)
             self.assertEqual(config.read_bytes(), initial)
             self.assertFalse((config.parent / 'opencode.json').exists())
@@ -368,6 +368,6 @@ class OpenCodeSetupTests(unittest.TestCase):
             self.assertEqual(config.read_bytes(), concurrent)
             self.assertEqual((state / 'rollback.sh').resolve(), parent)
             self.assertEqual(journal.read_bytes(), before)
-            self.assertFalse((home / '.config/opencode/plugins/nstack-codex').exists())
+            self.assertFalse((home / '.config/opencode/plugins/stackplus-codex').exists())
 
 if __name__ == '__main__': unittest.main()

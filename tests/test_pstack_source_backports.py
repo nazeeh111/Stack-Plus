@@ -21,7 +21,7 @@ class PstackSourceBackports(unittest.TestCase):
         manifest = json.loads((ROOT / 'registry/manifest.json').read_text())
         cls.component = next(c for c in manifest['components'] if c['id'] == 'P028')
         cls.spec = next(s for s in manifest['skills'] if s.get('native_name') == 'pstack-statechart')
-        cls.source = Path.home() / 'Library/Application Support/nstack/sources/cursor--plugins' / cls.spec['revision']
+        cls.source = Path.home() / 'Library/Application Support/stackplus/sources/cursor--plugins' / cls.spec['revision']
         cls.scripts = cls.source / 'harness/pstack/claude-code/skills/statechart/scripts'
         if not cls.scripts.is_dir():
             raise unittest.SkipTest('Pinned offline source absent; no acquisition')
@@ -97,7 +97,7 @@ console.log(JSON.stringify({single:drawnEdges(single),multiple:drawnEdges(multip
         self.assertFalse(any(e['to'] == ['P'] for e in payload['multiple']))
 
     def test_real_sany_failure_names_the_unknown_operator_and_remains_error(self):
-        jar = Path(os.environ.get('TLA2TOOLS', str(Path.home() / 'Library/Application Support/nstack/native-tools/tlc/1.7.4/tla2tools.jar')))
+        jar = Path(os.environ.get('TLA2TOOLS', str(Path.home() / 'Library/Application Support/stackplus/native-tools/tlc/1.7.4/tla2tools.jar')))
         java = os.environ.get('JAVA') or shutil.which('java')
         if not jar.is_file() or java is None:
             self.skipTest('Existing Java/TLC absent; no acquisition')

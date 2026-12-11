@@ -24,4 +24,4 @@ hyperframes_local() {
 }
 ```
 
-For the installed `nstack-leaf` wrapper, put `hyperframes` immediately before `"$@"` in the helper. Run `check --json`, review `snapshot` frames, and use local `render` when a video file is needed. Confirm a real browser pass and sample count, decode the finished video with the recorded FFprobe/FFmpeg and compare its typography and motion to the brief. The qualification covered local `check`, `snapshot` and `render` for a synthetic 4.2-second composition on Apple Silicon. Recheck with the actual project assets and runtime version.
+For the installed `stackplus-leaf` wrapper, put `hyperframes` immediately before `"$@"` in the helper. Run `check --json`, review `snapshot` frames, and use local `render` when a video file is needed. Confirm a real browser pass and sample count, decode the finished video with the recorded FFprobe/FFmpeg and compare its typography and motion to the brief. The qualification covered local `check`, `snapshot` and `render` for a synthetic 4.2-second composition on Apple Silicon. Recheck with the actual project assets and runtime version.

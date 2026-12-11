@@ -11,7 +11,7 @@ def authority_note(text):
 def patch(out,library):
  scripts=out/'scripts';examples=sorted(scripts.glob('train_*_example.py'))
  if len(examples)!=13:raise ValueError('S1 expected exactly thirteen training templates')
- shutil.copy2(library/'publish_scope.py',scripts/'nstack_publish_scope.py')
+ shutil.copy2(library/'publish_scope.py',scripts/'stackplus_publish_scope.py')
  for p in examples:
   text=p.read_text();tree=ast.parse(text);edits=[]
   for node in ast.walk(tree):
@@ -43,7 +43,7 @@ separate durable-output, authority and receipt requirements.''',text,flags=re.S)
   old='report_to="none" if SMOKE_TEST else "trackio"'
   if text.count(old)!=1:raise ValueError('S1 tracker anchor changed')
   text=text.replace(old,'report_to="none"').replace('#     "trackio",\n','')
-  text=text.replace('import argparse\n','import argparse\nfrom nstack_publish_scope import publish_if_authorized\n',1)
+  text=text.replace('import argparse\n','import argparse\nfrom stackplus_publish_scope import publish_if_authorized\n',1)
   ast.parse(text);p.write_text(text)
  # The existing mining flag identifies only the destination, not the complete publication scope.
  p=scripts/'mine_hard_negatives.py';text=p.read_text()

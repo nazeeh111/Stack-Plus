@@ -144,8 +144,8 @@ class ReaRecipe(unittest.TestCase):
 
     def test_native_export_acceptance_requires_table_facts_and_hash(self):
         def document(format, positive):
-            row = ({'name': 'nstack_answer', 'value': '0x1020', 'binding': 'global', 'type': 'function'} if format == 'elf' else
-                   {'name': 'nstack_answer', 'address': '0x180002000', 'ordinal': 1, 'forwarder': None})
+            row = ({'name': 'stackplus_answer', 'value': '0x1020', 'binding': 'global', 'type': 'function'} if format == 'elf' else
+                   {'name': 'stackplus_answer', 'address': '0x180002000', 'ordinal': 1, 'forwarder': None})
             return {'operation': 'inspect_native_exports', 'normalized_result': {'format': format,
                     'artifact': {'sha256': 'a' * 64}, 'coverage': {'status': 'complete', 'exports': int(positive)},
                     'issues': [], 'exports': [row] if positive else []}}
@@ -155,8 +155,8 @@ class ReaRecipe(unittest.TestCase):
                 m.assert_native_fixture(doc, format, 'a' * 64, positive)
                 with self.assertRaises(ValueError): m.assert_native_fixture(doc, format, 'b' * 64, positive)
             doc = document(format, True)
-            doc['normalized_result']['exports'][0]['name'] = 'nstack_absent'
-            doc['parameters'] = {'query': 'nstack_answer'}
+            doc['normalized_result']['exports'][0]['name'] = 'stackplus_absent'
+            doc['parameters'] = {'query': 'stackplus_answer'}
             with self.assertRaises(ValueError): m.assert_native_fixture(doc, format, 'a' * 64, True)
 
     def test_native_fixture_negative_retains_name_bytes_but_changes_table(self):
@@ -167,8 +167,8 @@ class ReaRecipe(unittest.TestCase):
             self.assertEqual(len(positive), len(negative))
             self.assertNotEqual(positive, negative)
             for raw in (positive, negative):
-                self.assertIn(b'nstack_answer\0', raw)
-                self.assertIn(b'nstack_absent\0', raw)
+                self.assertIn(b'stackplus_answer\0', raw)
+                self.assertIn(b'stackplus_absent\0', raw)
 
     def test_native_lane_accepts_regular_file_and_refuses_directory(self):
         with tempfile.TemporaryDirectory() as temporary:

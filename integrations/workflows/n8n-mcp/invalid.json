@@ -1,6 +1,6 @@
 {
-  "id": "NstackInvalid01",
-  "name": "nstack synthetic invalid node",
+  "id": "stackplusInvalid01",
+  "name": "Stack+ synthetic invalid node",
   "active": false,
   "nodes": [
     {
@@ -18,7 +18,7 @@
       "parameters": {},
       "id": "unsupported",
       "name": "Unsupported",
-      "type": "n8n-nodes-base.nstackDeliberatelyMissing",
+      "type": "n8n-nodes-base.stackplusDeliberatelyMissing",
       "typeVersion": 1,
       "position": [
         200,

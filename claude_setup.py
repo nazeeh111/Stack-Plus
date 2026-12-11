@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install host-specific Claude Code skill entries from verified nstack bundles."""
+"""Install host-specific Claude Code skill entries from verified Stack+ bundles."""
 from __future__ import annotations
 import argparse
 import hashlib
@@ -41,7 +41,7 @@ ADDONS = {
 }
 # Preserve methods, not automatic permission grants, model changes or hooks.
 DROP = {'allowed-tools', 'model', 'hooks', 'context', 'agent', 'shell'}
-BEGIN, END = '<!-- nstack:start -->', '<!-- nstack:end -->'
+BEGIN, END = profile_install.BEGIN, profile_install.END
 
 
 def digest(data):
@@ -207,7 +207,7 @@ def claude_directory(home, override=None):
 def block(state, vault, claude_home):
     knowledge = native.knowledge_guidance(vault) + '\n\n' + native.KNOWLEDGE_ROUTINE
     return f'''{BEGIN}
-## nstack for Claude Code
+## Stack+ for Claude Code
 
 Skills are installed as individual links in {claude_home / 'skills'}. Start adaptive session routing with /01; it remains explicit. Consider relevant skills by their methods and the current bottleneck. Preserve native manual-only invocation boundaries. If metadata is insufficient, inspect the current skill files and {state / 'claude-skill-index.json'}.
 
@@ -220,14 +220,11 @@ Installed specialist runtimes, when separately commissioned, are recorded in {st
 
 
 def instruction_block(text):
-    if text.count(BEGIN) != text.count(END) or text.count(BEGIN) > 1:
-        raise ValueError('Ambiguous nstack CLAUDE.md block')
-    if BEGIN not in text:
+    # Check the original bytes against the recorded profile before updating.
+    begin, end = profile_install.instruction_markers(text)
+    if begin not in text:
         return None
-    start, end = text.index(BEGIN), text.index(END) + len(END)
-    if end < start:
-        raise ValueError('Reversed nstack CLAUDE.md markers')
-    return text[start:end]
+    return text[text.index(begin):text.index(end) + len(end)]
 
 
 def plan(home, state, release, index, vault, claude_home=None):
@@ -273,7 +270,7 @@ def plan(home, state, release, index, vault, claude_home=None):
     text = agents.read_text() if agents.exists() else ''
     existing = instruction_block(text)
     if (old and existing != old.get('block')) or (not old and existing is not None):
-        raise ValueError('Unowned or changed nstack CLAUDE.md block; preserved')
+        raise ValueError('Unowned or changed Stack+ CLAUDE.md block; preserved')
     generated = block(state, vault, claude_home)
     content = text.replace(existing, generated, 1) if existing is not None else text + ('\n\n' if text else '') + generated + '\n'
     new_profile = {'home': str(home), 'claude_home': str(claude_home), 'release': str(release), 'links': links, 'block': generated}
@@ -291,9 +288,9 @@ def apply(args):
     home, state = Path(args.home).expanduser().resolve(), Path(args.state).expanduser().resolve()
     claude_home = claude_directory(home, getattr(args, 'claude_home', None))
     if any(state.is_relative_to(root.resolve()) for root in (home / '.claude', claude_home)):
-        raise ValueError('Private nstack state must remain outside Claude discovery/configuration')
+        raise ValueError('Private Stack+ state must remain outside Claude discovery/configuration')
     state.mkdir(parents=True, exist_ok=True, mode=0o700)
-    native.nstack.STATE = state
+    native.stackplus.STATE = state
     chosen, addons = selected(args)
     release, index = prepare(state, chosen, addons)
     files, links, retired, before = plan(home, state, release, index, args.vault, claude_home)
@@ -319,7 +316,7 @@ def apply(args):
                 same(path, old)
         pointer, helper = state / 'rollback.sh', run / 'rollback-claude.sh'
         if pointer.exists() and not pointer.is_symlink():
-            raise ValueError('Unowned nstack rollback command; preserved')
+            raise ValueError('Unowned Stack+ rollback command; preserved')
         previous = str(pointer.resolve(strict=True)) if pointer.is_symlink() else None
         if previous and not Path(previous).is_relative_to(state / 'runs'):
             raise ValueError('Unowned rollback parent; preserved')
@@ -382,7 +379,7 @@ def main():
     install = sub.add_parser('install')
     install.add_argument('--home', default=str(Path.home()))
     install.add_argument('--claude-home', help='Claude configuration directory; defaults to CLAUDE_CONFIG_DIR for the current user, otherwise HOME/.claude')
-    install.add_argument('--state', default=str(native.nstack.STATE))
+    install.add_argument('--state', default=str(native.stackplus.STATE))
     install.add_argument('--only', action='append', help='Exact canonical or legacy base-skill name; otherwise include the full reviewed base')
     install.add_argument('--vault', help='Existing explicitly authorized vault; does not change Claude file permissions')
     for flag in [*ADDONS, 'academic-research', 'ecc']:

@@ -53,7 +53,7 @@ def verify(run, archived=False, current_input=None):
     m,b=np.polyfit(t[used],db[used],1)
     assert abs(-60/m-f['rt60_seconds'])<1e-10
     assert abs(b-f['intercept_db'])<1e-9
-    ref=json.loads((run/'nstack-rt60.json').read_text())
+    ref=json.loads((run/'stackplus-rt60.json').read_text())
     assert ref['input_sha256']==sha(run/'input.wav')==manifest['input_sha256']
     assert abs(ref['rt60_seconds']-f['rt60_seconds'])<1e-9
     figure=json.loads((run/'figure-inputs.json').read_text())

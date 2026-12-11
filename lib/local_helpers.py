@@ -25,7 +25,7 @@ def commission(n,id,op,r,folder):
    stage.rename(prefix);prefix.chmod(0o555)
   saved={'id':id,'operation':op,'adapter':'stdlib-helper','prefix':str(prefix),'revision':r['revision'],'recipe_sha256':n.sha((folder/'recipe.json').read_bytes()),'files':files,'state':'narrow closure ready; actual helper check required'};n.dump(receipt,saved);return saved
 def module(path):
- sys.dont_write_bytecode=True;m=types.ModuleType('nstack_selected_helper');m.__file__=str(path)
+ sys.dont_write_bytecode=True;m=types.ModuleType('stackplus_selected_helper');m.__file__=str(path)
  # No cached bytecode or source directory injection. P355's only local import
  # is its separately locked page decoder.
  if path.name=='posting_guard.py':

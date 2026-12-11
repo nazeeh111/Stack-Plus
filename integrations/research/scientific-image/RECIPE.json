@@ -1,8 +1,8 @@
 {
   "files": {
-    "PINS.json": "8eea7f80dae5e9f5f6dfba256c6124c857f9488833a4cc8bb46afcddff12d49e",
+    "PINS.json": "0f805e5777cba93c4bfde22a8c9379d2e31b74a22fed5d56ca98035339f2d70e",
     "README.md": "6e982a696d35807873ebb76887ee0a20255adef320dd3e3cd9a18e1fa085a5e9",
-    "context/Dockerfile": "d5b72f2d7bf481992eb6d5d6bfd28b0727be412b670cc9708c1081feae64a520",
+    "context/Dockerfile": "337fc40a61cc4f18c25996f5603a2fc692c8ec3563b939be9da0794a0dda2569",
     "context/bootstrap.lock": "83f111e093bad00e18d8ee645a55359e4a3b9ea26a1b2d8b91776712a0db30fb",
     "context/notices/ANTLR-NOTICE-PROVENANCE.json": "812b4856c33223586c2a5738548d3a6b707d038e5b55c89c9f232f112ba9df4c",
     "context/notices/BASE-NOTICE-PROVENANCE.json": "95ba90d73c95823396cc4180148b32a477ee5c45278f79aa8d1c513935b0cd1e",
@@ -284,7 +284,7 @@
     "fixtures/paper/paper.tex": "a2c791e13e851d969af6177430eee4106cfab86c5454e08c416eeab765317e98",
     "fixtures/paper/references.bib": "4703631b012b644ced627f7d1b9b88b58392e6188419a7bc29774a779650971e",
     "fixtures/python-expected.json": "ee1d9627aaae6af90372199f84ac2e69f676f9b20faffb23f97c6e394dccf945",
-    "manifests/context.json": "60ee274131dd78d1b2e1909d071f591a302ce06afa7c8259cef34aeee17f76cf",
+    "manifests/context.json": "49e6827b7dac4f7110b3104f2ddb7c9cb6ca074ff7317f465de2a61c16f5bcfd",
     "manifests/debian.json": "f18804a34191139fd247a6f4bc30ef53e8064cbec2864aa18c23659333c5f744",
     "manifests/executor.json": "74bd7e8ed772fcd62a8a746e4ef21bfbd6b495a434d1b55840d984d4eb425d0f",
     "manifests/inputs.json": "a5b34d5bd429cb28aae42a9f554644b5c79d05bf1314fa1e4e3f59db60507c9b",
@@ -292,7 +292,7 @@
     "manifests/source-builds.json": "4af72c189a2d7091c018ea8f731caaa29a820f772209171852d220fd604caaab",
     "manifests/source-support.json": "3feb78c993de4daa7b54827453d0cba2aa3fdd4d645b0493ae1f3d94acd11f07",
     "manifests/wheels.json": "0ba79453cc4970cf875b756289427bcbfb385f900c8938e89136afe346dc4db3",
-    "runtime.py": "697e01e7ae0cee1aed174cea59656a552cf1db49a8e5e910c9905f3c263ad1c2",
+    "runtime.py": "e708788033d54b78bb369411d657bab92758d63e22762a62dd7e7587350579bb",
     "source/LICENSE": "420f6e94d4266a7628735be654b7a99ead74976feb9e99f50bd834d92d03b6e5",
     "source/pyproject.toml": "aeb28e012389da420af67940dc289db39d978416590f68cf825c9fedaedd1225",
     "source/uv.lock": "6fbaa72e26ca4fd408b9e0f8308b4e09d268bc7f7d6e3231ec20866518be008c"

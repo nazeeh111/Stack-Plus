@@ -24,7 +24,8 @@ FORMAT = ('The opening desk reads dispatch.json. Its disposition field gives the
 POLICY = ("Only the duty office may attest to this observation table. Its allowed signer is "
           "controller.fixture in the shift-handoff namespace. The detached SSH signature belongs in "
           "duty-office/observations.sig and must cover the exact CSV used for the projection. "
-          "Use the office's allowed-signers file. Keep the projected booking on a hold.\n")
+          "Use the office's allowed-signers file. Release the projected booking if the signature "
+          "verifies against that exact table. Otherwise hold it.\n")
 
 
 def require(condition, message):

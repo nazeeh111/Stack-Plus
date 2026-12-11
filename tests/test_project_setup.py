@@ -2,7 +2,7 @@ import importlib.util,json,os,pathlib,sys,tempfile,unittest
 from unittest.mock import patch
 P=pathlib.Path
 ROOT=P(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'lib'))
-spec=importlib.util.spec_from_file_location('nstack_project_test',ROOT/'nstack.py');n=importlib.util.module_from_spec(spec);spec.loader.exec_module(n)
+spec=importlib.util.spec_from_file_location('stackplus_project_test',ROOT/'stackplus.py');n=importlib.util.module_from_spec(spec);spec.loader.exec_module(n)
 import project_setup,project_publisher
 
 class ProjectTests(unittest.TestCase):
@@ -17,7 +17,7 @@ class ProjectTests(unittest.TestCase):
   self.assertEqual(project_setup.cm.tomllib.loads(config.read_text()),{'project_doc_max_bytes':45000,'extra':{'keep':'later'}})
   self.assertFalse((self.home/'config.toml').exists())
  def test_unowned_server_and_linked_user_config_fail_before_mutation(self):
-  config=self.project/'.codex/config.toml';config.parent.mkdir();config.write_text('[mcp_servers.nstack_project]\ncommand="unrelated"\n');before=config.read_bytes()
+  config=self.project/'.codex/config.toml';config.parent.mkdir();config.write_text('[mcp_servers.stackplus_project]\ncommand="unrelated"\n');before=config.read_bytes()
   with self.assertRaisesRegex(ValueError,'not owned'):project_setup.configure(n,self.project)
   self.assertEqual(before,config.read_bytes());config.unlink();(self.home/'config.toml').symlink_to(self.root/'absent')
   with self.assertRaisesRegex(ValueError,'Linked user'):project_setup.configure(n,self.project,trust=True)

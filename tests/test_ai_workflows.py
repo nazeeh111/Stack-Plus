@@ -17,7 +17,7 @@ spec.loader.exec_module(m)
 
 
 def inspection():
-    return {'Image': 'sha256:fixture', 'Config': {'Labels': {'org.nstack.owner': 'ai-workflows', 'org.nstack.fingerprint': 'fixture'},
+    return {'Image': 'sha256:fixture', 'Config': {'Labels': {'org.stackplus.owner': 'ai-workflows', 'org.stackplus.fingerprint': 'fixture'},
             'Env': ['LANGSMITH_TRACING=false', 'LANGCHAIN_TRACING_V2=false']},
             'HostConfig': {'NetworkMode': 'none', 'ReadonlyRootfs': True, 'Privileged': False,
                 'PortBindings': {}, 'RestartPolicy': {'Name': 'no'}, 'Memory': 1073741824,
@@ -73,7 +73,7 @@ class AiWorkflows(unittest.TestCase):
         bad = copy.deepcopy(good); bad['Config']['Env'][0] = 'LANGSMITH_TRACING=true'; bads.append(bad)
         bad = copy.deepcopy(good); bad['Config']['Env'].append('OPENAI_API_KEY=synthetic-fixture'); bads.append(bad)
         bad = copy.deepcopy(good); bad['Image'] = 'sha256:wrong'; bads.append(bad)
-        bad = copy.deepcopy(good); bad['Config']['Labels']['org.nstack.owner'] = 'other'; bads.append(bad)
+        bad = copy.deepcopy(good); bad['Config']['Labels']['org.stackplus.owner'] = 'other'; bads.append(bad)
         for bad in bads:
             with self.assertRaises(ValueError):
                 m.validate_container(bad, Path('/fixture/work'), Path('/fixture/project'), 'fixture', 'sha256:fixture')

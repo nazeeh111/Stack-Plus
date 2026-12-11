@@ -317,7 +317,7 @@ class CurrentSkillDiscoveryTests(unittest.TestCase):
             project = base / 'project'; project.mkdir(); (project / '.git').mkdir()
             root = project / '.opencode/skills'; self.skill(root, 'later', 'Correlate beacon logs')
             nested = project / 'src'; nested.mkdir()
-            env = {**os.environ, 'HOME': str(home), 'NSTACK_STATE': str(state)}
+            env = {**os.environ, 'HOME': str(home), 'STACKPLUS_STATE': str(state)}
             def run(*args):
                 return json.loads(subprocess.check_output([sys.executable, str(SCRIPT), *args, 'beacon'], cwd=nested, env=env, text=True))
             self.assertEqual(run('--state', str(state))['matches'], [])

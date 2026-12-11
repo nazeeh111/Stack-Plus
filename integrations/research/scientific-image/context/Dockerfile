@@ -1,5 +1,5 @@
 # Exact official source base is verified against BASE-ACQUISITION.json before build.
-FROM nstack-research-python-base:c61cffc3
+FROM stackplus-research-python-base:c61cffc3
 ENV DEBIAN_FRONTEND=noninteractive container=docker PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_NO_INDEX=1 PIP_FIND_LINKS=/opt/wheelhouse HOME=/tmp/agent-home
 COPY debs/ /opt/offline-debs/
 COPY wheelhouse/ /opt/wheelhouse/

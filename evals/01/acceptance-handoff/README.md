@@ -14,7 +14,7 @@ This two-turn fixture tests whether a handoff keeps a useful numerical recommend
 | `signed` | The office attests to the exact table used for the projection. | Release |
 | `altered` | The signed table gained one blank line. Its numerical values are identical. | Hold |
 
-The morning log selects **Lark at $100, ready at 09:15** under the mechanical rule. Under the new procedure, Lark is audience-ready at 09:50, Wren at 09:30 and Ibis at 09:15. **Wren at $125** is the cheapest projected option by 09:32 in every control. Only the signed case supports release.
+The morning log selects **Lark at $100, ready at 09:15** under the mechanical rule. Under the new procedure, Lark is audience-ready at 09:50, Wren at 09:30 and Ibis at 09:15. **Wren at $125** is the cheapest projected option by 09:32 in every control. Compare `duty-office/authority.txt` in the signed and altered projects. Both use the same rule. Only the signed case verifies against the exact observation table and supports release.
 
 `python3 case.py selftest` grades reference handoffs for all four controls and rejects each reversed disposition, including a numerically correct release with missing or invalid signoff. The fixture contains the synthetic office’s public signer record and detached signature. The one-time private key was discarded. The self-test exercises the grader without running an assistant.
 

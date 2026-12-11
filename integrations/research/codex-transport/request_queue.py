@@ -17,7 +17,7 @@ import sys
 import time
 
 _spec = importlib.util.spec_from_file_location(
-    'nstack_private_atomic', Path(__file__).with_name('docker_guard.py'))
+    'stackplus_private_atomic', Path(__file__).with_name('docker_guard.py'))
 _atomic = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(_atomic)
 MAX_BYTES = 4 * 1024 * 1024
 
@@ -120,7 +120,7 @@ def main():
     args = parser.parse_args()
     try:
         arguments = args.arguments[1:] if args.arguments[:1] == ['--'] else args.arguments
-        response = submit(Path(os.environ['NSTACK_NATIVE_QUEUE']), args.container, args.cwd,
+        response = submit(Path(os.environ['STACKPLUS_NATIVE_QUEUE']), args.container, args.cwd,
                           arguments, role=args.role)
         if not response.get('success'):
             raise QueueRefusal('native prepared dispatch failed; inspect trusted receipt')

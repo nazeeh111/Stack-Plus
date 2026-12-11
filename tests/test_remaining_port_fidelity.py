@@ -14,14 +14,14 @@ class RemainingPorts(unittest.TestCase):
  def setUpClass(cls):
   cls.sources={}
   for key,(repo,pin) in PINS.items():
-   source=P(os.environ.get('NSTACK_'+key.upper()+'_SOURCE',P.home()/'Library/Application Support/nstack/sources'/repo.replace('/','--')/pin))
-   if not (source/'.nstack-source.json').is_file():raise unittest.SkipTest('Exact offline cache unavailable: '+repo)
-   receipt=json.loads((source/'.nstack-source.json').read_text());assert (receipt['repository'],receipt['revision'])==(repo,pin)
+   source=P(os.environ.get('STACKPLUS_'+key.upper()+'_SOURCE',P.home()/'Library/Application Support/stackplus/sources'/repo.replace('/','--')/pin))
+   if not (source/'.stackplus-source.json').is_file():raise unittest.SkipTest('Exact offline cache unavailable: '+repo)
+   receipt=json.loads((source/'.stackplus-source.json').read_text());assert (receipt['repository'],receipt['revision'])==(repo,pin)
    for rel,digest in receipt['files'].items():
     assert hashlib.sha256((source/rel).read_bytes()).hexdigest()==digest,(repo,rel)
    cls.sources[key]=source
  def leaf(self,key,name,transform):
-  temp=tempfile.TemporaryDirectory(prefix='nstack-method-preservation-',dir='/private/tmp');self.addCleanup(temp.cleanup)
+  temp=tempfile.TemporaryDirectory(prefix='stackplus-method-preservation-',dir='/private/tmp');self.addCleanup(temp.cleanup)
   source=self.sources[key];out=P(temp.name)/name;shutil.copytree(source/'skills'/name,out)
   original=(out/'SKILL.md').read_text();transform(source,out);return out,original
  def check_role_sources(self,key,out):
@@ -69,7 +69,7 @@ class RemainingPorts(unittest.TestCase):
     self.assertEqual(result['components'],['R1','R2'])
    if name.endswith('feedback_network'):
     result=f(det,{'expected':2.5,'vout_sim':2.5,'error_pct':0});self.assertEqual(result['regulator'],'U1');self.assertEqual(result['regulator_info']['topology'],'buck')
-  self.assertNotIn('nstack_accepted_circuit_model',text)
+  self.assertNotIn('stackplus_accepted_circuit_model',text)
   # The real upstream generators produce this supported expectation field.
   # Generate netlist text only; never launch a simulator or hardware driver.
   program='''import json,sys

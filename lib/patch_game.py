@@ -150,7 +150,7 @@ Use the applicable retained review checklist and report the actual result with r
  return '## Native role method\n\nThis is retained expertise, not a registered agent, memory hook or model/tool grant. Read the relevant responsibilities and craft/technical method below; use direct work or supported bounded native review within the owning task. Other department names describe responsibility boundaries, not installed dispatch targets.\n\n'+text
 
 def materialize(source,out,s,c):
- source,out=P(source),P(out);receipt=json.loads((source/'.nstack-source.json').read_text())
+ source,out=P(source),P(out);receipt=json.loads((source/'.stackplus-source.json').read_text())
  if receipt.get('repository')!=REPOSITORY or receipt.get('revision')!=REVISION or s['revision']!=REVISION:raise ValueError('Wrong pinned game source')
  entry=s['source_path'];name=P(entry).parent.name
  if name not in ('art-bible','asset-spec','playtest-report'):raise ValueError('Unreviewed game skill')

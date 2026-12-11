@@ -4,7 +4,7 @@
   "revision": "138beceb728b998003059981892ad09e04f154b1",
   "upstream_compose_sha256": "317f01c52486c5219fb194d8e15c76d1ed2d78a4a83fd17547949432228b2918",
   "source": "https://github.com/langfuse/langfuse/blob/138beceb728b998003059981892ad09e04f154b1/docker-compose.yml",
-  "derived_compose_sha256": "0613925f2608f3b8a65173bd24d0dab1fdbdefbfe3e413623e7bec9c908cfc6a",
+  "derived_compose_sha256": "78f00b8ec0a7e68e17bf969702e13a8806a466f4f694e1df437c689c4fe4c426",
   "images": {
     "langfuse/langfuse": "docker.io/langfuse/langfuse@sha256:037188385ac6612d3494319fa060052da407b235502874c7ea79ade583c29002",
     "langfuse/langfuse-worker": "docker.io/langfuse/langfuse-worker@sha256:175a32200b9908b283104e67b84d080381e841daa8ee6692f5bb26538df1a59e",
@@ -20,7 +20,7 @@
     "Internal network; no external integrations or provider connections",
     "No default secrets; required private-development environment values",
     "Telemetry/Halo/onboarding/gateway disabled",
-    "Restart no; bounded rotated logs; explicitly prepared private bind data under NSTACK_STATE, unique Compose project, no auto-created host directories"
+    "Restart no; bounded rotated logs; explicitly prepared private bind data under STACKPLUS_STATE, unique Compose project, no auto-created host directories"
   ],
   "state": "prepared only; no full-stack startup/health/auth/trace/restore/resource acceptance; current8GiB Docker VM below official sizing guidance",
   "license": "MIT core with separately licensed EE directories; third-party component licenses remain independent",

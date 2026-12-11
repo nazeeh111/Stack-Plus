@@ -13,9 +13,9 @@
     "--help"
   ],
   "prerequisites": "OSV CLI, network advisory database or approved offline DB; no API key for OSV.dev.",
-  "acquire": "nstack commission L023 cli",
+  "acquire": "stackplus commission L023 cli",
   "lock_resolution": "Build the exact inspected source package with private digest-locked Go1.27.3, -mod=readonly, CGO_ENABLED=0 and no automatic toolchain update; preserve go.mod/go.sum and executable/module metadata hashes. No API, account, advisory DB or container is provisioned by a source build.",
-  "invoke": "nstack run L023 cli -- EXPLICIT_ARGUMENTS",
-  "check": "nstack check L023 cli (local command health only); complete the per-ID acceptance checks before relying on task output.",
-  "deactivate": "Each bounded command exits. Shut down only a task-owned stdio process/server if explicitly started; reconcile any effects first. nstack remove-runtime L023 cli retains the entire owned runtime under private recovery."
+  "invoke": "stackplus run L023 cli -- EXPLICIT_ARGUMENTS",
+  "check": "stackplus check L023 cli (local command health only); complete the per-ID acceptance checks before relying on task output.",
+  "deactivate": "Each bounded command exits. Shut down only a task-owned stdio process/server if explicitly started; reconcile any effects first. stackplus remove-runtime L023 cli retains the entire owned runtime under private recovery."
 }

@@ -5,7 +5,7 @@ P=pathlib.Path
 def root(project):
  project=P(project).resolve(strict=True)
  if not P.cwd().resolve().is_relative_to(project):raise ValueError('Knowledge retrieval requires the current project scope')
- p=project/'.nstack'
+ p=project/'.stackplus'
  if p.resolve()!=p or (p/'knowledge').resolve()!=p/'knowledge':raise ValueError('Linked knowledge store')
  return project,p
 

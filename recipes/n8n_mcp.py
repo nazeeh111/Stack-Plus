@@ -21,8 +21,8 @@ IMAGE = 'ghcr.io/czlonkowski/n8n-mcp:2.101.0@sha256:0803ecd2a9df1863f805d4ceca84
 IMAGE_REVISION = '86b993e70008c4987902a235271e11bc03ef3f84'
 ASSETS = Path(__file__).resolve().parents[1] / 'integrations/workflows/n8n-mcp'
 ASSET_NAMES = ('SOURCE.json', 'LICENSE.n8n-mcp', 'fixture.json', 'miswired.json', 'invalid.json')
-STATE = Path(os.environ.get('NSTACK_STATE', Path.home() / 'Library/Application Support/nstack'))
-LABEL = 'io.nstack.n8n-mcp-owner'
+STATE = Path(os.environ.get('STACKPLUS_STATE', Path.home() / 'Library/Application Support/stackplus'))
+LABEL = 'io.stackplus.n8n-mcp-owner'
 
 
 def digest(data):
@@ -43,7 +43,7 @@ def write(path, value):
 def prepare(state=STATE):
     state = safe(state)
     root = safe(state / 'native-tools/workflows/n8n-mcp' / VERSION)
-    receipt = {'kind': 'nstack-n8n-mcp-docs-v1', 'version': VERSION, 'image': IMAGE,
+    receipt = {'kind': 'stackplus-n8n-mcp-docs-v1', 'version': VERSION, 'image': IMAGE,
                'owner': digest(str(state).encode())[:16],
                'assets': {n: digest((ASSETS / n).read_bytes()) for n in ASSET_NAMES}}
     if root.exists():
@@ -64,7 +64,7 @@ def prepare(state=STATE):
 def verify(root):
     root = safe(root)
     receipt = json.loads(safe(root / 'OWNERSHIP.json').read_text())
-    if receipt.get('kind') != 'nstack-n8n-mcp-docs-v1' or receipt.get('image') != IMAGE:
+    if receipt.get('kind') != 'stackplus-n8n-mcp-docs-v1' or receipt.get('image') != IMAGE:
         raise ValueError('Unowned runtime preserved')
     for n, expected in receipt['assets'].items():
         if Path(n).name != n or digest(safe(root / n).read_bytes()) != expected:
@@ -147,7 +147,7 @@ class Client:
     """Minimal JSON-RPC transport only; tool contents stay upstream-owned."""
     def __init__(self, root):
         self.root = root
-        self.name = 'nstack-n8nmcp-' + verify(root)['owner'] + '-' + uuid.uuid4().hex[:12]
+        self.name = 'stackplus-n8nmcp-' + verify(root)['owner'] + '-' + uuid.uuid4().hex[:12]
         self.proc = subprocess.Popen([docker_binary(), *launch_args(root, self.name)],
                                      env=environment(root), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                      stderr=subprocess.PIPE, bufsize=0)
@@ -197,7 +197,7 @@ class Client:
         self.proc.stdin.flush()
 
     def initialize(self):
-        response = self.request('initialize', {'protocolVersion': '2024-11-05', 'capabilities': {}, 'clientInfo': {'name': 'nstack-offline-check', 'version': '1'}})
+        response = self.request('initialize', {'protocolVersion': '2024-11-05', 'capabilities': {}, 'clientInfo': {'name': 'stackplus-offline-check', 'version': '1'}})
         # Empty tools capability objects are valid; key presence matters.
         if 'error' in response or 'tools' not in response.get('result', {}).get('capabilities', {}):
             raise ValueError('MCP initialization did not advertise tools')
@@ -278,7 +278,7 @@ def check(root):
 
 def serve(root):
     image_info(root)
-    name = 'nstack-n8nmcp-' + verify(root)['owner'] + '-' + uuid.uuid4().hex[:12]
+    name = 'stackplus-n8nmcp-' + verify(root)['owner'] + '-' + uuid.uuid4().hex[:12]
     proc = subprocess.Popen([docker_binary(), *launch_args(root, name)], env=environment(root),
                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0)
     def interrupted(_signum, _frame):

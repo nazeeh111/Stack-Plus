@@ -1,6 +1,6 @@
 """Audit absolute local runtime paths. Optionally propose receipt-backed replacements.
 
-Run from the nstack source with python3 -m lib.runtime_paths --help.
+Run from the Stack+ source with python3 -m lib.runtime_paths --help.
 Reports filesystem observations only. This module never launches a runtime or
 writes an index. Historical checks, access restrictions and notes stay intact.
 """
@@ -201,7 +201,7 @@ def audit(state, *, release_id=None, reference=None, reference_sha256=None, sele
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--state', required=True, type=Path)
-    parser.add_argument('--release-id', help='An installed nstack code release to compare')
+    parser.add_argument('--release-id', help='An installed Stack+ code release to compare')
     parser.add_argument('--reference', type=Path, help='Independently retained original runtime index')
     parser.add_argument('--reference-sha256', help='Digest from its commissioning or recovery receipt')
     parser.add_argument('--select', action='append', default=[],

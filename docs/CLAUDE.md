@@ -80,7 +80,7 @@ The install result reports the exact run and recovery helper. To undo its last
 profile change and continue the recorded recovery chain:
 
 ```sh
-"$HOME/Library/Application Support/nstack/rollback.sh"
+"$HOME/Library/Application Support/stackplus/rollback.sh"
 ```
 
 To undo only a named Claude installation run:

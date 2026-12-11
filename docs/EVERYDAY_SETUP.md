@@ -220,7 +220,7 @@ not claimed tested. Existing explicit retained plugin choices are preserved.
 The stable rollback is:
 
 ```sh
-"$HOME/Library/Application Support/nstack/rollback.sh"
+"$HOME/Library/Application Support/stackplus/rollback.sh"
 ```
 
 It restores journaled profile changes and chains previous owned recovery helpers.

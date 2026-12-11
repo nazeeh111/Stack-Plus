@@ -186,9 +186,9 @@ HOST_INVOCATIONS = {
 PORT_RECEIPT = 'EXPOSURE-PORT.json'
 ORIGINALS = 'EXPOSURE-ORIGINALS'
 HOST_NOTES = {'unslop': {'README.md': (
-    '> nstack profile: the host invocation examples below use `{exposed}`. '
+    '> Stack+ profile: the host invocation examples below use `{exposed}`. '
     'The unchanged upstream source/install paths install the upstream name, '
-    'rather than this nstack exposure.\n\n'
+    'rather than this Stack+ exposure.\n\n'
 )}}
 DESCRIPTIONS = {
     'remotion-multimedia': {

@@ -15,11 +15,11 @@
     "npm",
     "native target-compatible binaries"
   ],
-  "acquire": "nstack commission P061 test",
-  "invoke": "nstack run P061 test -- ARGS",
-  "verify": "nstack check P061 test",
+  "acquire": "stackplus commission P061 test",
+  "invoke": "stackplus run P061 test -- ARGS",
+  "verify": "stackplus check P061 test",
   "deactivate": "Each CLI invocation exits and starts no persistent service; project test servers must be shut down by the test owner. The locked runtime stays dormant in private state.",
-  "remove": "nstack remove-runtime P061 test",
+  "remove": "stackplus remove-runtime P061 test",
   "lock_resolution": "Exact top-level artifact integrity verified from the official npm registry. Resolve transitive/platform dependencies once at commissioning, save package-lock.json, and never auto-update an existing lock.",
   "compatibility_basis": "Reviewed source is1.66.0-next;1.65.0 is the explicitly resolved prior stable target. Only demonstrated target flows are accepted; no claim that later source-only features were tested."
 }

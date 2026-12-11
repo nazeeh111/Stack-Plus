@@ -26,7 +26,7 @@ def commission(n,id,op,r,folder):
  prefix=n.STATE/'runtimes'/id/op;prefix.mkdir(parents=True,exist_ok=True);receiptfile=n.STATE/'locks'/f'{id}-{op}.json';runenv=env(n.STATE)
  with n.lock(n.STATE/'runtime-writers'/f'{id}-{op}.lock'):
   if receiptfile.exists():return locked(n,id,op,r,folder)
-  package={'name':f'nstack-{id.lower()}-{op}','version':'0.0.0','private':True,'dependencies':{r['package']:r['version']}}
+  package={'name':f'stackplus-{id.lower()}-{op}','version':'0.0.0','private':True,'dependencies':{r['package']:r['version']}}
   file=prefix/'package.json'
   if file.exists() and n.load(file)!=package:raise ValueError('Unexpected runtime package configuration')
   n.dump(file,package);lock=prefix/'package-lock.json';published=folder/'package-lock.json'

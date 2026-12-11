@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 304" width="1080" height="304" role="img" aria-labelledby="title desc">
+  <title id="title">Stack+ · Opening desk</title>
+  <desc id="desc">Under the revised rule Wren is ready at 09:30. Lark reaches the desk at 09:50, beyond the 09:32 cutoff.</desc>
+  <defs>
+    <pattern id="rule" width="11" height="17" patternUnits="userSpaceOnUse">
+      <path d="M0 0v12" stroke="#919dcc" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <path fill="#121d43" d="M0 0h1080v304H0z"/>
+  <path fill="#203bc1" d="M0 0h382v304H0z"/>
+  <g font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="17" fill="#fff7df">
+    <text x="37" y="48" letter-spacing="3">01 / OPENING DESK</text>
+    <text x="30" y="176" font-family="Georgia, 'Times New Roman', serif" font-weight="bold" font-size="98" letter-spacing="-6">Stack<tspan dx="5" fill="#ff7655">+</tspan></text>
+    <text x="38" y="249" font-family="Helvetica, Arial, sans-serif" font-size="27">Change the plan.</text>
+    <text x="38" y="281" font-family="Helvetica, Arial, sans-serif" font-size="27">Keep the work.</text>
+    <path d="M416 251h620v13H416z" fill="url(#rule)"/>
+    <path d="M416 248h620" stroke="#919dcc"/>
+    <path d="M759 59v204" stroke="#ff7655" stroke-dasharray="5 6" stroke-width="2"/>
+    <rect x="675" y="16" width="165" height="38" fill="#ff7655" rx="2"/>
+    <text x="759" y="42" text-anchor="middle" fill="#121d43" font-weight="bold" font-size="18">09:32 CUTOFF</text>
+    <path d="M447 199h568" stroke="#7e8ab0" stroke-width="11"/>
+    <path d="M447 199h42c72 0 70-91 150-91h92" fill="none" stroke="#fff7df" stroke-width="11"/>
+    <circle cx="447" cy="199" r="15" fill="#fff7df"/>
+    <circle cx="731" cy="108" r="14" stroke="#fff7df" stroke-width="8" fill="#121d43"/>
+    <path d="M1003 187l24 24m0-24-24 24" stroke="#ff7655" stroke-width="9"/>
+    <text x="560" y="83" font-size="25" font-weight="bold">WREN  $125</text>
+    <text x="729" y="153" text-anchor="end" font-size="25">09:30</text>
+    <text x="852" y="175" font-size="25" fill="#c2cbe9">LARK  $100</text>
+    <text x="1017" y="236" text-anchor="end" font-size="25" fill="#c2cbe9">09:50</text>
+    <text x="447" y="286" text-anchor="middle">09:10</text>
+    <text x="589" y="286" text-anchor="middle">09:20</text>
+  </g>
+</svg>

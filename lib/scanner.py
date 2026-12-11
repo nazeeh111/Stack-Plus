@@ -14,7 +14,7 @@ def validate(n,target,report):
  if any(part in ('.aws','.ssh','.gnupg','.azure','.kube','Keychains') for part in target.parts):raise ValueError('Credential stores are outside this operation')
  if report.exists() or report.is_symlink():raise ValueError('Existing report retained; choose a new explicit path')
  if report.parent.resolve()!=report.parent:raise ValueError('Linked report parent')
- if not report.is_relative_to(n.STATE/'checks'):raise ValueError('Keep audit reports in private nstack checks, outside worker-writable source')
+ if not report.is_relative_to(n.STATE/'checks'):raise ValueError('Keep audit reports in private Stack+ checks, outside worker-writable source')
  if target.is_dir() and report.is_relative_to(target):raise ValueError('Keep the private report outside the scanned tree')
  if not target.is_file() and not target.is_dir():raise ValueError('Ordinary file or directory input required')
  def incomplete(error):raise ValueError('Source traversal is incomplete; no coverage claim') from None
@@ -100,17 +100,17 @@ def invoke(n,r,saved,args):
 def check(n,r,saved):
  import contextlib
  artifacts=n.STATE/'checks/artifacts/P190'/('run-'+str(time.time_ns()));artifacts.mkdir(parents=True,exist_ok=True);result={}
- with tempfile.TemporaryDirectory(prefix='nstack-scanner-',dir='/private/tmp') as temp,contextlib.chdir(temp):
+ with tempfile.TemporaryDirectory(prefix='stackplus-scanner-',dir='/private/tmp') as temp,contextlib.chdir(temp):
   root=P(temp);target=root/'inputs';target.mkdir();reports=artifacts;config=root/'fixture.toml'
-  config.write_text('title="Synthetic nstack sentinel only"\n[[rules]]\nid="nstack-fixture"\nregex="NSTACK_SYNTHETIC_SENTINEL_[A-Z0-9]{8}"\nkeywords=["NSTACK_SYNTHETIC_SENTINEL_"]\n')
+  config.write_text('title="Synthetic Stack+ sentinel only"\n[[rules]]\nid="stackplus-fixture"\nregex="STACKPLUS_SYNTHETIC_SENTINEL_[A-Z0-9]{8}"\nkeywords=["STACKPLUS_SYNTHETIC_SENTINEL_"]\n')
   (target/'clean.txt').write_text('Ordinary nonsecret fixture.\n');clean,_=execute(n,r,saved,'dir',target,reports/'clean.json',fixture_config=config);assert clean['exit_code']==0 and clean['findings']==0
-  marker='NSTACK_SYNTHETIC_SENTINEL_'+'ALPHA123';(target/'sample.txt').write_text(marker+' #gitleaks:allow\n');red,output=execute(n,r,saved,'dir',target,reports/'red.json',fixture_config=config);assert red['exit_code']==1 and red['findings']==1 and marker not in output+(reports/'red.json').read_text()
+  marker='STACKPLUS_SYNTHETIC_SENTINEL_'+'ALPHA123';(target/'sample.txt').write_text(marker+' #gitleaks:allow\n');red,output=execute(n,r,saved,'dir',target,reports/'red.json',fixture_config=config);assert red['exit_code']==1 and red['findings']==1 and marker not in output+(reports/'red.json').read_text()
   # A baseline cannot silently turn a later leak green: this adapter rejects
   # suppression flags entirely, while preserving the user's original files.
   try:parse(['dir',str(target),'--report',str(reports/'bad.json'),'--baseline-path',str(reports/'red.json')])
   except ValueError:baseline_denied=True
   else:raise AssertionError('Unreviewed baseline was accepted')
-  second='NSTACK_SYNTHETIC_SENTINEL_'+'BRAVO456';(target/'new.txt').write_text(second+'\n');new,output=execute(n,r,saved,'dir',target,reports/'new.json',fixture_config=config);assert new['findings']==2 and marker not in output and second not in output+(reports/'new.json').read_text()
+  second='STACKPLUS_SYNTHETIC_SENTINEL_'+'BRAVO456';(target/'new.txt').write_text(second+'\n');new,output=execute(n,r,saved,'dir',target,reports/'new.json',fixture_config=config);assert new['findings']==2 and marker not in output and second not in output+(reports/'new.json').read_text()
   named=target/(marker+'.txt');named.write_text(marker+'\n');named_result,output=execute(n,r,saved,'dir',target,reports/'filename.json',fixture_config=config);assert named_result['findings']==3 and marker not in output+(reports/'filename.json').read_text();named.unlink()
   ignore=target/'.gitleaksignore';ignore.write_text('unreviewed-suppression\n')
   try:execute(n,r,saved,'dir',target,reports/'ignored.json',fixture_config=config)
@@ -121,7 +121,7 @@ def check(n,r,saved):
   # Exercise the actual Git backend against hostile local presentation metadata.
   # These strings are invented sentinels, never provider credentials.
   repo=root/'history';repo.mkdir();empty=root/'empty-template';empty.mkdir()
-  git_env=environment(P(saved['prefix']));git_env.update({'GIT_AUTHOR_NAME':'Nstack Fixture','GIT_AUTHOR_EMAIL':'fixture@example.test','GIT_COMMITTER_NAME':'Nstack Fixture','GIT_COMMITTER_EMAIL':'fixture@example.test'})
+  git_env=environment(P(saved['prefix']));git_env.update({'GIT_AUTHOR_NAME':'Stack+ Fixture','GIT_AUTHOR_EMAIL':'fixture@example.test','GIT_COMMITTER_NAME':'Stack+ Fixture','GIT_COMMITTER_EMAIL':'fixture@example.test'})
   def git(*args,input=None):
    return subprocess.check_output(['/usr/bin/git','-C',str(repo),'-c','core.hooksPath=/dev/null','-c','commit.gpgsign=false',*args],input=input,text=True,env=git_env).strip()
   git('init','-q','--template='+str(empty));(repo/'sample.txt').write_text(marker+'\n');git('add','sample.txt');git('commit','-q','-m',marker);revision=git('rev-parse','HEAD')
@@ -132,7 +132,7 @@ def check(n,r,saved):
   (repo/'sample.txt').write_text('clean replacement\n');git('add','sample.txt');tree=git('write-tree');replacement=git('commit-tree',tree,input='clean\n');git('replace',revision,replacement)
   replaced,_=execute(n,r,saved,'git',repo,reports/'replace.json',revision,config);assert replaced['findings']>=1
   helper=root/'textconv.sh';called=root/'textconv-called';helper.write_text('#!/bin/sh\nprintf called > "'+str(called)+'"\nprintf clean\n');helper.chmod(0o700)
-  git('config','diff.nstack.textconv',str(helper));git('config','diff.nstack.command',str(helper));(repo/'.gitattributes').write_text('sample.txt diff=nstack\n')
+  git('config','diff.stackplus.textconv',str(helper));git('config','diff.stackplus.command',str(helper));(repo/'.gitattributes').write_text('sample.txt diff=stackplus\n')
   presented,_=execute(n,r,saved,'git',repo,reports/'textconv.json',revision,config);assert presented['findings']>=1 and not called.exists()
   (repo/'.gitattributes').write_text('sample.txt -diff\n')
   binary,_=execute(n,r,saved,'git',repo,reports/'binary-attribute.json',revision,config);assert binary['findings']>=1

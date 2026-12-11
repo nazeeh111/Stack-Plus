@@ -19,7 +19,7 @@ from closure import validate
 from skill_build import materialize
 from patch_research import prompt
 
-CACHE=pathlib.Path(os.environ.get('NSTACK_SOURCE_METHODS_CACHE',pathlib.Path.home()/'Library/Application Support/nstack/sources'))
+CACHE=pathlib.Path(os.environ.get('STACKPLUS_SOURCE_METHODS_CACHE',pathlib.Path.home()/'Library/Application Support/stackplus/sources'))
 SHA=lambda b:hashlib.sha256(b).hexdigest()
 
 
@@ -27,15 +27,15 @@ class SourceMethods(unittest.TestCase):
  @classmethod
  def setUpClass(cls):
   cls.registry=json.loads((ROOT/'registry/manifest.json').read_text())
-  cls.temp=tempfile.TemporaryDirectory(prefix='nstack-source-methods-')
+  cls.temp=tempfile.TemporaryDirectory(prefix='stackplus-source-methods-')
   cls.addClassCleanup(cls.temp.cleanup)
   cls.base=pathlib.Path(cls.temp.name);cls.out={};cls.source={}
   for spec in cls.registry['skills']:
    name=pathlib.Path(spec['source_path']).parent.name
    if not (spec['candidate_id']=='P037' or (spec['candidate_id']=='P119' and name in ('experiment-audit','result-to-claim'))):continue
    source=CACHE/spec['source_repository'].replace('/','--')/spec['revision']
-   if not (source/'.nstack-source.json').is_file():raise unittest.SkipTest('Exact offline source unavailable; no acquisition: '+spec['source_repository'])
-   receipt=json.loads((source/'.nstack-source.json').read_text())
+   if not (source/'.stackplus-source.json').is_file():raise unittest.SkipTest('Exact offline source unavailable; no acquisition: '+spec['source_repository'])
+   receipt=json.loads((source/'.stackplus-source.json').read_text())
    if receipt['revision']!=spec['revision'] or receipt['repository']!=spec['source_repository']:raise AssertionError('Wrong source identity')
    needed=[spec['source_path']]
    if spec['candidate_id']=='P037':needed += [str(pathlib.Path(spec['source_path']).parent/'references'/x) for x in ('query-missing-indexes.md','security-rls-basics.md','monitor-explain-analyze.md')]
