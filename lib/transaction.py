@@ -71,15 +71,15 @@ def fingerprint(path):
  if path.is_dir():return {'kind':'directory','metadata':metadata(path),'entries':{str(f.relative_to(path)):fingerprint(f) for f in sorted(path.rglob('*'))}}
  raise ValueError('Unsupported target type')
 
-def replace_entry(source,target):
- """Atomically exchange unlike directory types; retain the displaced entry."""
+def replace_entry(source,target,*,exchange=False):
+ """Retain the displaced entry on explicit exchange or unlike directory types."""
  target_fd=target.parent_fd if isinstance(target,BoundEntry) else None
  source=P(source);target=P(target)
  source_dir=source.is_dir() and not source.is_symlink()
  try:target_stat=os.stat(target.name if target_fd is not None else target,dir_fd=target_fd,follow_symlinks=False)
  except FileNotFoundError:target_stat=None
  target_dir=target_stat is not None and stat.S_ISDIR(target_stat.st_mode)
- if target_stat is not None and source_dir!=target_dir:
+ if exchange or (target_stat is not None and source_dir!=target_dir):
   # Darwin's RENAME_SWAP and Linux's RENAME_EXCHANGE both use flag 2.
   # No delete-then-link gap, including when restoring an original directory.
   lib=ctypes.CDLL('/usr/lib/libSystem.B.dylib' if sys.platform=='darwin' else None,use_errno=True)
@@ -89,9 +89,9 @@ def replace_entry(source,target):
    fn=lib.renameatx_np;fn.argtypes=[ctypes.c_int,ctypes.c_char_p,ctypes.c_int,ctypes.c_char_p,ctypes.c_uint];args=(-2,os.fsencode(source),target_fd,os.fsencode(target.name),2)
   elif sys.platform.startswith('linux') and hasattr(lib,'renameat2'):
    fn=lib.renameat2;fn.argtypes=[ctypes.c_int,ctypes.c_char_p,ctypes.c_int,ctypes.c_char_p,ctypes.c_uint];args=(-100,os.fsencode(source),target_fd if target_fd is not None else -100,os.fsencode(target.name if target_fd is not None else target),2)
-  else:raise ValueError('Atomic directory exchange is unavailable; original entry left untouched')
+  else:raise ValueError('Atomic exchange is unavailable; original entry left untouched')
   fn.restype=ctypes.c_int
-  if fn(*args)!=0:raise OSError(ctypes.get_errno(),'Atomic directory exchange failed; original entry retained')
+  if fn(*args)!=0:raise OSError(ctypes.get_errno(),'Atomic exchange failed; original entry retained')
   return True
  os.replace(source,target.name if target_fd is not None else target,dst_dir_fd=target_fd);return False
 

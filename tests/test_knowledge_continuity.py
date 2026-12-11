@@ -1069,19 +1069,123 @@ class KnowledgeContinuityTests(unittest.TestCase):
         self.assert_post_capture_snapshot(fs.fingerprint(journal / "before.md"), before)
         self.assert_post_capture_snapshot(fs.fingerprint(journal / "restore-rehearsal.md"), before)
 
+    def test_concurrent_editor_at_exchange_preserves_both_versions_without_success(self):
+        saved = self.save()
+        note = self.vault / self.candidate["note"]
+        fs = k.filesystem_tools()
+        replace = fs.replace_entry
+        original = note.read_bytes()
+        for external in (False, True):
+            event = f"concurrent-{external}"
+            note.write_bytes(original)
+            proposed = self.current("# Fixture\nRevised route.\n")
+            other = original + b"Independent curator edit.  \n"
+            displaced = []
+
+            def intercept(stage, target, **kwargs):
+                # Substitute a different inode in the last check-to-swap interval.
+                editor = target.with_suffix(".editor")
+                editor.write_bytes(other)
+                os.replace(editor, target)
+                displaced.append(stage)
+                return replace(stage, target, **kwargs)
+
+            with patch.object(k, "filesystem_tools", return_value=fs), patch.object(
+                    k, "same_device", return_value=not external), patch.object(
+                    fs, "replace_entry", side_effect=intercept):
+                with self.assertRaisesRegex(k.Rejected, "changed at exchange"):
+                    self.save(proposed, event=event)
+            key = k.identity("codex", "session1", event)
+            journal = self.state / "transactions" / key
+            self.assertEqual((journal / "before.md").read_bytes(), original)
+            self.assertEqual(displaced[0].read_bytes(), other)
+            if external:
+                self.assertEqual(json.loads((journal / "exchange.json").read_bytes())["path"], str(displaced[0]))
+            self.assertEqual(note.read_bytes(), (journal / "candidate.md").read_bytes())
+            self.assertEqual(self.g("rev-parse", "HEAD").decode().strip(), saved["checkpoint"])
+            self.assertIsNone(k.read_receipt(self.cfg, key))
+            with self.assertRaisesRegex(k.Rejected, "unresolved transaction"):
+                k.recall(self.cfg, self.candidate["note"], None)
+
+    def test_open_editor_during_commit_leaves_both_versions_recoverable(self):
+        self.save()
+        note = self.vault / self.candidate["note"]
+        change = self.current("# Revised.\n")
+        original = note.read_bytes()
+        run = k.run
+        with note.open("ab", buffering=0) as editor:
+            def concurrent(argv, **kwargs):
+                if "commit" in argv:
+                    editor.write(b"New author instruction.\n")
+                    os.fsync(editor.fileno())
+                return run(argv, **kwargs)
+            with patch.object(k, "same_device", return_value=False), patch.object(k, "run", side_effect=concurrent):
+                with self.assertRaisesRegex(k.Rejected, "displaced note changed"):
+                    self.save(change, event="late")
+        key = k.identity("codex", "session1", "late")
+        journal = self.state / "transactions" / key
+        displaced = Path(json.loads((journal / "exchange.json").read_bytes())["path"])
+        self.assertEqual(displaced.read_bytes(), original + b"New author instruction.\n")
+        self.assertEqual(note.read_bytes(), (journal / "candidate.md").read_bytes())
+        self.assertIsNone(k.read_receipt(self.cfg, key))
+        with self.assertRaisesRegex(k.Rejected, "unresolved transaction"):
+            k.recall(self.cfg, self.candidate["note"], None)
+
+    def test_prose_keeps_author_spacing_and_commented_yaml(self):
+        self.save()
+        target = self.vault / self.candidate["note"]
+        prop = 'editor_note: "Hold until cleared" # local note\n'
+        tail = "Author's closing quotation.  \n\n"
+        target.write_text(target.read_text().replace("---\n", "---\n" + prop, 1) + tail)
+        snapshot = k.recall(self.cfg, self.candidate["note"], None)
+        proposed = snapshot["body"].replace("# Fixture", "# New heading")
+        self.save(self.current(proposed), event="correct")
+        self.assertIn(prop, target.read_text())
+        self.assertEqual(k.recall(self.cfg, self.candidate["note"], None)["body"], proposed)
+        self.assertTrue(target.read_text().endswith(tail))
+        self.assertEqual(self.save(self.current(proposed + "\n"), event="spacing")["status"], "saved")
+        self.assertEqual(k.recall(self.cfg, self.candidate["note"], None)["body"], proposed + "\n")
+
+    def test_correct_existing_key_from_context_without_claiming_old_file_support(self):
+        note = self.candidate["note"]
+        first = {**self.candidate, "version": 2, "key": "bay", "statement": "East bay."}
+        first.pop("body")
+        original = self.save(first)
+        candidate = {**self.current(), "version": 2, "key": "bay", "statement": "West bay.",
+                     "source_kind": "current-context", "source": "codex:session1:correct",
+                     "source_revision": "current-context", "source_sha256": None}
+        candidate.pop("body")
+        with self.assertRaisesRegex(k.Rejected, "existing key"):
+            self.save({**candidate, "key": "typo"}, event="correct")
+        with self.assertRaisesRegex(k.Rejected, "attribution"):
+            self.save(candidate, event="different")
+        self.save(candidate, event="correct")
+        self.assertIsNone(k.recall(self.cfg, note, None)["evidence"]["sha256"])
+        other = {**self.current(), "version": 2, "key": "layout", "statement": "Blue."}
+        other.pop("body")
+        self.save(other, event="layout")
+        current = k.recall(self.cfg, note, "bay")
+        self.assertIn("West bay.", current["content"])
+        self.assertNotIn("East bay.", k.recall(self.cfg, note, None)["body"])
+        self.assertEqual(current["attribution"], candidate["source"])
+        self.assertEqual(current["evidence"], dict(source=None, sha256=None, revision="current-context", verified=False))
+        with self.assertRaisesRegex(k.Rejected, "source path differs"):
+            k.recall(self.cfg, note, "bay", verify_source=str(self.source))
+        self.assertIn(b"East bay.", self.g("show", original["checkpoint"] + ":" + note))
+        self.assertTrue(k.recall(self.cfg, note, "layout", verify_source=str(self.source))["evidence"]["verified"])
+        restore = {**self.current(), "version": 2, "key": "bay", "statement": "North bay."}
+        restore.pop("body")
+        self.save(restore, event="file-again")
+        self.assertTrue(k.recall(self.cfg, note, "bay", verify_source=str(self.source))["evidence"]["verified"])
+
     def test_correction_rename_failure_retains_recovery_without_new_commit(self):
         saved = self.save()
         note = self.vault / self.candidate["note"]
         before = note.read_bytes()
         change = self.current("# Fixture\n\nAttempted correction.\n")
-        original = k.os.replace
-
-        def fail_final_rename(source, target):
-            if Path(target) == note:
-                raise PermissionError("simulated target rename denied")
-            return original(source, target)
-
-        with patch.object(k.os, "replace", side_effect=fail_final_rename):
+        fs = k.filesystem_tools()
+        with patch.object(k, "filesystem_tools", return_value=fs), patch.object(
+                fs, "replace_entry", side_effect=PermissionError("simulated target rename denied")):
             with self.assertRaises(PermissionError):
                 self.save(change, event="rename-failure")
         identity = k.identity("codex", "session1", "rename-failure")
