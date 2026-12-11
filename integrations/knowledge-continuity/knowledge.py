@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import builtins
 import copy
+from contextlib import contextmanager
 import datetime as dt
 import fcntl
 import hashlib
@@ -30,6 +31,9 @@ HASH = re.compile(r"[0-9a-f]{64}\Z")
 SECRET = re.compile(r"(?:sk-(?:proj-)?[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|AKIA[A-Z0-9]{16}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----)")
 FORBIDDEN = {".ssh", ".aws", ".docker", ".gnupg", "memories_v2", "keychains", "credentials", "credential"}
 CUE = "If a durable decision, correction or lesson emerges, follow the existing Knowledge guidance."
+ENTRY_START = "<!-- stack+ entry "
+ENTRY_END = "<!-- /stack+ entry -->"
+ENTRY_HEADER = re.compile(r"<!-- stack\+ entry ([a-z0-9][a-z0-9-]{1,100}) ([0-9a-f]{64}) -->$")
 
 
 class Rejected(ValueError):
@@ -390,23 +394,125 @@ def verify_late_checkpoint(fs, target: Path, expected: dict, journal: Path) -> t
     return observed, outcome
 
 
+def entries(body: str):
+    """Read only generated blocks with intact content. Preserve everything around them."""
+    start = 0
+    offset = 0
+    active = None
+    fence = None
+    for line in body.splitlines(keepends=True):
+        value = line.rstrip("\n")
+        if active is None:
+            delimiter = re.fullmatch(r" {0,3}(`{3,}|~{3,})(.*)", value)
+            if fence is not None:
+                if (delimiter and delimiter[1].startswith(fence) and not delimiter[2].strip()):
+                    fence = None
+                offset += len(line)
+                continue
+            if delimiter and (delimiter[1][0] == "~" or "`" not in delimiter[2]):
+                fence = delimiter[1]
+                offset += len(line)
+                continue
+        if value.startswith(ENTRY_START):
+            header = ENTRY_HEADER.fullmatch(value)
+            if not header or active:
+                raise Rejected("ambiguous entry markers; reconcile the note")
+            active = header.groups()
+            start = offset
+            content_start = offset + len(line)
+        elif value == ENTRY_END:
+            if not active:
+                raise Rejected("unexpected end of entry; reconcile the note")
+            key, expected = active
+            content = body[content_start:offset]
+            if digest(content.encode()) != expected:
+                raise Rejected("entry contains author edits; reconcile the note")
+            yield key, start, offset + len(line), content
+            active = None
+        offset += len(line)
+    if active:
+        raise Rejected("incomplete entry; reconcile the note")
+    if fence is not None:
+        raise Rejected("unclosed Markdown code fence; reconcile the note")
+
+
+def entry_body(body: str, candidate: dict) -> str:
+    key = candidate["key"]
+    statement = candidate["statement"]
+    if (not isinstance(key, str) or not NOTE_ID.fullmatch(key)
+            or not isinstance(statement, str) or not statement.strip()
+            or len(statement.encode()) > 4096):
+        raise Rejected("invalid entry key or statement")
+    if any(marker in statement for marker in (ENTRY_START, ENTRY_END)):
+        raise Rejected("entry markers are reserved")
+    revision = candidate["source_revision"]
+    if not re.fullmatch(r"[\w .+/@:-]{1,240}", revision) or not isinstance(candidate["source"], str):
+        raise Rejected("invalid entry evidence revision or source")
+    if candidate["source_kind"] != "file":
+        raise Rejected("entries require file evidence")
+    uri = safe_absolute(candidate["source"]).as_uri()
+    content = (f"{statement.strip()}\n\n[Evidence]({uri}) · {revision} · "
+               f"{candidate['event_date']} · SHA-256 `{candidate['source_sha256']}`\n")
+    block = f"{ENTRY_START}{key} {digest(content.encode())} -->\n{content}{ENTRY_END}\n"
+    matches = [(start, end, old) for name, start, end, old in entries(body) if name == key]
+    if not matches:
+        separator = "" if not body or body.endswith("\n\n") else "\n" if body.endswith("\n") else "\n\n"
+        return body + separator + block
+    if len({old for _, _, old in matches}) > 1:
+        raise Rejected("conflicting existing entries; reconcile the note")
+    # Apply edits from the end to keep offsets valid. Retain the first position.
+    for start, end, _ in reversed(matches[1:]):
+        body = body[:start] + body[end:]
+    start, end, _ = matches[0]
+    return body[:start] + block + body[end:]
+
+
+def recall(cfg: dict, note: str, key: str | None) -> dict:
+    """Return the exact owning note, or one verified entry from that note."""
+    require_enabled(cfg)
+    if Path(note).parts[:1] != ("Projects",):
+        raise Rejected("project owning note required")
+    target = note_path(safe_absolute(cfg["vault"]), note)
+    data = regular_bytes(target, MAX_NOTE)
+    meta, body = metadata(data)
+    if (meta.get("owner") != cfg["owner"] or meta.get("state") not in ("current", "in-progress")
+            or not NOTE_ID.fullmatch(meta.get("note_id", "")) or not meta.get("scope")
+            or not re.fullmatch(r"[0-9]+", meta.get("generation", ""))):
+        raise Rejected("owning note is outside the current project set")
+    snapshot = {"note": note, "note_id": meta["note_id"], "scope": meta["scope"],
+                "expected_sha256": digest(data), "expected_generation": int(meta["generation"])}
+    if key is None:
+        return {**snapshot, "body": body}
+    if not NOTE_ID.fullmatch(key):
+        raise Rejected("invalid entry key")
+    found = {content for name, _, _, content in entries(body) if name == key}
+    if len(found) != 1:
+        raise Rejected("entry missing or ambiguous; read the owning note")
+    return {**snapshot, "key": key, "content": found.pop()}
+
+
 def prepare(cfg: dict, candidate: dict, host: str, session: str, event_id: str) -> tuple[Path, bytes, bytes, dict]:
     fields = {"version", "note", "note_id", "scope", "source_kind", "source", "source_sha256", "source_revision", "event_date", "expected_sha256", "expected_generation", "body", "reason"}
-    if set(candidate) != fields or type(candidate["version"]) is not int or candidate["version"] != 1:
+    keyed = type(candidate.get("version")) is int and candidate["version"] == 2
+    if keyed:
+        fields = (fields - {"body"}) | {"key", "statement"}
+    if set(candidate) != fields or type(candidate["version"]) is not int or candidate["version"] not in (1, 2):
         raise Rejected("unsupported candidate schema")
     identity(host, session, event_id)
-    for key in ("note_id", "scope", "source_revision", "event_date", "body", "reason"):
+    for key in ("note_id", "scope", "source_revision", "event_date", "statement" if keyed else "body", "reason"):
         if not isinstance(candidate[key], str) or not candidate[key].strip():
             raise Rejected("empty candidate field")
     if not NOTE_ID.fullmatch(candidate["note_id"]):
         raise Rejected("invalid stable ID/source hash")
-    if len(candidate["scope"]) > 240 or len(candidate["reason"]) > 500 or len(candidate["source_revision"]) > 240 or len(candidate["body"].encode()) > 32768 or SECRET.search(json.dumps(candidate)):
+    if len(candidate["scope"]) > 240 or len(candidate["reason"]) > 500 or len(candidate["source_revision"]) > 240 or len(candidate.get("body", "").encode()) > 32768 or SECRET.search(json.dumps(candidate)):
         raise Rejected("candidate exceeds bounds or contains a credential pattern")
     dt.date.fromisoformat(candidate["event_date"])
     vault = safe_absolute(cfg["vault"])
     if not vault.is_dir():
         raise Rejected("vault unavailable")
     target = note_path(vault, candidate["note"])
+    if keyed and target.relative_to(vault).parts[0] != "Projects":
+        raise Rejected("project owning note required")
     stable_id_available(vault, target, candidate["note_id"])
     source = None
     if candidate["source_kind"] == "file":
@@ -436,11 +542,16 @@ def prepare(cfg: dict, candidate: dict, host: str, session: str, event_id: str) 
         # An ordinary capture that saves a change normalizes the state to current.
         state = old.get("state")
         legacy_project = state == "in-progress" and Path(candidate["note"]).parts[0] == "Projects"
+        if keyed and state != "current" and not legacy_project:
+            raise Rejected("owning note is outside the current project set")
         valid_state = state in {"draft", "current", "historical", "retired"} or legacy_project
         if not isinstance(candidate["expected_sha256"], str) or not HASH.fullmatch(candidate["expected_sha256"]) or digest(before) != candidate["expected_sha256"] or old.get("note_id") != candidate["note_id"] or old.get("generation") != str(generation) or old.get("scope") != candidate["scope"] or old.get("owner") != cfg["owner"] or not valid_state:
             raise Rejected("note ID/scope/generation/hash precondition failed")
-        # Same supported content is already knowledge; host origin need not create duplication.
-        if old_body.rstrip() == candidate["body"].rstrip() and (candidate["source_kind"] == "current-context" or old.get("source_sha256") == candidate["source_sha256"]):
+        body = entry_body(old_body, candidate) if keyed else candidate["body"].rstrip() + "\n"
+        # Keyed entries carry their own evidence even when another entry was saved last.
+        if ((keyed and old_body == body) or
+                (not keyed and old_body.rstrip() == body.rstrip() and
+                 (candidate["source_kind"] == "current-context" or old.get("source_sha256") == candidate["source_sha256"]))):
             return target, before, before, {"duplicate": True}
         header = before.decode().split("\n---\n", 1)[0][4:]
         blocks = re.split(r"(?m)(?=^[A-Za-z_][\w-]*:)", header)
@@ -450,12 +561,39 @@ def prepare(cfg: dict, candidate: dict, host: str, session: str, event_id: str) 
         if target.exists() or generation != 0 or candidate["expected_sha256"] is not None:
             raise Rejected("new note requires absent target and generation zero")
         preserved = []
+        body = entry_body("", candidate) if keyed else candidate["body"].rstrip() + "\n"
     values = {"note_id": candidate["note_id"], "owner": cfg["owner"], "scope": candidate["scope"], "state": "current", "generation": generation + 1, "source_kind": candidate["source_kind"], "source": candidate["source"], "source_sha256": candidate["source_sha256"], "source_revision": candidate["source_revision"], "source_verification": "file bytes/hash verified; claim meaning remains lead-reviewed" if source else "lead current-context attribution; no independent file verification", "event_date": candidate["event_date"], "observed_date": dt.date.today().isoformat(), "supersedes": f"{candidate['note_id']} generation {generation}" if generation else "none", "correction_reason": candidate["reason"], "correction_path": candidate["note"], "capture_host": host, "capture_event": identity(host, session, event_id)}
     header = "\n".join(f"{k}: {json.dumps(v, ensure_ascii=False)}" for k, v in values.items())
     if preserved:
         header += "\n" + "\n".join(preserved)
-    after = ("---\n" + header + "\n---\n" + candidate["body"].rstrip() + "\n").encode()
+    after = ("---\n" + header + "\n---\n" + body).encode()
+    if len(after) > MAX_NOTE:
+        raise Rejected("note exceeds readback bound")
     return target, before, after, {"duplicate": False, "generation": generation + 1, "source": str(source) if source else None, "source_sha256": candidate["source_sha256"]}
+
+
+def same_device(left: Path, right: Path) -> bool:
+    return left.stat().st_dev == right.stat().st_dev
+
+
+@contextmanager
+def replacement_stage(target: Path, journal: Path):
+    # ditto can preserve metadata to an absent destination even when updating
+    # a pre-existing temporary file is denied. The journal is already private.
+    if same_device(journal, target.parent):
+        stage = journal / "stage-note.md"
+        if os.path.lexists(stage):
+            raise Rejected("replacement stage already exists; reviewed recovery required")
+        yield stage
+        return
+    # An atomic rename from the journal is unavailable across filesystems.
+    fd, name = tempfile.mkstemp(prefix=".knowledge-", dir=target.parent)
+    os.close(fd)
+    stage = Path(name)
+    try:
+        yield stage
+    finally:
+        stage.unlink(missing_ok=True)
 
 
 def capture(cfg: dict, candidate: dict, host: str, session: str, event_id: str, *, verify_obsidian: bool = False) -> dict:
@@ -515,10 +653,7 @@ def capture(cfg: dict, candidate: dict, host: str, session: str, event_id: str, 
         target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         safe_absolute(str(target.parent))
         if before:
-            temp_fd, tmp = tempfile.mkstemp(prefix=".knowledge-", dir=target.parent)
-            os.close(temp_fd)
-            try:
-                stage = Path(tmp)
+            with replacement_stage(target, journal) as stage:
                 fs.copy(target, stage)
                 fs.same(stage, baseline)
                 mode = baseline["metadata"]["mode"]
@@ -532,11 +667,9 @@ def capture(cfg: dict, candidate: dict, host: str, session: str, event_id: str, 
                 if regular_bytes(target, MAX_NOTE) != before:
                     raise Rejected("note changed before replacement")
                 fs.same(target, baseline)
-                os.replace(tmp, target)
+                fs.same(stage, desired)
+                os.replace(stage, target)
                 fs.same(target, desired)
-            finally:
-                if os.path.exists(tmp):
-                    os.unlink(tmp)
         else:
             new_fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600)
             with os.fdopen(new_fd, "wb") as stream:
@@ -583,6 +716,9 @@ def main(argv=None) -> int:
     parser.add_argument("--settings", required=True, type=Path)
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("event")
+    lookup = sub.add_parser("recall", help="read the current project note or one entry with its evidence link")
+    lookup.add_argument("--note", required=True)
+    lookup.add_argument("--key")
     for name in ("capture", "skip", "blocked", "status"):
         item = sub.add_parser(name)
         item.add_argument("--host", choices=("codex", "opencode"), required=True)
@@ -602,6 +738,8 @@ def main(argv=None) -> int:
                 raise Rejected("hook input exceeds bound")
             payload = json.loads(raw)
             result = event(cfg, payload) if isinstance(payload, dict) else {}
+        elif args.command == "recall":
+            result = recall(cfg, args.note, args.key)
         elif args.command == "capture":
             result = capture(cfg, load_json(args.candidate), args.host, args.session, args.event, verify_obsidian=args.verify_obsidian)
         elif args.command == "status":

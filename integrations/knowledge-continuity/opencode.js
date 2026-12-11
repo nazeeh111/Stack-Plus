@@ -1,4 +1,4 @@
-// Pinned OpenCode 2.3 Promise API. Passive identity only; no model/vault/receipt API.
+// Qualified OpenCode 2.3.0 and 2.4.5 Promise APIs. Passive identity only; no model/vault/receipt API.
 import { open, realpath, access } from "node:fs/promises"
 import { constants } from "node:fs"
 import path from "node:path"
@@ -22,7 +22,7 @@ async function boundedJSON(file, bound = 65536) {
 export async function setup(ctx) {
   const configured = ctx.options?.settings ?? fileURLToPath(new URL("./settings.json", import.meta.url))
   const cfg = await boundedJSON(configured)
-  if (cfg.version !== 1 || cfg.enabled !== true || process.env.NSTACK_KNOWLEDGE_DISABLED === "1" || !/^v?2\.3\.0$/.test(ctx.app?.version ?? "")) return
+  if (cfg.version !== 1 || cfg.enabled !== true || process.env.NSTACK_KNOWLEDGE_DISABLED === "1" || !/^v?2\.(?:3\.0|4\.5)$/.test(ctx.app?.version ?? "")) return
   const directory = ctx.location?.directory
   if (typeof directory !== "string" || !path.isAbsolute(directory) || ctx.location.workspaceID) return
   if (await realpath(directory) !== directory) return
@@ -38,7 +38,9 @@ export async function setup(ctx) {
   registrations.push(await ctx.session.hook("prompt", guard(async (event) => {
     if (!validID(event.sessionID) || !validID(event.messageID)) return
     const response = await ctx.session.get({ sessionID: event.sessionID })
-    const session = response?.data
+    const currentAPI = /^v?2\.4\.5$/.test(ctx.app.version)
+    const session = currentAPI ? response : response?.data
+    if (currentAPI && (session?.location?.directory !== directory || session?.location?.workspaceID)) return
     if (!session || session.id !== event.sessionID || session.parentID) return
     // Only IDs and parent metadata are observed; event.prompt is never accessed.
     events.delete(event.sessionID)

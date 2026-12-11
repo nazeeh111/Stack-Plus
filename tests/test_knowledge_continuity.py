@@ -136,6 +136,81 @@ class KnowledgeContinuityTests(unittest.TestCase):
             candidate["body"] = body
         return candidate
 
+    def test_keyed_capture_corrects_and_consolidates_without_replacing_author_text(self):
+        self.save()
+        note = self.vault / self.candidate["note"]
+
+        def keyed(statement, key="dispatch-policy"):
+            candidate = self.current()
+            candidate.pop("body")
+            return {**candidate, "version": 2, "key": key, "statement": statement}
+
+        self.save(keyed("Use the north gate."), event="north")
+        self.save(keyed("Use wire crates.", "crate-type"), event="crate")
+        original = note.read_bytes()
+        _, body = k.metadata(original)
+        block = next((start, end) for key, start, end, _ in k.entries(body) if key == "dispatch-policy")
+        author = "\n> Keep the author's exact spacing.  \n\n"
+        note.write_bytes(original + author.encode() + body[slice(*block)].encode())
+        corrected = keyed("Use the south gate.")
+        saved = self.save(corrected, event="south")
+        data = note.read_bytes()
+        meta, updated = k.metadata(data)
+        self.assertIn(author, updated)
+        self.assertTrue(updated.startswith(self.candidate["body"]))
+        self.assertNotIn("north gate", updated)
+        self.assertIn("wire crates", updated)
+        self.assertEqual(updated.count("<!-- stack+ entry dispatch-policy "), 1)
+        current = k.recall(self.cfg, self.candidate["note"], "dispatch-policy")
+        self.assertEqual(current["expected_generation"], int(meta["generation"]))
+        self.assertEqual(current["expected_sha256"], k.digest(data))
+        self.assertIn(self.source.as_uri(), current["content"])
+        self.assertIn(self.candidate["source_sha256"], current["content"])
+        self.assertIn("Use the south gate.", current["content"])
+        self.assertEqual(self.save(corrected, event="south"), saved)
+        duplicate = self.save(keyed("Use the south gate."), event="replayed-from-another-turn")
+        self.assertEqual((duplicate["status"], duplicate["reason"]), ("skip", "duplicate"))
+        self.assertEqual(self.g("show", "HEAD:" + self.candidate["note"]), data)
+
+    def test_fenced_copies_are_author_examples(self):
+        candidate = {**self.candidate, "key": "dispatch-policy", "statement": "Use the north gate."}
+        entry = k.entry_body("", candidate)
+        for opening, closing in (("````markdown", "````"), ("  ~~~example", " ~~~~  ")):
+            example = opening + "\n" + entry + closing + "\n"
+            body = example + entry
+            fixed = k.entry_body(body, {**candidate, "statement": "Use the south gate."})
+            self.assertTrue(fixed.startswith(example))
+            self.assertEqual([(key, "south" in text) for key, _, _, text in k.entries(fixed)],
+                             [("dispatch-policy", True)])
+            with self.assertRaisesRegex(k.Rejected, "unclosed Markdown code fence"):
+                k.entry_body(opening + "\n" + entry, candidate)
+
+    def test_keyed_capture_keeps_manual_edits_and_rejects_stale_or_ambiguous_entries(self):
+        candidate = {**self.candidate, "version": 2, "key": "dispatch-policy", "statement": "North."}
+        candidate.pop("body")
+        self.save(candidate)
+        note = self.vault / candidate["note"]
+        data = note.read_bytes()
+        candidate.update(expected_generation=1, expected_sha256=k.digest(data), statement="South.")
+        edited = data.replace(b"North.", b"North until Monday.")
+        note.write_bytes(edited)
+        with self.assertRaisesRegex(k.Rejected, "precondition"):
+            self.save(candidate, event="stale")
+        candidate["expected_sha256"] = k.digest(edited)
+        with self.assertRaisesRegex(k.Rejected, "author edits"):
+            self.save(candidate, event="manually-modified")
+        with self.assertRaisesRegex(k.Rejected, "author edits"):
+            k.recall(self.cfg, candidate["note"], "dispatch-policy")
+        self.assertEqual(k.recall(self.cfg, candidate["note"], None)["body"], k.metadata(edited)[1])
+        self.assertEqual(note.read_bytes(), edited)
+        alternate = k.entry_body("", candidate)
+        note.write_bytes(data + alternate.encode())
+        candidate["expected_sha256"] = k.digest(note.read_bytes())
+        with self.assertRaisesRegex(k.Rejected, "conflicting"):
+            self.save(candidate, event="ambiguous")
+        with self.assertRaisesRegex(k.Rejected, "ambiguous"):
+            k.recall(self.cfg, candidate["note"], "dispatch-policy")
+
     def assert_post_capture_snapshot(self, actual, expected):
         observed = copy.deepcopy(actual)
         flags = expected["metadata"]["flags"]
@@ -609,6 +684,56 @@ class KnowledgeContinuityTests(unittest.TestCase):
         self.assert_post_capture_snapshot(fs.fingerprint(journal / "before.md"), before)
         self.assert_post_capture_snapshot(fs.fingerprint(journal / "restore-rehearsal.md"), before)
 
+    def test_correction_rename_failure_retains_recovery_without_new_commit(self):
+        saved = self.save()
+        note = self.vault / self.candidate["note"]
+        before = note.read_bytes()
+        change = self.current("# Fixture\n\nAttempted correction.\n")
+        original = k.os.replace
+
+        def fail_final_rename(source, target):
+            if Path(target) == note:
+                raise PermissionError("simulated target rename denied")
+            return original(source, target)
+
+        with patch.object(k.os, "replace", side_effect=fail_final_rename):
+            with self.assertRaises(PermissionError):
+                self.save(change, event="rename-failure")
+        identity = k.identity("codex", "session1", "rename-failure")
+        journal = self.state / "transactions" / identity
+        self.assertEqual(note.read_bytes(), before)
+        self.assertEqual((journal / "before.md").read_bytes(), before)
+        self.assertEqual((journal / "restore-rehearsal.md").read_bytes(), before)
+        self.assertTrue((journal / "stage-note.md").exists())
+        self.assertEqual(self.g("rev-parse", "HEAD").decode().strip(), saved["checkpoint"])
+        self.assertIsNone(k.read_receipt(self.cfg, identity))
+        with self.assertRaisesRegex(k.Rejected, "reviewed recovery"):
+            self.save(change, event="rename-failure")
+
+    def test_off_device_stages_on_target_volume_and_cleans_on_failure(self):
+        target = self.vault / "existing.md"
+        journal = self.state
+        with patch.object(k, "same_device", return_value=False):
+            with self.assertRaisesRegex(PermissionError, "simulated copy denial"):
+                with k.replacement_stage(target, journal) as stage:
+                    self.assertEqual(stage.parent, target.parent)
+                    self.assertTrue(stage.is_file())
+                    stage.write_bytes(b"partial stage")
+                    raise PermissionError("simulated copy denial")
+            self.assertFalse(stage.exists())
+        self.assertEqual(target.read_text(), "unchanged\n")
+        self.assertFalse((journal / "stage-note.md").exists())
+
+    def test_same_device_refuses_an_existing_stage_entry(self):
+        target = self.vault / "existing.md"
+        stage = self.state / "stage-note.md"
+        stage.symlink_to(self.root / "missing")
+        with patch.object(k, "same_device", return_value=True):
+            with self.assertRaisesRegex(k.Rejected, "replacement stage already exists"):
+                with k.replacement_stage(target, self.state):
+                    self.fail("collision must not be used")
+        self.assertTrue(stage.is_symlink())
+
     def test_disabled_or_nonlocal_event_has_no_effect(self):
         payload = {"hook_event_name": "UserPromptSubmit", "cwd": str(self.root), "session_id": "session1", "turn_id": "turn1"}
         self.assertIn("hookSpecificOutput", k.event(self.cfg, payload))
@@ -672,6 +797,24 @@ const evicted={sessionID:"session1",system:[]};await hooks.get("context")(evicte
 const newest={sessionID:"session_128",system:[]};await hooks.get("context")(newest);assert(newest.system[0].text.includes("event=msg_128."));
 const oldPrompt=hooks.get("prompt"),before=metadataReads;await dispose();assert.equal(hooks.size,0);await oldPrompt({sessionID:"disposed",messageID:"msg_disposed"});assert.equal(metadataReads,before);
 await setup(Object.assign(Object.create(ctx),{location:{directory:ROOT,workspaceID:"remote"}}));assert.equal(hooks.size,0);
+let location = {directory:ROOT};
+const current = Object.assign(Object.create(ctx), {
+  app:{version:"2.4.5"},
+  session:Object.assign(Object.create(ctx.session), {get:async({sessionID})=>({id:sessionID,location})})
+});
+const disposeCurrent = await setup(current);
+for (const [id, directory, workspaceID, expected] of [
+  ["local", ROOT, undefined, 1],
+  ["other", ROOT+"/other", undefined, 0],
+  ["remote", ROOT, "workspace", 0],
+]) {
+  location = {directory,workspaceID};
+  await hooks.get("prompt")({sessionID:id,messageID:"msg_"+id});
+  const event = {sessionID:id,system:[]};
+  await hooks.get("context")(event);
+  assert.equal(event.system.length,expected);
+}
+await disposeCurrent();
 await setup(Object.assign(Object.create(ctx),{app:{version:"2.4.0"}}));assert.equal(hooks.size,0);
 await writeFile(SETTINGS,JSON.stringify({...cfg,enabled:false}));const disabled=Object.create(ctx);Object.defineProperty(disabled,"app",{get:fail});await setup(disabled);assert.equal(hooks.size,0);
 assert.equal(forbidden,0);

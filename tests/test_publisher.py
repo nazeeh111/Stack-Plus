@@ -26,6 +26,26 @@ class PublisherTests(unittest.TestCase):
    return output.getvalue()
   return find
 
+ def test_project_javascript_module_support(self):
+  folder = self.project/'.agents/skills/position-log'
+  scripts = folder/'scripts'
+  scripts.mkdir(parents=True)
+  instructions = '---\nname: position-log\ndescription: Interpret receiver samples.\n---\nKeep the sequence.\n'
+  (folder/'SKILL.md').write_text(instructions)
+  find = self.finder(**{'position-log': folder})
+  for ext in ('mjs', 'cjs'):
+   with self.subTest(extension=ext):
+    module = scripts/f'count.{ext}'
+    module.write_text(f'// Correct the rollover_{ext} before totaling pulses.\n')
+    rows = json.loads(find('--json', f'rollover_{ext}'))
+    match = next(row for row in rows if row['path'] == str(module))
+    result = find('--method', '--read', match['match_id'])
+    self.assertIn(instructions, result)
+    self.assertIn(module.read_text(), result)
+    module.write_text('// Superseded formula.\n')
+    with self.assertRaisesRegex(ValueError, 'Changed match'):
+     find('--method', '--read', match['match_id'])
+
  def test_project_finder_reads_owned_release_and_rechecks_its_seal(self):
   dest = P(n.publish(self.project, self.release))
   find = self.finder(fixture=dest)

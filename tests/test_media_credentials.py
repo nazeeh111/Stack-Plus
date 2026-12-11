@@ -48,6 +48,19 @@ class MediaCredentials(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         return json.loads(result.stdout)
 
+    def test_cli_keyframe_guide_is_local_and_complete(self):
+        from patch_media import include_cli_motion
+        entry = self.out/'skills/hyperframes-cli/SKILL.md'
+        include_cli_motion(self.source, entry, PIN)
+        self.assertIn('`references/motion.md` (Seeing motion)', entry.read_text())
+        guide = (entry.parent/'references/motion.md').read_text()
+        original = (self.source/'skills/hyperframes/references/motion.md').read_text()
+        self.assertIn('"$NSTACK_HYPERFRAMES" keyframes --shot', guide)
+        self.assertEqual([line for line in guide.splitlines() if line.startswith('#')],
+                         [line for line in original.splitlines() if line.startswith('#')])
+        for reference in ('types/character.md', 'review.md'):
+            self.assertIn(f'/blob/{PIN}/skills/hyperframes/references/{reference}', guide)
+
     def test_exact_originals_diff_and_full_methods_survive(self):
         self.patch()
         record = self.out / 'NATIVE-PRIVACY'

@@ -63,6 +63,9 @@ def materialize(source,out,s,c,m,support=None,_inside=False):
   if s['candidate_id']=='P215':
    from patch_media import finalize_credentials
    finalize_credentials(source,out,s)
+   if name=='hyperframes-cli':
+    from patch_media import include_cli_motion
+    include_cli_motion(source, entry/'SKILL.md', s['revision'])
   elif s['candidate_id']=='P226':
    from patch_media import finalize_remotion_router, include_map_techniques
    include_map_techniques(source,out)
