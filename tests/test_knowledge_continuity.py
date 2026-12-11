@@ -310,6 +310,58 @@ class KnowledgeContinuityTests(unittest.TestCase):
         self.assertIn("generation 1", meta["supersedes"])
         self.assertEqual((self.state / "transactions" / result["key"] / "before.md").read_bytes(), before)
 
+    def test_legacy_project_correction_preserves_preconditions_and_checkpoints(self):
+        self.save()
+        rel = self.candidate["note"]
+        note = self.vault / rel
+        stale = self.current("# Updated project decision\n")
+        previous = note.read_bytes().replace(b'state: "current"', b"state: in-progress")
+        note.write_bytes(previous)
+        self.g("commit", "-qam", "Fixture legacy project state")
+        before = self.g("rev-parse", "HEAD")
+        reviewed = self.current(stale["body"])
+
+        wrong = [
+            stale,
+            {**reviewed, "expected_generation": 0},
+            {**reviewed, "scope": "Unrelated project"},
+            {**reviewed, "note_id": "unrelated-project"},
+            {**reviewed, "source_sha256": "0" * 64},
+        ]
+        for index, candidate in enumerate(wrong):
+            with self.subTest(index=index), self.assertRaises(k.Rejected):
+                self.save(candidate, event=f"legacy-denied-{index}")
+            self.assertEqual(note.read_bytes(), previous)
+            self.assertEqual(self.g("rev-parse", "HEAD"), before)
+            self.assertIsNone(k.read_receipt(self.cfg, k.identity("codex", "session1", f"legacy-denied-{index}")))
+
+        saved = self.save(reviewed, event="legacy-correction")
+        after = note.read_bytes()
+        meta, body = k.metadata(after)
+        self.assertEqual((meta["state"], meta["generation"]), ("current", "2"))
+        for field in ("note_id", "scope", "source_sha256"):
+            self.assertEqual(meta[field], reviewed[field])
+        self.assertEqual(body.strip(), reviewed["body"].strip())
+        self.assertEqual(saved["note_sha256"], k.digest(after))
+        self.assertEqual(self.g("rev-parse", "HEAD^"), before)
+        self.assertEqual(self.g("show", "HEAD^:" + rel), previous)
+        self.assertEqual(self.g("show", "HEAD:" + rel), after)
+        self.assertEqual(self.save(reviewed, event="legacy-correction"), saved)
+
+    def test_legacy_state_is_rejected_outside_projects(self):
+        candidate = {**self.candidate, "note": "Reference/Fixture.md"}
+        self.save(candidate)
+        note = self.vault / candidate["note"]
+        previous = note.read_bytes().replace(b'state: "current"', b"state: in-progress")
+        note.write_bytes(previous)
+        before = self.g("rev-parse", "HEAD")
+        reviewed = {**candidate, "expected_sha256": k.digest(previous),
+                    "expected_generation": 1, "body": "# Unsupported legacy state\n"}
+        with self.assertRaisesRegex(k.Rejected, "precondition"):
+            self.save(reviewed, event="outside-projects")
+        self.assertEqual(note.read_bytes(), previous)
+        self.assertEqual(self.g("rev-parse", "HEAD"), before)
+
     def test_unrelated_staged_and_dirty_bytes_preserved(self):
         (self.vault / "staged.md").write_text("staged private work\n")
         self.g("add", "staged.md")
