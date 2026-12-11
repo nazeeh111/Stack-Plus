@@ -4,6 +4,8 @@
 
 Use `stack+ find --json "technical contribution"` from the relevant project. The command returns a file, line, excerpt and match ID. Reopen the complete method and matching support with `stack+ find --method --read MATCH_ID`. Repeat the original project, host, agent/session and any narrower eligibility options. Use `--bundle NAME` to search for a particular technique or supporting script inside a selected method. Project skills and named bundle searches include JavaScript ESM and CommonJS module files. An individually selected explicit-only leaf also requires `--bundle NAME --explicit` on both commands.
 
+To resolve an exact indexed path, use `stack+ find --bundle NAME --json scripts/example.mjs` and reopen its match with the same bundle scope. A mention in the parent skill cannot substitute for the file. For an unindexed asset or shared file, follow the selected method’s bindings and check eligibility and existence before use.
+
 If the tool display clips a read, reopen the same match ID with the original permissions and selection. Read consecutive slices of its output until the method and relevant support are complete. If the match is stale, search again.
 
 The project lookup checks local skill roots, nearer overrides, disabled entries and the published project link’s ownership when invoked through the management CLI. With only the native skill installed, use `python3 scripts/project_find.py` from this skill’s directory and specify `--project PATH`; that standalone path reads physical project leaves. OpenCode resolves the native winner and current agent or session permissions. Supply `--session ID` or `--agent ID` when available. An optional `--eligible /path/to/SKILL.md` narrows an already permitted selection. Use native discovery separately for user-wide skills and connected operations.
@@ -70,9 +72,13 @@ For a concrete remaining method gap, select find-skills without requiring the us
 
 Domains now include explicit reverse-engineering, automation and workflow groups. These overlap the existing design, media, coding, research and infrastructure views; a group is not a required pipeline. Additional user-owned methods are attached only when their current description matches a navigation card. Skills supplied dynamically by a host/plugin still require native discovery.
 
-## Reopen a reviewed bundle from the local library
+## Check which launcher you have
 
-To make a permitted on-demand selection available across projects, stage it intentionally in its own named library directory. For example, from the checkout:
+Use the active host’s catalog to find connected operations. On commissioned Macs, `stack+ tools --work "desired outcome"` can supplement it with installed runtimes and managed dependencies. The inventory can omit connected apps and newly added project methods. Use `stack+ find` directly for those methods. If the shell is unavailable, open the eligible native skill and its support. When a capability remains missing, consult the installed find-skills method if eligible, check provenance and permissions, and test the candidate in the project before adopting it.
+
+## Reopen a reviewed bundle from the portable checkout
+
+These commands require the portable checkout whose `./stack+ --help` lists `selections`. A commissioned Mac already has a managed library. For a portable installation, stage a permitted selection in its own named directory.
 
 ```sh
 library="${XDG_DATA_HOME:-$HOME/.local/share}/stackplus/library"

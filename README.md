@@ -26,7 +26,7 @@ cd Stack-Plus
 
 During first-time setup you can skip knowledge storage, choose an existing Obsidian folder, or create a vault with starter notes. To set up the folder separately, run `./stack+ vault` from this checkout. [Set up a knowledge base](docs/ONBOARDING.md#optional-obsidian-knowledge-base)
 
-In a project chat, select **`$01` in Codex** or **`@01` in OpenCode** and describe the result you want. Follow-ups retain the selection in that chat. Say **turn 01 off** to end it. [OpenCode setup and compatibility](docs/OPENCODE.md) · [Restore a prior setup](docs/RESTORE.md)
+Use ordinary host tools directly for routine work. When a task crosses specialties or changes direction, select **`$01` in Codex** or **`@01` in OpenCode** once and describe the result you want. The method asks the lead to retain that selection on follow-ups and supported resumes. Say **turn 01 off** to end it. [OpenCode setup and compatibility](docs/OPENCODE.md) · [Restore a prior setup](docs/RESTORE.md)
 
 <a name="first-unfamiliar-task"></a><a name="what-changes-when-the-goal-changes"></a>
 

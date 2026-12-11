@@ -124,6 +124,17 @@ class KnowledgeContinuityTests(unittest.TestCase):
         self.assertEqual((journal / "before.md").read_text(), "preexisting recovery evidence")
         self.assertFalse((self.vault / self.candidate["note"]).exists())
 
+    def test_duplicate_survives_unrelated_empty_journal_but_not_unknown_recovery_evidence(self):
+        self.save()
+        journal = self.state / "transactions" / k.identity("codex", "other", "event")
+        journal.mkdir(mode=0o700)
+        self.assertEqual(self.save(self.current(), event="repeat")["reason"], "duplicate")
+        self.assertEqual(list(journal.iterdir()), [])
+        (journal / "before.md").write_text("recovery evidence")
+        with self.assertRaisesRegex(k.Rejected, "reviewed recovery"):
+            self.save(self.current(), event="unknown")
+        self.assertEqual((journal / "before.md").read_text(), "recovery evidence")
+
     def save(self, candidate=None, *, host="codex", event="turn1", verify=False):
         return k.capture(self.cfg, candidate or self.candidate, host, "session1", event, verify_obsidian=verify)
 
@@ -185,6 +196,122 @@ class KnowledgeContinuityTests(unittest.TestCase):
             with self.assertRaisesRegex(k.Rejected, "unclosed Markdown code fence"):
                 k.entry_body(opening + "\n" + entry, candidate)
 
+    def test_recall_requires_explicit_matching_source_and_detects_changed_evidence(self):
+        self.save()
+        note = self.candidate["note"]
+        def read(**kw):
+            return k.recall(self.cfg, note, None, **kw)
+
+        with patch.object(k, "regular_bytes", wraps=k.regular_bytes) as opened:
+            snapshot = read()
+            self.assertEqual(snapshot["checkpoint_status"], "checkpointed")
+            self.assertFalse(snapshot["evidence"]["verified"])
+            with self.assertRaisesRegex(k.Rejected, "source path differs"):
+                read(verify_source=str(self.root / "other.md"))
+            self.assertNotIn(self.source, [call.args[0] for call in opened.call_args_list])
+        self.assertTrue(read(verify_source=str(self.source))["evidence"]["verified"])
+        self.cfg["excluded_source_roots"] = [str(self.root)]
+        with self.assertRaisesRegex(k.Rejected, "cannot be file evidence"):
+            read(verify_source=str(self.source))
+        self.cfg.pop("excluded_source_roots")
+        self.source.write_text("Superseded.\n")
+        with self.assertRaisesRegex(k.Rejected, "source hash changed"):
+            read(verify_source=str(self.source))
+        self.source.unlink()
+        with self.assertRaises(FileNotFoundError):
+            read(verify_source=str(self.source))
+        self.assertFalse(read()["evidence"]["verified"])
+
+    def test_keyed_recall_verifies_its_own_footer_even_after_another_save(self):
+        source = self.root / "Evidence 25% (été) #1.txt"
+        source.write_text("East bay, crate 17.\n")
+        first = {**self.candidate, "version": 2, "key": "bay", "statement": "East bay. [Other](file:///other)",
+                 "source": str(source), "source_sha256": k.digest(source.read_bytes()), "source_revision": "Bay 1"}
+        first.pop("body")
+        self.save(first)
+        second = {**self.current(), "version": 2, "key": "layout", "statement": "Blue markers."}
+        second.pop("body")
+        self.save(second, event="layout")
+        note = self.candidate["note"]
+        self.source.write_text("The layout changed.\n")
+        info = k.recall(self.cfg, note, "bay", verify_source=str(source))
+        self.assertEqual(info["evidence"], {"source": str(source), "revision": "Bay 1",
+                                          "sha256": first["source_sha256"], "verified": True})
+        with self.assertRaisesRegex(k.Rejected, "source path differs"):
+            k.recall(self.cfg, note, "bay", verify_source=str(self.source))
+        with self.assertRaisesRegex(k.Rejected, "source hash changed"):
+            k.recall(self.cfg, note, None, verify_source=str(self.source))
+        with self.assertRaisesRegex(k.Rejected, "source hash changed"):
+            k.recall(self.cfg, note, "layout", verify_source=str(self.source))
+        source.write_text("West bay.\n")
+        with self.assertRaisesRegex(k.Rejected, "source hash changed"):
+            k.recall(self.cfg, note, "bay", verify_source=str(source))
+
+    def test_keyed_recall_accepts_the_same_iso_week_date_as_capture(self):
+        candidate = {**self.candidate, "version": 2, "key": "ship", "statement": "East gate.",
+                     "event_date": "2026-W50-5"}
+        candidate.pop("body")
+        self.save(candidate)
+        result = k.recall(self.cfg, candidate["note"], "ship", verify_source=str(self.source))
+        self.assertIn(candidate["event_date"], result["content"])
+        self.assertTrue(result["evidence"]["verified"])
+
+    def test_same_body_and_file_bytes_can_change_revision_location_or_attribution(self):
+        self.save()
+        note = self.candidate["note"]
+        revision = {**self.current(), "source_revision": "reissued"}
+        self.assertEqual(self.save(revision, event="revision")["generation"], 2)
+        moved = self.root / "renamed.md"
+        self.source.rename(moved)
+        relocated = {**self.current(), "source_revision": "reissued", "source": str(moved)}
+        self.assertEqual(self.save(relocated, event="moved")["generation"], 3)
+        info = k.recall(self.cfg, note, None, verify_source=str(moved))
+        self.assertEqual(info["evidence"]["revision"], "reissued")
+        self.assertTrue(info["evidence"]["verified"])
+        identical = {**self.current(), "source_revision": "reissued", "source": str(moved)}
+        self.assertEqual(self.save(identical, event="identical")["reason"], "duplicate")
+        context = {**self.current(), "source_kind": "current-context", "source": "codex:session1:context",
+                   "source_revision": "current-context", "source_sha256": None}
+        self.assertEqual(self.save(context, event="context")["reason"], "duplicate")
+        target = self.vault / note
+        target.write_bytes(target.read_bytes().replace(b'source_kind: "file"\n', b''))
+        legacy = {**self.current(), "source_revision": "reissued", "source": str(moved)}
+        self.assertEqual(self.save(legacy, event="legacy")["generation"], 4)
+        self.assertEqual(k.metadata(target.read_bytes())[0]["source_kind"], "file")
+
+    def test_concurrent_skip_and_blocked_cannot_overwrite_a_saved_receipt(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Event
+        writing, waiting, release = Event(), Event(), Event()
+        original, acquire = k.atomic_json, k.acquire_writer
+        def pause_save(path, data):
+            if data.get("status") == "saved":
+                writing.set()
+                self.assertTrue(release.wait(8))
+            original(path, data)
+        def signal_lock(fd):
+            if writing.is_set():
+                waiting.set()
+            acquire(fd)
+        with patch.object(k, "atomic_json", side_effect=pause_save), patch.object(k, "acquire_writer", side_effect=signal_lock), \
+                ThreadPoolExecutor(max_workers=3) as pool:
+            capture = pool.submit(self.save)
+            self.assertTrue(writing.wait(8))
+            diagnostics = []
+            try:
+                for status, reason in (("skip", "duplicate"), ("blocked", "conflict")):
+                    waiting.clear()
+                    diagnostics.append(pool.submit(k.receipt, self.cfg, "codex", "session1", "turn1", status, reason=reason))
+                    self.assertTrue(waiting.wait(1))
+            finally:
+                release.set()
+            saved = capture.result()
+            for task in diagnostics:
+                with self.assertRaisesRegex(k.Rejected, "immutable"):
+                    task.result()
+        self.assertEqual(k.read_receipt(self.cfg, saved["key"]), saved)
+        self.assertEqual(self.save(), saved)
+
     def test_keyed_capture_keeps_manual_edits_and_rejects_stale_or_ambiguous_entries(self):
         candidate = {**self.candidate, "version": 2, "key": "dispatch-policy", "statement": "North."}
         candidate.pop("body")
@@ -202,6 +329,7 @@ class KnowledgeContinuityTests(unittest.TestCase):
         with self.assertRaisesRegex(k.Rejected, "author edits"):
             k.recall(self.cfg, candidate["note"], "dispatch-policy")
         self.assertEqual(k.recall(self.cfg, candidate["note"], None)["body"], k.metadata(edited)[1])
+        self.assertEqual(k.recall(self.cfg, candidate["note"], None)["checkpoint_status"], "modified")
         self.assertEqual(note.read_bytes(), edited)
         alternate = k.entry_body("", candidate)
         note.write_bytes(data + alternate.encode())
@@ -476,6 +604,54 @@ class KnowledgeContinuityTests(unittest.TestCase):
         self.assertIsNone(k.read_receipt(self.cfg, k.identity("codex", "session1", "turn1")))
         self.assertTrue((self.state / "transactions" / k.identity("codex", "session1", "turn1") / "candidate.md").exists())
         self.assertNotIn("Fixture.md", self.g("ls-tree", "-r", "--name-only", "HEAD").decode())
+        with self.assertRaisesRegex(k.Rejected, "unresolved transaction"):
+            k.recall(self.cfg, self.candidate["note"], None)
+
+    def test_incomplete_journal_blocks_keyed_and_full_reads_and_new_writes(self):
+        candidate = {**self.candidate, "version": 2, "key": "arrival", "statement": "Use the east gate."}
+        candidate.pop("body")
+        original = k.atomic_json
+        def interrupt(path, data):
+            if path.name == "stage.json":
+                raise OSError("interruption after replacement and before stage record")
+            original(path, data)
+        with patch.object(k, "atomic_json", side_effect=interrupt), self.assertRaises(OSError):
+            self.save(candidate)
+        for key in ("arrival", None):
+            with self.assertRaisesRegex(k.Rejected, "unresolved transaction"):
+                k.recall(self.cfg, candidate["note"], key, verify_source=str(self.source))
+        with self.assertRaisesRegex(k.Rejected, "unresolved transaction"):
+            self.save(self.current("# A different candidate\n"), event="later")
+        self.assertIn("Use the east gate.", (self.vault / candidate["note"]).read_text())
+
+    def test_wait_is_before_preparation_and_only_for_lock_contention(self):
+        with patch.object(k.fcntl, "flock", side_effect=[BlockingIOError(), None]) as lock, \
+                patch.object(k, "prepare", wraps=k.prepare) as prepare:
+            self.assertEqual(self.save()["status"], "saved")
+        self.assertEqual(lock.call_count, 2)
+        self.assertEqual(prepare.call_count, 1)
+        with patch.object(k.fcntl, "flock", side_effect=PermissionError()) as lock:
+            with self.assertRaises(PermissionError):
+                self.save(event="denied")
+        self.assertEqual(lock.call_count, 1)
+
+    def test_tracking_wait_uses_only_first_second_of_new_darwin_documents(self):
+        target = Mock()
+        fresh = SimpleNamespace(st_birthtime=10.0, st_mode=0o100600, st_flags=0)
+        tracked = SimpleNamespace(st_birthtime=10.0, st_mode=0o100600, st_flags=0x40)
+        with patch.object(k.sys, "platform", "darwin"), patch.object(k.stat, "UF_TRACKED", 0x40, create=True), \
+                patch.object(k.time, "time", return_value=10.5), patch.object(k.time, "sleep") as wait:
+            target.lstat.side_effect = [fresh, tracked]
+            k.wait_for_tracking(target)
+            wait.assert_called_once_with(0.025)
+            wait.reset_mock()
+            target.lstat.side_effect = [tracked, fresh]
+            k.wait_for_tracking(target)
+            with patch.object(k.time, "time", return_value=12.0):
+                k.wait_for_tracking(target)
+            wait.assert_not_called()
+        with patch.object(k.sys, "platform", "linux"):
+            k.wait_for_tracking(target)
 
     def test_checkpoint_wrong_bytes_never_get_saved_receipt(self):
         real_run = k.run
