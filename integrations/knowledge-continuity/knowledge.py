@@ -222,6 +222,13 @@ def event(cfg: dict, payload: dict) -> dict:
     return {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": marker + "\n" + CUE}}
 
 
+MANAGED_FIELDS = frozenset("""
+    note_id owner scope state generation source_kind source source_sha256 source_revision
+    source_verification event_date observed_date supersedes correction_reason correction_path
+    capture_host capture_event
+""".split())
+
+
 def metadata(data: bytes) -> tuple[dict, str]:
     text = data.decode("utf-8")
     if not text.startswith("---\n") or "\n---\n" not in text[4:]:
@@ -234,6 +241,9 @@ def metadata(data: bytes) -> tuple[dict, str]:
         match = re.fullmatch(r"([A-Za-z_][\w-]*):(?: (.*))?", line)
         if match:
             name, value = match.groups()
+            # Preserve foreign YAML verbatim, including comments after quoted values.
+            if name not in MANAGED_FIELDS:
+                continue
             if name in values:
                 raise Rejected("duplicate frontmatter field")
             value = value or ""
@@ -497,7 +507,7 @@ def entries(body: str, *, intact_only: bool = False):
 
 def prose_body(previous: str, proposed: str) -> str:
     """A full-body edit may repair broken markers but must preserve intact entries."""
-    body = proposed.rstrip() + "\n"
+    body = proposed if proposed.endswith("\n") else proposed + "\n"
     if any(marker in text for text in (previous, body) for marker in (ENTRY_START, ENTRY_END)):
         existing = Counter((key, text) for key, _, _, text in entries(previous, intact_only=True))
         revised = Counter((key, text) for key, _, _, text in entries(body))
@@ -523,14 +533,19 @@ def entry_body(body: str, candidate: dict) -> str:
     revision = candidate["source_revision"]
     if not re.fullmatch(r"[\w .+/@:-]{1,240}", revision) or not isinstance(candidate["source"], str):
         raise Rejected("invalid entry evidence revision or source")
-    if candidate["source_kind"] != "file":
-        raise Rejected("entries require file evidence")
-    uri = safe_absolute(candidate["source"]).as_uri()
-    content = (f"{statement}\n\n[Evidence]({uri}) · {revision} · "
-               f"{candidate['event_date']} · SHA-256 `{candidate['source_sha256']}`\n")
+    if candidate["source_kind"] == "file":
+        uri = safe_absolute(candidate["source"]).as_uri()
+        footer = (f"[Evidence]({uri}) · {revision} · "
+                  f"{candidate['event_date']} · SHA-256 `{candidate['source_sha256']}`")
+    else:
+        # prepare() has bound this attribution to the current event.
+        footer = f"Current context `{candidate['source']}` · {candidate['event_date']} · no file verification"
+    content = f"{statement}\n\n{footer}\n"
     block = f"{ENTRY_START}{key} {digest(content.encode())} -->\n{content}{ENTRY_END}\n"
     matches = [(start, end, old) for name, start, end, old in entries(body) if name == key]
     if not matches:
+        if candidate["source_kind"] != "file":
+            raise Rejected("current-context corrections require an existing key")
         separator = "" if not body or body.endswith("\n\n") else "\n" if body.endswith("\n") else "\n\n"
         return body + separator + block
     if len({old for _, _, old in matches}) > 1:
@@ -596,7 +611,7 @@ def recall(cfg: dict, note: str, key: str | None, *, verify_source: str | None =
     if key is None:
         snapshot["body"] = body
         source = meta.get("source") if meta.get("source_kind", "file") == "file" else None
-        expected = meta.get("source_sha256")
+        expected = meta.get("source_sha256") if source is not None else None
         revision = meta.get("source_revision")
     else:
         if not NOTE_ID.fullmatch(key):
@@ -609,11 +624,20 @@ def recall(cfg: dict, note: str, key: str | None, *, verify_source: str | None =
         # Only the final writer-generated line belongs to this key. Ignore links in prose.
         footer = re.fullmatch(r"\[Evidence\]\((file:///[^)]+)\) · ([\w .+/@:-]{1,240}) · (\S+) · SHA-256 `([0-9a-f]{64})`",
                               content.rstrip("\n").rpartition("\n")[2])
-        if not footer:
-            raise Rejected("entry evidence missing; read the owning note")
-        dt.date.fromisoformat(footer[3])
-        source = unquote(footer[1].removeprefix("file://"), errors="strict")
-        revision, expected = footer[2], footer[4]
+        if footer:
+            dt.date.fromisoformat(footer[3])
+            source = unquote(footer[1].removeprefix("file://"), errors="strict")
+            revision, expected = footer[2], footer[4]
+        else:
+            attribution = re.fullmatch(
+                r"Current context `([a-z]+):([A-Za-z0-9_-]+):([A-Za-z0-9_-]+)` · (\S+) · no file verification",
+                content.rstrip("\n").rpartition("\n")[2])
+            if not attribution:
+                raise Rejected("entry evidence missing; read the owning note")
+            identity(*attribution.groups()[:3])
+            dt.date.fromisoformat(attribution[4])
+            source, expected, revision = None, None, "current-context"
+            snapshot["attribution"] = ":".join(attribution.groups()[:3])
     snapshot["evidence"] = {"source": source, "sha256": expected, "revision": revision, "verified": False}
     if verify_source is not None:
         if source != verify_source:
@@ -710,7 +734,7 @@ def prepare(cfg: dict, candidate: dict, host: str, session: str, event_id: str) 
         # Keyed entries carry their own evidence even when another entry was saved last.
         same_source = candidate["source_kind"] == "current-context" or all(
             old.get(field) == candidate[field] for field in ("source_kind", "source", "source_sha256", "source_revision"))
-        if (keyed and old_body == body) or (not keyed and old_body.rstrip() == body.rstrip() and same_source):
+        if (keyed and old_body == body) or (not keyed and old_body == body and same_source):
             return target, before, before, {"duplicate": True}
     else:
         if target.exists() or generation != 0 or candidate["expected_sha256"] is not None:
@@ -744,10 +768,14 @@ def replacement_stage(target: Path, journal: Path):
     fd, name = tempfile.mkstemp(prefix=".knowledge-", dir=target.parent)
     os.close(fd)
     stage = Path(name)
+    # A successful swap puts the previous note here. Never remove an
+    # unverified displaced file in the failure or interruption path.
     try:
         yield stage
-    finally:
-        stage.unlink(missing_ok=True)
+    except BaseException:
+        if not (journal / "exchange.json").exists():
+            stage.unlink(missing_ok=True)
+        raise
 
 
 def acquire_writer(fd: int) -> None:
@@ -865,7 +893,13 @@ def capture(cfg: dict, candidate: dict, host: str, session: str, event_id: str, 
                     raise Rejected("note changed before replacement")
                 fs.same(target, baseline)
                 fs.same(stage, desired)
-                os.replace(stage, target)
+                # Exchange retains the exact object from the mutation boundary.
+                # A second blind rename here could overwrite another editor.
+                if stage.parent != journal:
+                    atomic_json(journal / "exchange.json", {"path": str(stage)})
+                fs.replace_entry(stage, target, exchange=True)
+                if fs.fingerprint(stage) != baseline:
+                    raise Rejected("note changed at exchange; review displaced note and journal")
                 fs.same(target, desired)
         else:
             new_fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600)
@@ -902,6 +936,13 @@ def capture(cfg: dict, candidate: dict, host: str, session: str, event_id: str, 
         if committed != after:
             raise Rejected("checkpoint bytes mismatch")
         final_observation, late_result = verify_late_checkpoint(fs, target, desired, journal)
+        if before:
+            # A writer may still hold an open descriptor to the old note.
+            # Keep it recoverable and observe it through the Git checkpoint.
+            if fs.fingerprint(stage) != baseline:
+                raise Rejected("displaced note changed during checkpoint; review journal and Git")
+            if stage.parent != journal:
+                stage.unlink()
         atomic_json(journal / "stage.json", {"stage": "checkpointed", "after_sha256": digest(after), "after_fingerprint": final_observation, "checkpoint": checkpoint, "late_verification": late_result})
         return _receipt_locked(cfg, host, session, event_id, "saved", note=candidate["note"], note_sha256=digest(after), generation=info["generation"], checkpoint=checkpoint, candidate_sha256=digest(json.dumps(candidate, sort_keys=True).encode()), obsidian_index=indexing, late_verification=late_result)
 
