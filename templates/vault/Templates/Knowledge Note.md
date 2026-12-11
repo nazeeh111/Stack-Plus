@@ -1,5 +1,4 @@
 ---
-note_id:
 owner:
 scope:
 source:

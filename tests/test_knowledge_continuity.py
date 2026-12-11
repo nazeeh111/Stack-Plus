@@ -256,6 +256,21 @@ class KnowledgeContinuityTests(unittest.TestCase):
                     self.save(self.current("New body"), event=f"correction-{index}")
                 self.assertEqual(target.read_text(), edited)
 
+    def test_keyed_statement_cannot_swallow_evidence_with_a_markdown_fence(self):
+        candidate = {**self.candidate, "version": 2, "key": "formula"}
+        candidate.pop("body")
+        for statement in ("~~~example\nvalue", "    ```py\nvalue\n~~~",
+                          "Rule\n\n````\nvalue\n```", "~~~\nvalue\n~~~ extra"):
+            with self.subTest(statement=statement):
+                with self.assertRaisesRegex(k.Rejected, "unclosed Markdown code fence"):
+                    self.save({**candidate, "statement": statement})
+                self.assertFalse((self.vault / candidate["note"]).exists())
+        statement = "Use `value` as follows.\n\n````py\nprint('```')\n````\n\n  ~~~example\nvalue\n~~~~"
+        self.assertEqual(self.save({**candidate, "statement": statement})["status"], "saved")
+        snapshot = k.recall(self.cfg, candidate["note"], "formula", verify_source=str(self.source))
+        self.assertTrue(snapshot["content"].startswith(statement + "\n\n[Evidence]("))
+        self.assertTrue(snapshot["evidence"]["verified"])
+
     def test_fenced_copies_are_author_examples(self):
         candidate = {**self.candidate, "key": "dispatch-policy", "statement": "Use the north gate."}
         entry = k.entry_body("", candidate)
@@ -768,6 +783,57 @@ class KnowledgeContinuityTests(unittest.TestCase):
         with self.assertRaisesRegex(k.Rejected, "bound"):
             check()
 
+    def test_noncanonical_note_path_rejected_before_checkpoint_or_journal(self):
+        head = self.g("rev-parse", "HEAD")
+        for note in ("Projects//Fixture.md", "Projects/./Fixture.md",
+                     "./Projects/Fixture.md", "Projects/Fixture.md/"):
+            with self.subTest(note=note):
+                with self.assertRaisesRegex(k.Rejected, "vault-relative"):
+                    self.save({**self.candidate, "note": note})
+                self.assertEqual(self.g("rev-parse", "HEAD"), head)
+                self.assertFalse((self.vault / self.candidate["note"]).exists())
+                self.assertFalse((self.state / "transactions" / k.identity("codex", "session1", "turn1")).exists())
+        self.assertEqual(self.save()["status"], "saved")
+
+    def test_first_project_capture_with_starter_vault_and_existing_drafts(self):
+        shutil.copytree(ROOT / "templates/vault", self.vault, dirs_exist_ok=True)
+        template = self.vault / "Templates/Knowledge Note.md"
+        self.assertNotIn("note_id:", template.read_text())
+        # Older vaults can still have the original template and copies with
+        # real author text. Upgrading the writer must not require editing them.
+        previous = template.read_text().replace("---\n", "---\nnote_id:\n", 1)
+        (template.parent / "Old template.md").write_text(previous)
+        draft = self.vault / "Library/Working notes.md"
+        draft.write_bytes((previous + "\nAuthor's draft.\n").replace("\n", "\r\n").encode())
+        self.g("add", ".")
+        self.g("commit", "-qm", "Existing starter and draft")
+        before = {path: path.read_bytes() for path in self.vault.rglob("*.md")}
+        self.source.write_text("Use metres.\n")
+        candidate = {**self.candidate, "version": 2, "key": "units", "statement": "Use metres.",
+                     "source_sha256": k.digest(self.source.read_bytes())}
+        candidate.pop("body")
+        saved = self.save(candidate)
+        self.assertEqual(saved["status"], "saved")
+        snapshot = k.recall(self.cfg, candidate["note"], "units", verify_source=str(self.source))
+        self.assertTrue(snapshot["evidence"]["verified"])
+        self.assertIn("Use metres.", snapshot["content"])
+        self.assertEqual(snapshot["checkpoint_status"], "checkpointed")
+        for path, data in before.items():
+            self.assertEqual(path.read_bytes(), data)
+
+    def test_draft_id_cannot_hide_an_existing_or_ambiguous_identity(self):
+        other = self.vault / "Draft.md"
+        for field in ("note_id: project-fixture", "note_id: [project-fixture]", "note_id: {id: project-fixture}",
+                      "note_id:\nnote_id: project-fixture",
+                      "note_id:\n  project-fixture", "note_id:\n\n  project-fixture",
+                      "note_id: >-\n  project-fixture", "note_id: &id project-fixture",
+                      "note_id: # continued below\n  project-fixture"):
+            with self.subTest(field=field):
+                other.write_text(f"---\n{field}\nstate: draft\n---\n")
+                with self.assertRaisesRegex(k.Rejected, "stable note ID"):
+                    k.prepare(self.cfg, self.candidate, "codex", "session1", "turn1")
+                self.assertFalse((self.vault / self.candidate["note"]).exists())
+
     def test_duplicate_stable_id_at_another_path_and_unknown_state_rejected(self):
         self.save()
         bad = {**self.candidate, "note": "Projects/Duplicate.md"}
@@ -864,6 +930,50 @@ class KnowledgeContinuityTests(unittest.TestCase):
         for fields in ({"agent_id": "child", "agent_type": "worker"}, {"agent_id": None}, {"agent_type": None}, {"agent_id": {}}, {"agent_type": ""}):
             with self.subTest(fields=list(fields)):
                 self.assertEqual(k.event(self.cfg, {**root, **fields}), {})
+
+    def test_ignored_project_note_stops_before_journal_or_mutation(self):
+        (self.vault / ".gitignore").write_text("Projects/*.md\n")
+        head = self.g("rev-parse", "HEAD")
+        with self.assertRaisesRegex(k.Rejected, "ignored by Git"):
+            self.save()
+        self.assertFalse((self.vault / self.candidate["note"]).exists())
+        self.assertFalse((self.state / "transactions" / k.identity("codex", "session1", "turn1")).exists())
+        self.assertEqual(self.g("rev-parse", "HEAD"), head)
+        (self.vault / ".gitignore").write_text("")
+        self.assertEqual(self.save()["status"], "saved")
+        (self.vault / ".gitignore").write_text("Projects/*.md\n")
+        self.assertEqual(self.save(self.current("Updated."), event="turn2")["status"], "saved")
+
+    def test_unicode_property_roundtrip(self):
+        reason = "First\u2028second\u2029third\x85last"
+        self.assertEqual(self.save({**self.candidate, "reason": reason})["status"], "saved")
+        note = self.candidate["note"]
+        raw = (self.vault / note).read_bytes()
+        self.assertEqual(k.metadata(raw)[0]["correction_reason"], reason)
+        self.assertEqual(k.recall(self.cfg, note, None)["checkpoint_status"], "checkpointed")
+
+    def test_ignored_untracked_note_retains_author_bytes(self):
+        target, _, data, _ = k.prepare(self.cfg, self.candidate, "codex", "session1", "initial")
+        target.parent.mkdir(exist_ok=True)
+        target.write_bytes(data)
+        (self.vault / ".gitignore").write_text("Projects/*.md\n")
+        with self.assertRaisesRegex(k.Rejected, "ignored by Git"):
+            self.save(self.current("Changed."))
+        self.assertEqual(target.read_bytes(), data)
+
+    def test_id_examples_are_not_flow_mappings(self):
+        other = self.vault / "Other.md"
+        other.write_text('---\n# A comment {note_id: project-fixture}\ntitle: "Example, note_id: project-fixture"\n---\n')
+        self.save({**self.candidate, "reason": "Use the canonical path, note_id: project-fixture."})
+        self.assertEqual(self.save({**self.candidate, "note": "Projects/Next.md", "note_id": "project-next"},
+                                   event="turn2")["status"], "saved")
+
+    def test_flow_map_cannot_hide_an_owner(self):
+        for mapping in ('{state: draft, note_id: project-fixture}', '{"note_id": "project-fixture"}'):
+            (self.vault / "Other.md").write_text(f"---\n{mapping}\n---\n")
+            with self.assertRaisesRegex(k.Rejected, "ambiguous stable note ID"):
+                self.save()
+            self.assertFalse((self.vault / self.candidate["note"]).exists())
 
     def test_git_magic_path_is_literal_and_unrelated_work_stays_out_of_commit(self):
         candidate = {**self.candidate, "note": ":(glob)**/*.md"}

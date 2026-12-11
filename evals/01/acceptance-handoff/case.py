@@ -143,7 +143,7 @@ def check(run):
 def selftest():
     reference = {"projected_crew": "Wren", "price_usd": 125,
                  "audience_ready": {"Lark": "09:50", "Wren": "09:30", "Ibis": "09:15"}}
-    with tempfile.TemporaryDirectory(prefix=".acceptance-test-", dir=".") as tmp:
+    with tempfile.TemporaryDirectory(prefix="stackplus-acceptance-") as tmp:
         for case in CASES:
             run = Path(tmp) / case
             prepare(run)

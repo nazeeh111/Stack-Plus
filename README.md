@@ -2,25 +2,33 @@
 
 # Stack+
 
-**Specialist skills and checked handoffs for coding agents.** Select **01** once for a project that crosses disciplines or changes direction. Bring in a method when it helps, keep the work that still holds and check the result in the tool that will use it.
+**Give your agent a specialist method and a way to check the result.** Stack+ pairs a library of scoped skills with **01**, an optional guide for work that crosses disciplines or changes direction. Your agent can open one procedure with its supporting files, apply it, and check what the recipient can actually use.
 
 [Codex](docs/ONBOARDING.md) · [OpenCode](docs/OPENCODE.md) · [Claude Code](docs/CLAUDE.md) · [225 methods](docs/stackplus-selections.md) · [Results and limits](evals/01/outcome-bench/RESULTS.md)
 
 <a name="opencode"></a><a name="use-it-in-a-project"></a><a name="explore-before-installing"></a><a name="first-unfamiliar-task"></a><a name="what-changes-when-the-goal-changes"></a>
 
-## A change of plan, worked through
+## Try it without installing
 
-A venue files the cheapest mechanical handback. **Lark costs $100 and finishes at 09:15.** Then the opening desk changes the rule. The room must be ready for an audience by 09:32, and the desk needs signed observations to release the booking.
-
-Lark now finishes at 09:50. **Wren costs $125 and is ready at 09:30.** That makes Wren the cheapest qualifying choice. Can the desk book it?
-
-Run the local grader with Git, Python 3.11+ and OpenSSH with `ssh-keygen -Y verify`. It uses synthetic bids and a detached signature. It leaves your agent settings untouched and makes no model calls.
+With Git, Python 3.11+ and OpenSSH supporting `ssh-keygen -Y verify`, run the opening desk example.
 
 ```sh
 git clone https://github.com/nazeeh111/Stack-Plus.git
 cd Stack-Plus
 python3 evals/01/acceptance-handoff/case.py selftest
 ```
+
+The test checks four handoffs and rejects the opposite decision in each. It runs locally with synthetic bids and a real detached signature. It makes no model calls.
+
+Have the Codex CLI on your PATH? Run **`python3 examples/read-method.py`** to try discovery with your current skill permissions. It stages a review method in a temporary folder and compares both the instructions and the linked review procedure with the checkout. [See the commands and expected output](docs/ONBOARDING.md#check-a-method-before-installing).
+
+<a name="a-change-of-plan-worked-through"></a>
+
+## Why the opening desk might still have to wait
+
+A venue files the cheapest mechanical handback. **Lark costs $100 and finishes at 09:15.** Then the opening desk changes the rule. The room must be ready for an audience by 09:32, and the desk needs signed observations to release the booking.
+
+Lark now finishes at 09:50. **Wren costs $125 and is ready at 09:30.** That makes Wren the cheapest qualifying choice. Can the desk book it?
 
 | Observation table | Desk action |
 | --- | --- |
@@ -56,6 +64,10 @@ Say **turn 01 off** to finish using it in the chat. A new chat starts independen
 | Inspect the behavior yourself | [Run the behavior checks](evals/01/README.md) or [try the two-turn skill discovery exercise](evals/01/late-method/README.md). |
 
 <a name="install-on-a-mac-1"></a><a name="roll-back-from-terminal"></a><a name="verification-and-supported-scope"></a><a name="redistribution"></a>
+
+## Reproduce a result
+
+Record the checkout with `git rev-parse HEAD`. The [offline checks](.github/workflows/offline-checks.yml) exercise discovery, staging, vault creation, note correction and both example graders. The [test guide](docs/ONBOARDING.md#reproduce-a-check) maps each claim to a command and explains which results still require a running host.
 
 ## Help and license
 

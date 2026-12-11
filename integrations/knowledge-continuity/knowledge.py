@@ -28,6 +28,7 @@ from urllib.parse import unquote
 
 MAX_INPUT = 65536
 MAX_NOTE = 131072
+MAX_HEADER = 8192
 ID = re.compile(r"[A-Za-z0-9_-]{1,160}\Z")
 NOTE_ID = re.compile(r"[a-z0-9][a-z0-9-]{1,100}\Z")
 HASH = re.compile(r"[0-9a-f]{64}\Z")
@@ -227,7 +228,9 @@ def metadata(data: bytes) -> tuple[dict, str]:
         raise Rejected("Markdown frontmatter required")
     header, body = text[4:].split("\n---\n", 1)
     values = {}
-    for line in header.splitlines():
+    # Only LF delimits a property. A JSON string may contain Unicode line
+    # separators in a previously written value.
+    for line in header.split("\n"):
         match = re.fullmatch(r"([A-Za-z_][\w-]*):(?: (.*))?", line)
         if match:
             name, value = match.groups()
@@ -246,7 +249,10 @@ def note_path(vault: Path, raw: str) -> Path:
     if not isinstance(raw, str) or len(raw) > 240 or "\\" in raw or any(ord(c) < 32 for c in raw):
         raise Rejected("invalid note path")
     rel = Path(raw)
-    if rel.is_absolute() or rel.suffix != ".md" or any(x in {"", ".", ".."} or x.startswith(".") for x in rel.parts):
+    # The journal, path-limited Git commit and checkpoint must all name the
+    # same exact path. Path() silently collapses repeated separators and ./.
+    if (str(rel) != raw or rel.is_absolute() or rel.suffix != ".md"
+            or any(x.startswith(".") for x in rel.parts)):
         raise Rejected("vault-relative Markdown path required")
     target = vault / rel
     safe_absolute(str(target), exists=target.exists())
@@ -256,7 +262,7 @@ def note_path(vault: Path, raw: str) -> Path:
 # A note may use YAML styles outside the managed writer's own subset. Only
 # interpret the ownership property when checking other people's notes.
 ID_PROPERTY = re.compile(r"""^[ \t]*(?:note_id|'note_id'|"note_id")[ \t]*:[ \t]*(.*)$""", re.M)
-ID_SCALAR = re.compile(r"""(?:"([^"]*)"|'([^']*)'|([^ \t'"]+))(?:[ \t]+#.*)?[ \t]*""")
+ID_SCALAR = re.compile(r"""(?:"([^"]*)"|'([^']*)'|(?![|>#&*!\[{])([^ \t'"]+))(?:[ \t]+#.*)?[ \t]*""")
 
 
 def stable_id_available(vault: Path, target: Path, note_id: str) -> None:
@@ -275,8 +281,8 @@ def stable_id_available(vault: Path, target: Path, note_id: str) -> None:
                 if first not in (b"---\n", b"---\r\n"):
                     continue
                 header = bytearray(first)
-                while len(header) < 8192:
-                    line = stream.readline(8192 - len(header))
+                while len(header) < MAX_HEADER:
+                    line = stream.readline(MAX_HEADER - len(header))
                     if not line:
                         raise Rejected("note frontmatter exceeds verification bound")
                     header.extend(line)
@@ -286,7 +292,19 @@ def stable_id_available(vault: Path, target: Path, note_id: str) -> None:
                     raise Rejected("note frontmatter exceeds verification bound")
         finally:
             os.close(fd)
-        fields = ID_PROPERTY.findall(header.decode("utf-8").replace("\r\n", "\n"))
+        text = header.decode("utf-8").replace("\r\n", "\n")
+        # A document-level flow map can place the owner after another
+        # property. Quoted prose and comments in block maps are not IDs.
+        first_field = next((line.lstrip() for line in text.split("\n")[1:]
+                            if line.strip() and not line.lstrip().startswith("#")), "")
+        if first_field.startswith("{") and re.search(r"""[,{]\s*(?:\?\s+)?['"]?note_id['"]?\s*:""", text):
+            raise Rejected("ambiguous stable note ID in flow mapping")
+        fields = ID_PROPERTY.findall(text)
+        # Earlier starter templates shipped a blank top-level note_id. It
+        # claims no identity only if no value continues on subsequent lines.
+        # Keep checking every template and draft for duplicate or ambiguous IDs.
+        if fields == [""] and re.search(r"^note_id:[ \t]*\n(?:---$|[A-Za-z_][\w-]*:)", text, re.M):
+            continue
         if fields:
             scalar = ID_SCALAR.fullmatch(fields[0])
             if len(fields) != 1 or scalar is None or "\\" in fields[0].split("#", 1)[0]:
@@ -313,6 +331,12 @@ def git_preflight(cfg: dict, vault: Path, rel: str) -> str:
         raise Rejected("private vault must have no remotes")
     if run([git, "--literal-pathspecs", "diff", "--cached", "--name-only", "-z", "--", rel], cwd=vault).strip():
         raise Rejected("target has pre-existing staged work")
+    # check-ignore skips tracked notes and does not support --literal-pathspecs.
+    # Prefix a local path so even a leading colon stays part of the name.
+    check = subprocess.run([git, "check-ignore", "-q", "--", "./" + rel], cwd=vault,
+                           stdin=subprocess.DEVNULL, capture_output=True, timeout=30)
+    if check.returncode != 1:
+        raise Rejected("note ignored by Git or eligibility unavailable")
     # Git honors its normal config, hooks and native execution policy.
     return run([git, "rev-parse", "HEAD"], cwd=vault).decode().strip()
 
@@ -489,15 +513,20 @@ def entry_body(body: str, candidate: dict) -> str:
             or not isinstance(statement, str) or not statement.strip()
             or len(statement.encode()) > 4096):
         raise Rejected("invalid entry key or statement")
+    statement = statement.strip()
     if any(marker in statement for marker in (ENTRY_START, ENTRY_END)):
         raise Rejected("entry markers are reserved")
+    # The outer note parser treats a generated block as opaque. Parse the
+    # actual statement separately so an open fence cannot hide its evidence
+    # or the decisions that follow it when rendered in Obsidian.
+    list(entries(statement))
     revision = candidate["source_revision"]
     if not re.fullmatch(r"[\w .+/@:-]{1,240}", revision) or not isinstance(candidate["source"], str):
         raise Rejected("invalid entry evidence revision or source")
     if candidate["source_kind"] != "file":
         raise Rejected("entries require file evidence")
     uri = safe_absolute(candidate["source"]).as_uri()
-    content = (f"{statement.strip()}\n\n[Evidence]({uri}) · {revision} · "
+    content = (f"{statement}\n\n[Evidence]({uri}) · {revision} · "
                f"{candidate['event_date']} · SHA-256 `{candidate['source_sha256']}`\n")
     block = f"{ENTRY_START}{key} {digest(content.encode())} -->\n{content}{ENTRY_END}\n"
     matches = [(start, end, old) for name, start, end, old in entries(body) if name == key]
@@ -597,6 +626,8 @@ def recall(cfg: dict, note: str, key: str | None, *, verify_source: str | None =
 def updated_header(before: bytes, values: dict) -> str:
     """Replace only the writer's top-level scalar lines. Keep author text verbatim."""
     pending = {key: f"{key}: {json.dumps(value, ensure_ascii=False)}" for key, value in values.items()}
+    for key, line in pending.items():
+        pending[key] = line.replace("\x85", "\\u0085").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
     if not before:
         return "\n".join(pending.values())
     header = before.decode()[4:].split("\n---\n", 1)[0]
@@ -687,6 +718,8 @@ def prepare(cfg: dict, candidate: dict, host: str, session: str, event_id: str) 
         body = entry_body("", candidate) if keyed else prose_body("", candidate["body"])
     values = {"note_id": candidate["note_id"], "owner": cfg["owner"], "scope": candidate["scope"], "state": "current", "generation": generation + 1, "source_kind": candidate["source_kind"], "source": candidate["source"], "source_sha256": candidate["source_sha256"], "source_revision": candidate["source_revision"], "source_verification": "file bytes/hash verified; claim meaning remains lead-reviewed" if source else "lead current-context attribution; no independent file verification", "event_date": candidate["event_date"], "observed_date": dt.date.today().isoformat(), "supersedes": f"{candidate['note_id']} generation {generation}" if generation else "none", "correction_reason": candidate["reason"], "correction_path": candidate["note"], "capture_host": host, "capture_event": identity(host, session, event_id)}
     header = updated_header(before, values)
+    if len(header.encode()) + len(b"---\n\n---\n") > MAX_HEADER:
+        raise Rejected("note frontmatter exceeds verification bound")
     after = ("---\n" + header + "\n---\n" + body).encode()
     if len(after) > MAX_NOTE:
         raise Rejected("note exceeds readback bound")

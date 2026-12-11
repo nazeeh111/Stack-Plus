@@ -69,6 +69,21 @@ class RecoveryTests(unittest.TestCase):
    with retry.lock():retry.rollback();self.assertEqual(retry.rows[0]['phase'],'rolled-back')
    self.assertEqual(cm.tomllib.loads(p.read_text()),{'owned':1,'other':3});self.assertEqual(fingerprint(p)['metadata'],before_metadata)
  @unittest.skipUnless(sys.platform=='darwin','macOS metadata contract')
+ def test_mac_incomplete_staging_copy_leaves_original_untouched(self):
+  import subprocess
+  from unittest.mock import patch
+  with tempfile.TemporaryDirectory() as t:
+   root=P(t).resolve();p=root/'config';p.write_text('before')
+   subprocess.run(['/usr/bin/xattr','-w','com.stackplus.fixture','keep',str(p)],check=True)
+   before=fingerprint(p);tx=Transaction(root/'run')
+   def bytes_only(args,check):
+    stage=P(args[-1]);stage.write_bytes(p.read_bytes());stage.chmod(p.stat().st_mode)
+   with tx.lock(),patch('transaction.subprocess.run',side_effect=bytes_only):
+    with self.assertRaisesRegex(ValueError,'Concurrent change'):tx.replace_file(p,b'after')
+   self.assertEqual(fingerprint(p),before)
+   self.assertEqual(tx.rows,[])
+   self.assertEqual(list((tx.run/'file-stages').iterdir()),[])
+ @unittest.skipUnless(sys.platform=='darwin','macOS metadata contract')
  def test_mac_xattr_acl_and_directory_mode_roundtrip(self):
   import subprocess
   from transaction import metadata
