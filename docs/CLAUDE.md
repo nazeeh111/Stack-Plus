@@ -54,7 +54,7 @@ rejected. No such execution is activated by this adapter.
 
 Start a new ordinary Claude Code session after installation. Confirm the
 personal skills and instructions in Claude's native `/skills` and `/context`
-views, then begin routing with `/01` and your outcome. The session uses Claude's
+views, then use `/01` for a hard objective and its follow-ups. The session uses Claude's
 native tools and available MCPs, with its current model and permission settings.
 01's installed lookup helper selects the Claude skill index and personal/project
 Claude roots from its own release location. It honors `CLAUDE_CONFIG_DIR` for the

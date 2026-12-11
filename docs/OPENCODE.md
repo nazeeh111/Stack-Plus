@@ -57,7 +57,7 @@ needs them. Paths and bodies prove registration, not model use or runtime health
 [Scoped eviction](https://github.com/anomalyco/opencode/blob/a6b15d33daf6ab7d35569f6d711fdb630b9f04e7/packages/protocol/src/groups/debug.ts#L55-L65),
 [global reload](https://opencode.ai/v2/docs/api#location).
 
-Select **@01** through OpenCode's skill picker once for the chat. This attaches its instructions; Codex's `$01` syntax is not an OpenCode skill attachment. In a scripted `opencode run`, explicitly ask the model to load skill ID `01` with its `skill` tool, or use a native session prompt with `skills: [{"id":"01"}]`. [Skill loading](https://opencode.ai/docs/skills/#loading).
+Select **@01** through OpenCode's skill picker for the hard problem at hand. This attaches its instructions; Codex's `$01` syntax is not an OpenCode skill attachment. In a scripted `opencode run`, explicitly ask the model to load skill ID `01` with its `skill` tool, or use a native session prompt with `skills: [{"id":"01"}]`. [Skill loading](https://opencode.ai/docs/skills/#loading).
 
 When starting OpenCode 2.3.0 from another program, set both the child's working directory and its `PWD` environment value to the intended project. Its CLI uses inherited `PWD` before `process.cwd()`; changing only a Python subprocess's `cwd` can target the caller's project. Ordinary shells maintain `PWD` already. [Pinned CLI behavior](https://github.com/anomalyco/opencode/blob/a6b15d33daf6ab7d35569f6d711fdb630b9f04e7/packages/cli/src/run/run.ts#L62).
 

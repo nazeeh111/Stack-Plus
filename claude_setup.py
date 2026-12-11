@@ -209,7 +209,7 @@ def block(state, vault, claude_home):
     return f'''{BEGIN}
 ## Stack+ for Claude Code
 
-Skills are installed as individual links in {claude_home / 'skills'}. Start adaptive session routing with /01; it remains explicit. Consider relevant skills by their methods and the current bottleneck. Preserve native manual-only invocation boundaries. If metadata is insufficient, inspect the current skill files and {state / 'claude-skill-index.json'}.
+Skills are installed as individual links in {claude_home / 'skills'}. Select /01 for a hard objective and its related revisions. Consider relevant skills by their methods and the current bottleneck. Preserve native manual-only invocation boundaries. If metadata is insufficient, inspect the current skill files and {state / 'claude-skill-index.json'}.
 
 Use Claude Code's available native tools and connected MCPs. Codex tool names and account plugins are not automatically available here. Preserve the selected model, effort, permissions and existing account choices; do not install hooks, switch hosts or acquire provider access incidentally. Match a method to an actually callable host capability, verify its output, and report a missing route honestly. A skill is guidance, not permission for spending, credentials, messages, publishing, deployment, commits or pushes.
 

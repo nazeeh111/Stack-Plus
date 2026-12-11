@@ -2,11 +2,21 @@
 
 # Stack+
 
-**Give your agent a specialist method and a way to check the result.** Stack+ pairs a library of scoped skills with **01**, an optional guide for work that crosses disciplines or changes direction. Your agent can open one procedure with its supporting files, apply it, and check what the recipient can actually use.
+**Give your agent a specialist method and a way to check the result.** Stack+ pairs a library of scoped skills with **01**, an optional skill for hard problems where a plausible answer can still be wrong. Use the host directly for everyday work. Select a method when it adds evidence, a tool or a check that matters.
 
 [Codex](docs/ONBOARDING.md) · [OpenCode](docs/OPENCODE.md) · [Claude Code](docs/CLAUDE.md) · [225 methods](docs/stackplus-selections.md) · [Results and limits](evals/01/outcome-bench/RESULTS.md)
 
 <a name="opencode"></a><a name="use-it-in-a-project"></a><a name="explore-before-installing"></a><a name="first-unfamiliar-task"></a><a name="what-changes-when-the-goal-changes"></a>
+
+## When to select 01
+
+Copy [pairs.csv](examples/detector/pairs.csv) into an empty project and ask your agent this question.
+
+> $01 In pairs.csv the single-gate probabilities are exact. At most one joint probability is wrong. The detector triggers when at least three gates among A–E and at least one among F–H fire. Can the lab guarantee a trigger rate of 45% or more? Give the tightest bounds and evidence another lab can check.
+
+One reading violates two separate consistency checks. The [worked example](examples/detector/README.md) shows how to isolate it and prove the sharp bounds. Run `python3 examples/detector/verify.py` from the checkout to check every one of the 256 possible exposures using exact fractions.
+
+Select **01 for one objective**. Its instructions cover corrections and follow-ups to that problem and end at unrelated work. [How 01 works](docs/ADAPTIVE_ROUTING.md)
 
 ## Try it without installing
 
@@ -49,7 +59,7 @@ Lark now finishes at 09:50. **Wren costs $125 and is ready at 09:30.** That make
 | [Claude Code](docs/CLAUDE.md) | Install the Mac adapter and enter `/01`. |
 | Another Markdown reader | Supply [one method](addons/repo-presentation/SKILL.md) and the artifact manually. Tool access depends on the host. |
 
-Say **turn 01 off** to finish using it in the chat. A new chat starts independently. [Obsidian is optional](docs/ONBOARDING.md#optional-obsidian-knowledge-base). Keep private records and local credentials outside the checkout.
+Say **turn 01 off** to stop using it earlier. A new chat starts independently. [Obsidian is optional](docs/ONBOARDING.md#optional-obsidian-knowledge-base). Keep private records and local credentials outside the checkout.
 
 <a name="discovery-and-recovery-design"></a><a name="optional-additions"></a><a name="on-demand-routes"></a><a name="local-runtime-operations"></a><a name="correctable-knowledge-and-handoffs"></a><a name="where-the-expertise-comes-from"></a>
 

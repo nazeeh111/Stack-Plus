@@ -1,10 +1,20 @@
 <a name="01-adaptive-routing"></a>
 
-# How 01 runs an evolving task
+# How 01 handles hard problems
 
-Select `$01` in Codex or `@01` in OpenCode once. Describe the outcome, the material you have and who will act on the result. The lead stays responsible for the finished work across follow-ups and supported resumes. Say “turn 01 off” to end it in that chat.
+Use `$01` in Codex or `@01` in OpenCode when success depends on resolving an uncertainty. Select it once for that objective. A correction, a tighter constraint or a supported resume can continue the same work. Unrelated requests use ordinary host behavior. Say “turn 01 off” to stop earlier. The host controls which instructions survive a resume.
 
-A routine edit can finish with a single change and readback. An unfamiliar task may need several contributions. The lead works backward from the recipient's decision, looks for techniques in project skills and their support files, and checks which native tools, connectors, runtimes and specialists are eligible. A remaining capability gap can trigger a scoped search through `find-skills`. New evidence can open a different line of work or retire an earlier one while preserving valid results. [Installed method](../addons/01/SKILL.md) · [Discovery and scopes](stackplus-selections.md)
+## Choose a check that could change the answer
+
+| Problem | Evidence worth seeking |
+| --- | --- |
+| A scientific claim fits the measurements | The strongest conflicting explanation that still fits, with a reproducible test that separates the two. |
+| A migration succeeds on a new database | The old consumer’s first response on existing data, followed by a round trip on a copy. |
+| A prototype meets the brief in a screenshot | A first-time user completing the intended task in the target interface, including recovery from a failed action. |
+
+Use the current host and project first. Read specialist material when a missing technique could affect the outcome. For large results, keep the source in the project, compute across the full relevant population, and check decisive exceptions in the source. A few matching excerpts can help locate a rule. They cannot establish a count or an absence across the whole input.
+
+[Installed method](../addons/01/SKILL.md) · [Discovery and scopes](stackplus-selections.md)
 
 When an independent interpretation can change the result, use Elephant–Goldfish to pin the input and artifact. A fresh reader tests what a recipient would understand, and the lead resolves the finding in the actual handoff. The crew-booking case shows why a correct calculation can still produce an unusable instruction. [Project review](STACKPLUS-REVIEW.md) · [Acceptance case](../evals/01/acceptance-handoff/README.md)
 
@@ -97,11 +107,10 @@ between equally supported functions. The returned match evidence explains the
 lookup, not which method is best. Refine weak matches with alternate concepts or
 word forms before assuming a capability is missing.
 
-When prior context matters, 01 reads the configured shared Home and owning note
-before choosing the approach. It saves only new useful durable decisions or
-corrections, links related notes and reads the update back. A file path alone
-does not load the note's contents. This routine remains selective and respects
-the active host's knowledge and write authority.
+Project memory is optional. When prior context matters, use the configured
+knowledge tool to check the owning note against its evidence. Save a lasting
+decision or correction only with existing authority and verify the update.
+Selecting 01 alone neither connects a vault nor starts a background writer.
 
 This file discovery does not establish host enablement, permissions, current
 runtime callability or that a method actually ran. Native connected-tool/plugin
