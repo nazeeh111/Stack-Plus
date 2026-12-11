@@ -432,7 +432,12 @@ def prepare(cfg: dict, candidate: dict, host: str, session: str, event_id: str) 
         raise Rejected("invalid expected generation")
     if before:
         old, old_body = metadata(before)
-        if not isinstance(candidate["expected_sha256"], str) or not HASH.fullmatch(candidate["expected_sha256"]) or digest(before) != candidate["expected_sha256"] or old.get("note_id") != candidate["note_id"] or old.get("generation") != str(generation) or old.get("scope") != candidate["scope"] or old.get("owner") != cfg["owner"] or old.get("state") not in {"draft", "current", "historical", "retired"}:
+        # The Projects view already recognizes legacy in-progress owning notes.
+        # An ordinary capture that saves a change normalizes the state to current.
+        state = old.get("state")
+        legacy_project = state == "in-progress" and Path(candidate["note"]).parts[0] == "Projects"
+        valid_state = state in {"draft", "current", "historical", "retired"} or legacy_project
+        if not isinstance(candidate["expected_sha256"], str) or not HASH.fullmatch(candidate["expected_sha256"]) or digest(before) != candidate["expected_sha256"] or old.get("note_id") != candidate["note_id"] or old.get("generation") != str(generation) or old.get("scope") != candidate["scope"] or old.get("owner") != cfg["owner"] or not valid_state:
             raise Rejected("note ID/scope/generation/hash precondition failed")
         # Same supported content is already knowledge; host origin need not create duplication.
         if old_body.rstrip() == candidate["body"].rstrip() and (candidate["source_kind"] == "current-context" or old.get("source_sha256") == candidate["source_sha256"]):
