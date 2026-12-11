@@ -2,7 +2,7 @@
 
 ## Search supporting files in an eligible project skill
 
-Use `stack+ find --json "technical contribution"` from the relevant project. The command returns a file, line, excerpt and match ID. Reopen the complete method and matching support with `stack+ find --read MATCH_ID`. Repeat the original project, host, agent/session and any narrower eligibility options. Add `--bundle NAME` to narrow a large search. An individually selected explicit-only leaf also requires `--bundle NAME --explicit` on both commands.
+Use `stack+ find --json "technical contribution"` from the relevant project. The command returns a file, line, excerpt and match ID. Reopen the complete method and matching support with `stack+ find --method --read MATCH_ID`. Repeat the original project, host, agent/session and any narrower eligibility options. Use `--bundle NAME` to search for a particular technique or supporting script inside a selected method. Project skills and named bundle searches include JavaScript ESM and CommonJS module files. An individually selected explicit-only leaf also requires `--bundle NAME --explicit` on both commands.
 
 If the tool display clips a read, reopen the same match ID with the original permissions and selection. Read consecutive slices of its output until the method and relevant support are complete. If the match is stale, search again.
 

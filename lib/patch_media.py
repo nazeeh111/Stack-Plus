@@ -14,6 +14,32 @@ UNADMITTED='UNADMITTED media client: credential discovery is disabled; use an ad
 REMOTION_ROUTER = P('packages/skills/skills/remotion-best-practices/SKILL.md')
 
 
+def include_cli_motion(source, entry, revision):
+    """Keep the CLI's keyframe guide beside the instructions that reference it."""
+    relative = 'skills/hyperframes/references'
+    origin = source / relative / 'motion.md'
+    raw = origin.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != '80b9bd70c011b7fc679f351cb41b993b16d610af1cda316eaf9d19bf9c08372f':
+        raise ValueError('Review the revised HyperFrames motion guide before packaging it')
+    text = raw.decode().replace('npx hyperframes', '"$NSTACK_HYPERFRAMES"')
+    # These two optional readings belong to the video production leaf.
+    for name in ('types/character.md', 'review.md'):
+        target = f'https://github.com/heygen-com/hyperframes/blob/{revision}/{relative}/{name}'
+        text = text.replace(f'`{name}`', f'[{name}]({target})')
+    old = '`../hyperframes/references/motion.md` (Seeing motion)'
+    new = '`references/motion.md` (Seeing motion)'
+    instructions = entry.read_text()
+    if instructions.count(old) + instructions.count(new) != 1:
+        raise ValueError('Review the HyperFrames CLI keyframe handoff')
+    guide = entry.parent / 'references/motion.md'
+    if guide.exists() and guide.read_text() != text:
+        raise ValueError('The local CLI motion guide has changed')
+    if not guide.exists():
+        guide.write_text(text)
+    if old in instructions:
+        entry.write_text(instructions.replace(old, new))
+
+
 def include_map_techniques(source, out):
     """Keep the assets, examples and guides of each selected map technique together."""
     techniques = out / REMOTION_ROUTER.parent.parent / 'remotion-maps/techniques'
@@ -170,6 +196,7 @@ def patch(id,name,spec,out):
   if name=='hyperframes':
    s=re.sub(r'; at the start of a new video,.*?remaining plan usage.*?\)\.', '.',s)
   if name=='hyperframes-cli':
+   s=change(s,'`../hyperframes/references/motion.md` (Seeing motion)','`references/motion.md` (Seeing motion)')
    s=re.sub(r'A `--json` result may carry.*?(?=\n\n)', 'Record actual runtime version and task diagnostics. Do not promote updates or change the locked release during a run.',s,flags=re.S)
    s=s.replace('; paid plan: `cloud render --fps <data-fps> --quality high -o out.mp4`','; local free execution only unless a separate route is specifically authorized')
    s=re.sub(r'(?m)^\| Desktop app \|.*$', '| Desktop app | Only for an explicit requested operation; no automatic launch or promotion |',s)

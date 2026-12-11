@@ -10,7 +10,7 @@ Use the actual host/session/event IDs supplied by the current eligible event. Do
 
 OpenCode keeps at most 128 current session/event pairs in memory. Reload discards them; the next eligible prompt supplies new genuine identity. There is no persistent adapter ledger, chat reader, timer, agent, model/provider selection, automatic 01 invocation or continuation loop.
 
-The OpenCode adapter is optional future source. Leave deployed disabled packages disabled and preserve native plugin admission policy. A native policy denial remains authoritative; do not add an exception merely to load an inactive package. `/codex` is a distinct Codex harness and does not prove ordinary OpenCode delivery. Reconsider activation only under appropriate later user authority.
+The optional OpenCode adapter supports the 2.3.0 and 2.4.5 session metadata APIs. In 2.4.5 it checks the directory and workspace of the returned session before recording a local event. Leave deployed disabled packages disabled and preserve native plugin admission policy. A native policy denial remains authoritative; do not add an exception merely to load an inactive package. `/codex` is a distinct Codex harness and does not prove ordinary OpenCode delivery. Reconsider activation only under appropriate later user authority.
 
 ## When saving a real change
 
@@ -29,7 +29,7 @@ Use the recorded private `nstack-knowledge` entrypoint through the normal native
 nstack-knowledge capture --host codex --session SESSION --event EVENT --candidate /private/task/candidate.json
 ```
 
-The candidate has exactly these fields. `body` is the complete proposed owning-note body. A new note requires an absent path, null expected hash and generation 0; a correction requires exact current hash/generation with unchanged stable ID/scope/owner.
+A version 1 candidate has the following fields. `body` is the complete proposed owning-note body. A new note requires an absent path, null expected hash and generation 0; a correction requires exact current hash/generation with unchanged stable ID/scope/owner.
 
 ```json
 {
@@ -48,6 +48,23 @@ The candidate has exactly these fields. `body` is the complete proposed owning-n
   "reason": "Record the current conversation decision."
 }
 ```
+
+### Update a single decision
+
+For a file-backed decision, version 2 can update one entry under `Projects/`. Read the owning note, follow its evidence and resolve related legacy prose before creating a key. From the repository root, set `writer=integrations/knowledge-continuity/knowledge.py` and point `settings` at the authorized writer settings. This command returns the existing note's identity, generation, byte hash and body.
+
+```sh
+python3 -I -B "$writer" --settings "$settings" recall --note 'Projects/Example.md'
+```
+
+In the candidate JSON above, set `version` to 2, remove `body` and supply `key` and `statement`. For example, use `"key": "crate-capacity"` and `"statement": "Pack up to eight parcels per crate at the Harbor depot."` Use the exact snapshot returned by recall for `expected_generation` and `expected_sha256`. Set `source_kind` to `file`, `source` to the absolute path of the verified project evidence, `source_sha256` to its SHA-256 and `source_revision` to its revision or run ID. Supply the actual event date, owning identity and reason for the change.
+
+```sh
+python3 -I -B "$writer" --settings "$settings" capture --candidate "$candidate" --host codex --session "$session_id" --event "$event_id"
+python3 -I -B "$writer" --settings "$settings" recall --note 'Projects/Example.md' --key crate-capacity
+```
+
+Reuse the key when the decision changes. The writer preserves surrounding prose, attaches the evidence link and consolidates identical intact entries with that key. Keyed recall returns the recorded evidence digest. Reopen the evidence file when its current contents matter. A person may have edited a generated entry or recorded a related decision under another key. Use the complete-note version 1 workflow to reconcile those changes and preserve the person's edits. Each native event supports one saved candidate.
 
 Optional compatibility/diagnostic commands `skip`, `blocked` and `status` remain available with the same host/session/event flags. `skip` accepts `no-useful-knowledge` or `duplicate`; `blocked` can record a known native denial, conflict or unavailability. They are never routine obligations. An earlier optional skip does not prevent a later validated useful save in the same event. A saved receipt is immutable: an identical candidate replays idempotently and changed input for that event is rejected. Existing metadata retention remains bounded at 512 receipts; actual-change journals and private Git checkpoints retain recovery evidence.
 
