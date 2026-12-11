@@ -23,7 +23,7 @@ import opencode_eligibility
 
 
 TEXT = {'.md', '.mdx', '.rst', '.txt', '.json', '.yaml', '.yml', '.py', '.js', '.ts', '.sh', '.sql'}
-MODULES = {'.mjs', '.cjs'}
+SCOPED_TEXT = {'.mjs', '.cjs', '.sb'}
 NAME = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]{0,127}\Z')
 MAX_FILE = 512 * 1024
 MAX_TOTAL = 16 * 1024 * 1024
@@ -268,8 +268,8 @@ def public_component(name):
             and name.casefold().split('.')[0] not in cap.PRIVATE | {'tokens', 'auth'})
 
 
-def documents(folder, include_modules=False):
-    extensions = TEXT | MODULES if include_modules else TEXT
+def documents(folder, include_scoped_text=False):
+    extensions = TEXT | SCOPED_TEXT if include_scoped_text else TEXT
     yield 'SKILL.md'
     for subdir in ('references', 'scripts', 'assets'):
         base = folder/subdir
@@ -332,8 +332,8 @@ def run(args, api=None):
     with closing(sqlite3.connect(':memory:')) as db:
         db.execute("CREATE VIRTUAL TABLE docs USING fts5(name, path, text, tokenize='porter unicode61')")
         for name, folder, skill, receipt, row, shared, scope in bundles(args, dirs, api):
-            include_modules = bool(args.bundle) or scope == 'project'
-            local = ((rel, folder/rel) for rel in documents(folder, include_modules))
+            include_scoped_text = bool(args.bundle) or scope == 'project'
+            local = ((rel, folder/rel) for rel in documents(folder, include_scoped_text))
             support = staged_shelf.shared_files(folder,skill,receipt,row,shared)
             for rel, candidate in itertools.chain(local,support):
                 if wanted and rel != wanted[1]:

@@ -112,6 +112,8 @@ def builder_identity():
  paths=[ROOT/'nstack.py',ROOT/'lib/skill_build.py',ROOT/'lib/academic_addon.py',ROOT/'lib/publish_scope.py',ROOT/'lib/claim_evidence.py',ROOT/'lib/closure.py',ROOT/'lib/voltage_check.py',ROOT/'lib/gh_comments.py',ROOT/'lib/unreal_two_shot_probe.py',ROOT/'lib/gp_delivery_guard.py',ROOT/'lib/unreal_animation_probe.py']+sorted((ROOT/'lib').glob('patch_*.py'))
  # Readable English assets are build inputs, including text-only corrections.
  paths+=sorted(p for p in (ROOT/'ports/english').rglob('*') if p.is_file())
+ paths.append(ROOT/'LICENSE')
+ paths += [ROOT/'ports/hyperframes-offline-macos'/name for name in ('offline-macos.md', 'offline-macos-probe.py', 'offline-macos.sb')]
  paths+=[ROOT/'addons/agent-reach/SOURCE.json']+sorted((ROOT/'addons/agent-reach/references').glob('*.md'))
  paths+=sorted(p for p in (ROOT/'addons/agent-reach/ENGLISH-PORT').rglob('*') if p.is_file())
  return sha(json.dumps({str(p.relative_to(ROOT)):sha(p.read_bytes()) for p in paths},sort_keys=True).encode())

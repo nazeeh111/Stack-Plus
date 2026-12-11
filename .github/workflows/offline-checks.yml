@@ -23,6 +23,8 @@ jobs:
           python3 -m unittest discover -s tests -p 'test_selected_catalog.py'
           python3 -m unittest discover -s tests -p 'test_publisher.py'
           python3 -m unittest discover -s tests -p 'test_vault*.py'
+      - name: Check project note correction, recall and replay
+        run: python3 -m unittest discover -s tests -p 'test_knowledge_continuity.py'
       - name: Test CPU transcription admission
         run: python3 -m unittest discover -s tests -p 'test_whisper_cpu.py'
       - name: Check the outcome benchmark grader
