@@ -40,6 +40,26 @@ def include_cli_motion(source, entry, revision):
         entry.write_text(instructions.replace(old, new))
 
 
+def include_cli_offline_macos(entry, assets, license_file):
+    """Attach the optional, locally qualified render recipe to the CLI leaf."""
+    ref = 'references/offline-macos.md'
+    heading = '## Native runtime binding'
+    link = f'For a private macOS render, use the [offline render recipe]({ref}) and run its probe before opening the scene.'
+    text = entry.read_text()
+    if text.count(heading) != 1 or text.count(ref) != text.count(link) or text.count(link) > 1:
+        raise ValueError('Review the HyperFrames CLI offline render handoff')
+    sources = {name: assets/name for name in ('offline-macos.md', 'offline-macos-probe.py', 'offline-macos.sb')}
+    sources['offline-macos-LICENSE.txt'] = license_file
+    for name, source in sources.items():
+        target = entry.parent/'references'/name
+        if target.is_symlink() or (target.exists() and target.read_bytes() != source.read_bytes()):
+            raise ValueError(f'Locally changed HyperFrames support: {target}')
+        if not target.exists():
+            shutil.copyfile(source, target)
+    if link not in text:
+        entry.write_text(text.rstrip() + '\n\n' + link + '\n')
+
+
 def include_map_techniques(source, out):
     """Keep the assets, examples and guides of each selected map technique together."""
     techniques = out / REMOTION_ROUTER.parent.parent / 'remotion-maps/techniques'

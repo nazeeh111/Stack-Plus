@@ -48,6 +48,27 @@ class MediaCredentials(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         return json.loads(result.stdout)
 
+
+    def test_cli_offline_macos_bundle_and_host_bindings(self):
+        from skill_build import materialize
+        catalog = json.loads((ROOT/'registry/manifest.json').read_text())
+        spec = next(row for row in catalog['skills'] if row['candidate_id'] == 'P215' and row['source_path'] == 'skills/hyperframes-cli/SKILL.md')
+        component = next(row for row in catalog['components'] if row['id'] == 'P215')
+        package = self.base/'package'
+        entry_dir = materialize(SOURCE, package, spec, component, catalog)
+        entry = package/entry_dir/'SKILL.md'
+        self.assertEqual(entry.read_text().count('(references/offline-macos.md)'), 1)
+        self.assertIn(PRIVACY_BOUNDARY, entry.read_text())
+        from skill_names import expose_files
+        files = {str(path.relative_to(package)): (path.read_bytes(), 0o444)
+                 for path in package.rglob('*') if path.is_file()}
+        exposed = expose_files('hyperframes-cli', files, str(entry.relative_to(package)), 'hyperframes-video-cli')
+        self.assertIn(b'name: hyperframes-video-cli', exposed[str(entry.relative_to(package))][0])
+        assets = ROOT/'ports/hyperframes-offline-macos'
+        for name in ('offline-macos.md', 'offline-macos-probe.py', 'offline-macos.sb'):
+            self.assertEqual((entry.parent/'references'/name).read_bytes(), (assets/name).read_bytes())
+        self.assertEqual((entry.parent/'references/offline-macos-LICENSE.txt').read_bytes(), (ROOT/'LICENSE').read_bytes())
+
     def test_cli_keyframe_guide_is_local_and_complete(self):
         from patch_media import include_cli_motion
         entry = self.out/'skills/hyperframes-cli/SKILL.md'
