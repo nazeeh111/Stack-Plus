@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import builtins
+from collections import Counter
 import copy
 from contextlib import contextmanager
 import datetime as dt
@@ -426,8 +427,8 @@ def verify_late_checkpoint(fs, target: Path, expected: dict, journal: Path) -> t
     return observed, outcome
 
 
-def entries(body: str):
-    """Read only generated blocks with intact content. Preserve everything around them."""
+def entries(body: str, *, intact_only: bool = False):
+    """Reject damage except when inventorying intact blocks before a full-body repair."""
     start = 0
     offset = 0
     active = None
@@ -447,25 +448,38 @@ def entries(body: str):
                 continue
         if value.startswith(ENTRY_START):
             header = ENTRY_HEADER.fullmatch(value)
-            if not header or active:
+            if (not header or active) and not intact_only:
                 raise Rejected("ambiguous entry markers; reconcile the note")
-            active = header.groups()
+            active = header.groups() if header else None
             start = offset
             content_start = offset + len(line)
         elif value == ENTRY_END:
-            if not active:
+            if not active and not intact_only:
                 raise Rejected("unexpected end of entry; reconcile the note")
-            key, expected = active
-            content = body[content_start:offset]
-            if digest(content.encode()) != expected:
-                raise Rejected("entry contains author edits; reconcile the note")
-            yield key, start, offset + len(line), content
-            active = None
+            if active:
+                key, expected = active
+                content = body[content_start:offset]
+                if digest(content.encode()) == expected:
+                    yield key, start, offset + len(line), content
+                elif not intact_only:
+                    raise Rejected("entry contains author edits; reconcile the note")
+                active = None
         offset += len(line)
-    if active:
+    if active and not intact_only:
         raise Rejected("incomplete entry; reconcile the note")
-    if fence is not None:
+    if fence is not None and not intact_only:
         raise Rejected("unclosed Markdown code fence; reconcile the note")
+
+
+def prose_body(previous: str, proposed: str) -> str:
+    """A full-body edit may repair broken markers but must preserve intact entries."""
+    body = proposed.rstrip() + "\n"
+    if any(marker in text for text in (previous, body) for marker in (ENTRY_START, ENTRY_END)):
+        existing = Counter((key, text) for key, _, _, text in entries(previous, intact_only=True))
+        revised = Counter((key, text) for key, _, _, text in entries(body))
+        if revised != existing:
+            raise Rejected("preserve intact entries in full-body edits; use a keyed update for decisions")
+    return body
 
 
 def entry_body(body: str, candidate: dict) -> str:
@@ -661,7 +675,7 @@ def prepare(cfg: dict, candidate: dict, host: str, session: str, event_id: str) 
         if not isinstance(candidate["expected_sha256"], str) or not HASH.fullmatch(candidate["expected_sha256"]) or digest(before) != candidate["expected_sha256"] or old.get("note_id") != candidate["note_id"] or old.get("generation") != str(generation) or old.get("scope") != candidate["scope"] or old.get("owner") != cfg["owner"] or not valid_state:
             raise Rejected("note ID/scope/generation/hash precondition failed")
         note_checkpoint(cfg, candidate["note"], old, candidate["expected_sha256"])
-        body = entry_body(old_body, candidate) if keyed else candidate["body"].rstrip() + "\n"
+        body = entry_body(old_body, candidate) if keyed else prose_body(old_body, candidate["body"])
         # Keyed entries carry their own evidence even when another entry was saved last.
         same_source = candidate["source_kind"] == "current-context" or all(
             old.get(field) == candidate[field] for field in ("source_kind", "source", "source_sha256", "source_revision"))
@@ -670,7 +684,7 @@ def prepare(cfg: dict, candidate: dict, host: str, session: str, event_id: str) 
     else:
         if target.exists() or generation != 0 or candidate["expected_sha256"] is not None:
             raise Rejected("new note requires absent target and generation zero")
-        body = entry_body("", candidate) if keyed else candidate["body"].rstrip() + "\n"
+        body = entry_body("", candidate) if keyed else prose_body("", candidate["body"])
     values = {"note_id": candidate["note_id"], "owner": cfg["owner"], "scope": candidate["scope"], "state": "current", "generation": generation + 1, "source_kind": candidate["source_kind"], "source": candidate["source"], "source_sha256": candidate["source_sha256"], "source_revision": candidate["source_revision"], "source_verification": "file bytes/hash verified; claim meaning remains lead-reviewed" if source else "lead current-context attribution; no independent file verification", "event_date": candidate["event_date"], "observed_date": dt.date.today().isoformat(), "supersedes": f"{candidate['note_id']} generation {generation}" if generation else "none", "correction_reason": candidate["reason"], "correction_path": candidate["note"], "capture_host": host, "capture_event": identity(host, session, event_id)}
     header = updated_header(before, values)
     after = ("---\n" + header + "\n---\n" + body).encode()
