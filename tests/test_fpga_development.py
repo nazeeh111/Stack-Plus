@@ -60,12 +60,12 @@ class FPGADevelopment(unittest.TestCase):
             self.assertTrue(alias.is_symlink())
             self.assertEqual(list(target.iterdir()), [])
 
-    @unittest.skipUnless(os.environ.get('NSTACK_FPGA_STATE'), 'Explicit reviewed FPGA state not selected')
+    @unittest.skipUnless(os.environ.get('STACKPLUS_FPGA_STATE'), 'Explicit reviewed FPGA state not selected')
     def test_actual_icarus_yosys_and_data_loss_negative(self):
         with tempfile.TemporaryDirectory(prefix='fpga-test-', dir='/private/tmp') as tmp:
             output = Path(tmp)/'check'
             run = subprocess.run([sys.executable, str(INTEGRATION/'runtime.py'), 'check', '--state',
-                os.environ['NSTACK_FPGA_STATE'], '--out', str(output)], capture_output=True, text=True, timeout=240)
+                os.environ['STACKPLUS_FPGA_STATE'], '--out', str(output)], capture_output=True, text=True, timeout=240)
             self.assertEqual(run.returncode, 0, run.stdout+run.stderr)
             data = json.loads((output/'RESULT.json').read_text())
             self.assertTrue(data['passed'])

@@ -23,7 +23,7 @@ python3 examples/clap/scripts/make_input.py --decay 1.1 --output /absolute/task/
 Use the commissioned environment to reject the obsolete handoff, then rebuild:
 
 ```sh
-"${NSTACK_STATE:-$HOME/Library/Application Support/nstack}/runtimes/P318/rt60/venv/bin/python" \
+"${STACKPLUS_STATE:-$HOME/Library/Application Support/stackplus}/runtimes/P318/rt60/venv/bin/python" \
   examples/clap/scripts/verify.py /absolute/task/baseline --current-input /absolute/task/changed.wav
 # The previous command must fail: Stale accepted input.
 sh examples/clap/regenerate.sh /absolute/task/changed.wav /absolute/task/corrected

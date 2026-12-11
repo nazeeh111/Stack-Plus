@@ -14,7 +14,7 @@ SKILLS_URL = 'https://codeload.github.com/shinyobjectz/raea-skills/tar.gz/' + SK
 LICENSES = {'LICENSE': 'fe3ce8198545420f93b83a2fd02e6fff4a4414ffcb2309df50878adf39d1c392',
             'NOTICE': 'b1c99bce77af0225aa0dc888c9e717acb489b40a5fd2ca01c045469a815dee40'}
 FILES_SHA256 = 'c18a9ab9963b0de2de3f9b0c1037376867bd685e8ecbe6d21c2798acfbe5ab49'
-STATE = P(os.environ.get('NSTACK_STATE', P.home() / 'Library/Application Support/nstack'))
+STATE = P(os.environ.get('STACKPLUS_STATE', P.home() / 'Library/Application Support/stackplus'))
 FATAL = re.compile(r'REFUSED|panicked at|GPU[^\n]*(?:error|stopped|out of memory)|wgpu[^\n]*error|Validation Error', re.I)
 
 
@@ -125,7 +125,7 @@ def install(state=STATE, archive=None, skills_archive=None, gh=None):
         prefix = 'raea-skills-' + SKILLS_REVISION
         extract(skills, payload, lambda n: n.startswith(prefix + '/skills/raea/') or n == prefix + '/LICENSE')
         source = {'repository': 'shinyobjectz/raea', 'version': VERSION, 'revision': REVISION, 'url': URL,
-            'archive_sha256': SHA256, 'engine_license': 'FSL-1.1-ALv2; retained separately from MIT nstack',
+            'archive_sha256': SHA256, 'engine_license': 'FSL-1.1-ALv2; retained separately from MIT Stack+',
             'skills_revision': SKILLS_REVISION, 'skills_sha256': SKILLS_SHA256, 'skills_license': 'Apache-2.0',
             'attestation_verified': True, 'files': manifest(payload)}
         if hashlib.sha256(json.dumps(source['files'], sort_keys=True, separators=(',', ':')).encode()).hexdigest() != FILES_SHA256: raise ValueError('Unexpected release payload')
@@ -176,7 +176,7 @@ def preflight(binary, source, out, env, width, height, fps, frames, timeout):
     script.write_text('import ' + json.dumps(str(source)) + ';\n'
         'import {getCompositions} from "raea";\nconst c=getCompositions();\nconst e=' + json.dumps(expected) + ';\n'
         'if(c.length!==1||Object.keys(e).some(k=>c[0][k]!==e[k]))'
-        'throw new Error("NSTACK_PREFLIGHT_MISMATCH: expected one composition with "+JSON.stringify(e));\n'
+        'throw new Error("STACKPLUS_PREFLIGHT_MISMATCH: expected one composition with "+JSON.stringify(e));\n'
         'export default function(){}\n')
     # Keep the script's5s execution cap, allowing bounded cold bootstrap time.
     script_limit, phase_limit = min(5, timeout), min(30, timeout)
@@ -243,7 +243,7 @@ def main():
         binary = install(args.state, args.archive, args.skills_archive, args.gh) if args.command == 'install' else verify(root)
         if args.command in ('install', 'verify'): print(json.dumps({'binary': str(binary), 'version': VERSION, 'sha256': digest(binary), 'skill_support': str(root / 'payload' / ('raea-skills-' + SKILLS_REVISION) / 'skills/raea')}))
         elif args.command == 'help':
-            with tempfile.TemporaryDirectory(prefix='nstack-raea-help-') as home:
+            with tempfile.TemporaryDirectory(prefix='stackplus-raea-help-') as home:
                 subprocess.run([str(binary), '--help'], env=isolated_env(home, binary.parent), check=True, timeout=30)
         else: print(json.dumps(render(binary, args.source, args.outdir, args.width, args.height, args.fps, args.frames, args.timeout), indent=2))
     except (ValueError, OSError, subprocess.SubprocessError) as e: p.exit(2, str(e) + '\n')

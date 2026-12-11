@@ -16,8 +16,8 @@ import patch_hf
 import patch_training
 
 PIN = '25910b3d0ba31a2ba102f901cdc9e008c278a69c'
-SOURCE = pathlib.Path(os.environ.get('NSTACK_TEST_HF_SOURCE', str(
-    pathlib.Path.home() / 'Library/Application Support/nstack/sources/huggingface--skills' / PIN)))
+SOURCE = pathlib.Path(os.environ.get('STACKPLUS_TEST_HF_SOURCE', str(
+    pathlib.Path.home() / 'Library/Application Support/stackplus/sources/huggingface--skills' / PIN)))
 NAMES = ('train-sentence-transformers', 'hf-cli', 'huggingface-local-models',
          'trl-training', 'huggingface-datasets', 'huggingface-spaces')
 
@@ -35,7 +35,7 @@ class TrainingCore(ast.NodeTransformer):
         return node
 
     def visit_ImportFrom(self, node):
-        return None if node.module == 'nstack_publish_scope' else node
+        return None if node.module == 'stackplus_publish_scope' else node
 
     def visit_FunctionDef(self, node):
         if node.name == 'log_trackio_dashboard':
@@ -68,12 +68,12 @@ class TrainingCore(ast.NodeTransformer):
 class HFMethodPreservation(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        receipt = SOURCE / '.nstack-source.json'
+        receipt = SOURCE / '.stackplus-source.json'
         if not receipt.is_file():
             raise unittest.SkipTest('Exact pinned offline source unavailable; no acquisition')
         data = json.loads(receipt.read_text())
         assert (data['repository'], data['revision']) == ('huggingface/skills', PIN)
-        cls.temp = tempfile.TemporaryDirectory(prefix='nstack-hf-fidelity-')
+        cls.temp = tempfile.TemporaryDirectory(prefix='stackplus-hf-fidelity-')
         cls.addClassCleanup(cls.temp.cleanup)
         cls.outputs = {}
         for name in NAMES:
@@ -135,7 +135,7 @@ class HFMethodPreservation(unittest.TestCase):
                 self.assertIn('report_to="none"', file.read_text())
                 self.assertIn('publish_if_authorized(', file.read_text())
                 self.assertIn('save_pretrained(', file.read_text())
-        self.assertEqual((out / 'scripts/nstack_publish_scope.py').read_bytes(), (ROOT / 'lib/publish_scope.py').read_bytes())
+        self.assertEqual((out / 'scripts/stackplus_publish_scope.py').read_bytes(), (ROOT / 'lib/publish_scope.py').read_bytes())
 
     def test_hf_cli_has_full_active_catalog_and_saved_support(self):
         raw = (SOURCE / 'skills/hf-cli/SKILL.md').read_text()
@@ -170,8 +170,8 @@ class HFMethodPreservation(unittest.TestCase):
         local = (self.outputs['huggingface-local-models'] / 'SKILL.md').read_text()
         self.assertNotIn('## Target acceptance', local)
         self.assertIn('cmake --build build --config Release', local)
-        self.assertIn('NSTACK_REVIEWED_LLAMA_COMMIT', local)
-        self.assertIn('NSTACK_MODEL_COMMIT', local)
+        self.assertIn('STACKPLUS_REVIEWED_LLAMA_COMMIT', local)
+        self.assertIn('STACKPLUS_MODEL_COMMIT', local)
         datasets = (self.outputs['huggingface-datasets'] / 'SKILL.md').read_text()
         self.assertNotIn('## Agent Traces', datasets)
         self.assertNotIn('~/.codex/sessions', datasets)

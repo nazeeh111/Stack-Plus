@@ -14,8 +14,8 @@ from transaction import Transaction, fingerprint
 
 class RepairOwnership(unittest.TestCase):
     def setUp(self):
-        saved = native.nstack.STATE
-        self.addCleanup(setattr, native.nstack, 'STATE', saved)
+        saved = native.stackplus.STATE
+        self.addCleanup(setattr, native.stackplus, 'STATE', saved)
 
     def exercise(self, substitute):
         with tempfile.TemporaryDirectory() as tmp:
@@ -34,8 +34,8 @@ class RepairOwnership(unittest.TestCase):
             agents.parent.mkdir()
             agents.write_text('original instructions\n')
             args = fixture.args(home, state)
-            with patch.object(native.nstack, 'build', return_value=source), patch.object(
-                native.nstack, 'registered_release', return_value=(receipt, {}, leaf)
+            with patch.object(native.stackplus, 'build', return_value=source), patch.object(
+                native.stackplus, 'registered_release', return_value=(receipt, {}, leaf)
             ):
                 result = native.apply(args)
                 target = parent / 'skills'
@@ -94,8 +94,8 @@ class RepairOwnership(unittest.TestCase):
             fixture = fixtures.NativeSetup()
             source, leaf, receipt = fixture.fixture(base)
             args = fixture.args(home, state)
-            with patch.object(native.nstack, 'build', return_value=source), patch.object(
-                native.nstack, 'registered_release', return_value=(receipt, {}, leaf)
+            with patch.object(native.stackplus, 'build', return_value=source), patch.object(
+                native.stackplus, 'registered_release', return_value=(receipt, {}, leaf)
             ):
                 result = native.apply(args)
                 target = home / '.agents/skills'
@@ -121,8 +121,8 @@ class RepairOwnership(unittest.TestCase):
             fixture = fixtures.NativeSetup()
             source, leaf, receipt = fixture.fixture(base)
             args = fixture.args(home, state)
-            with patch.object(native.nstack, 'build', return_value=source), patch.object(
-                native.nstack, 'registered_release', return_value=(receipt, {}, leaf)
+            with patch.object(native.stackplus, 'build', return_value=source), patch.object(
+                native.stackplus, 'registered_release', return_value=(receipt, {}, leaf)
             ):
                 native.apply(args)
                 parent = home / '.agents'
@@ -153,8 +153,8 @@ class RepairOwnership(unittest.TestCase):
             fixture = fixtures.NativeSetup()
             source, leaf, receipt = fixture.fixture(base)
             args = fixture.args(home, state)
-            with patch.object(native.nstack, 'build', return_value=source), patch.object(
-                native.nstack, 'registered_release', return_value=(receipt, {}, leaf)
+            with patch.object(native.stackplus, 'build', return_value=source), patch.object(
+                native.stackplus, 'registered_release', return_value=(receipt, {}, leaf)
             ):
                 result = native.apply(args)
                 target = home / '.agents/skills'

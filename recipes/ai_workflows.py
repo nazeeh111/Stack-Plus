@@ -18,7 +18,7 @@ from urllib.parse import unquote, urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE = ROOT / 'integrations/ai-workflows'
-STATE = Path(os.environ.get('NSTACK_STATE', Path.home() / 'Library/Application Support/nstack'))
+STATE = Path(os.environ.get('STACKPLUS_STATE', Path.home() / 'Library/Application Support/stackplus'))
 BASE = 'docker.io/library/python@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b'
 OWNER = 'ai-workflows'
 INPUTS = ('Dockerfile', 'requirements.lock', 'smoke.py', 'SOURCE.json')
@@ -82,7 +82,7 @@ class Runtime:
         config = safe_directory(self.parent / 'client-configs' / uuid.uuid4().hex)
         self.env = {'PATH': '/usr/bin:/bin', 'HOME': str(home), 'DOCKER_CONFIG': str(config),
                     'DOCKER_HOST': docker_host, 'LANG': 'C.UTF-8'}
-        self.image = 'nstack-ai-workflows:' + self.fingerprint
+        self.image = 'stackplus-ai-workflows:' + self.fingerprint
 
     def call(self, args, log=None, check=True, timeout=600):
         result = subprocess.run([self.docker, *map(str, args)], env=self.env, capture_output=True,
@@ -103,7 +103,7 @@ class Runtime:
     def image_info(self):
         info = json.loads(self.call(['image', 'inspect', self.image]).stdout)[0]
         labels = info['Config'].get('Labels') or {}
-        if labels.get('org.nstack.owner') != OWNER or labels.get('org.nstack.fingerprint') != self.fingerprint:
+        if labels.get('org.stackplus.owner') != OWNER or labels.get('org.stackplus.fingerprint') != self.fingerprint:
             raise ValueError('Unowned or changed image preserved')
         if info.get('Architecture') != 'arm64' or info.get('Os') != 'linux':
             raise ValueError('This wheel lock is Linux arm64 only')
@@ -153,16 +153,16 @@ class Runtime:
             wheels = context / 'wheelhouse'
             wheels.mkdir()
             self.call(['pull', BASE], stage / 'pull')
-            self.call(['run', '--rm', '--name', 'nstack-ai-download-' + uuid.uuid4().hex,
-                       '--label', 'org.nstack.owner=' + OWNER, '--read-only', '--memory', '1g', '--cpus', '1',
+            self.call(['run', '--rm', '--name', 'stackplus-ai-download-' + uuid.uuid4().hex,
+                       '--label', 'org.stackplus.owner=' + OWNER, '--read-only', '--memory', '1g', '--cpus', '1',
                        '--pids-limit', '128', '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges',
                        '--user', f'{os.getuid()}:{os.getgid()}', '--tmpfs', '/tmp:rw,nosuid,nodev,size=256m',
                        '--mount', f'type=bind,source={context},target=/work', BASE,
                        'python', '-m', 'pip', 'download', '--no-cache-dir', '--disable-pip-version-check',
                        '--index-url', 'https://pypi.org/simple', '--only-binary=:all:', '--no-deps',
                        '--require-hashes', '--dest', '/work/wheelhouse', '-r', '/work/requirements.lock'], stage / 'download')
-            self.call(['build', '--network', 'none', '--pull=false', '--label', 'org.nstack.owner=' + OWNER,
-                       '--label', 'org.nstack.fingerprint=' + self.fingerprint, '--tag', self.image, context], stage / 'build')
+            self.call(['build', '--network', 'none', '--pull=false', '--label', 'org.stackplus.owner=' + OWNER,
+                       '--label', 'org.stackplus.fingerprint=' + self.fingerprint, '--tag', self.image, context], stage / 'build')
             built = self.image_info()
             self.call(['image', 'save', '--output', stage / 'runtime-image.tar', built['Id']], stage / 'save-image')
             (stage / 'runtime-image.tar').chmod(0o600)
@@ -182,9 +182,9 @@ class Runtime:
         out = Path(out).absolute()
         if out.resolve() != out or not out.is_dir() or out.parent != self.root / 'runs' or not re.fullmatch('[0-9a-f]{32}', out.name):
             raise ValueError('A real owned output directory is required')
-        name = 'nstack-ai-run-' + uuid.uuid4().hex
-        args = ['create', '--name', name, '--label', 'org.nstack.owner=' + OWNER,
-                '--label', 'org.nstack.fingerprint=' + self.fingerprint, '--network', 'none',
+        name = 'stackplus-ai-run-' + uuid.uuid4().hex
+        args = ['create', '--name', name, '--label', 'org.stackplus.owner=' + OWNER,
+                '--label', 'org.stackplus.fingerprint=' + self.fingerprint, '--network', 'none',
                 '--read-only', '--memory', '1g', '--cpus', '1', '--pids-limit', '128',
                 '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges',
                 '--user', f'{os.getuid()}:{os.getgid()}', '--tmpfs', '/tmp:rw,nosuid,nodev,noexec,size=64m',
@@ -207,7 +207,7 @@ class Runtime:
         finally:
             # Only remove the exact owned name/label; no daemon-wide cleanup.
             current = json.loads(self.call(['inspect', name]).stdout)[0]
-            if (current['Config'].get('Labels') or {}).get('org.nstack.owner') == OWNER:
+            if (current['Config'].get('Labels') or {}).get('org.stackplus.owner') == OWNER:
                 self.call(['rm', '--force', name])
 
     def bounded_project(self, project):
@@ -256,7 +256,7 @@ class Runtime:
 def validate_container(info, out, project, fingerprint, image_id):
     host = info['HostConfig']
     labels = info['Config'].get('Labels') or {}
-    if labels.get('org.nstack.owner') != OWNER or labels.get('org.nstack.fingerprint') != fingerprint or info['Image'] != image_id:
+    if labels.get('org.stackplus.owner') != OWNER or labels.get('org.stackplus.fingerprint') != fingerprint or info['Image'] != image_id:
         raise ValueError('Container ownership/image differs')
     if host['NetworkMode'] != 'none' or not host['ReadonlyRootfs'] or host.get('Privileged'):
         raise ValueError('Container isolation differs')

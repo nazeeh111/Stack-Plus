@@ -120,12 +120,12 @@ For an existing profile, install only the two GUI package files from this checko
 
 ```sh
 python3 opencode_setup.py install --harness-only --codex-harness "$(command -v codex)" \
-  --state "$HOME/.local/share/nstack/opencode-harness"
+  --state "$HOME/.local/share/stackplus/opencode-harness"
 ```
 
-OpenCode discovers the global package at `~/.config/opencode/plugins/nstack-codex`. A matching native allow rule must already exist when the profile denies plugins by default. This installer preserves the configuration, local overrides, existing policies and GUI settings. If the app has not picked up the package yet, open a new session in the project and use **Settings → Extensions → Plugins** to inspect the desktop extension. OpenCode documents native plugin discovery and reloading. [OpenCode plugin guide](https://opencode.ai/docs/plugins/)
+OpenCode discovers the global package at `~/.config/opencode/plugins/stackplus-codex`. A matching native allow rule must already exist when the profile denies plugins by default. This installer preserves the configuration, local overrides, existing policies and GUI settings. If the app has not picked up the package yet, open a new session in the project and use **Settings → Extensions → Plugins** to inspect the desktop extension. OpenCode documents native plugin discovery and reloading. [OpenCode plugin guide](https://opencode.ai/docs/plugins/)
 
-The command works on the app’s built-in server. Running it again selects the existing project terminal. It starts the chosen executable directly with the session directory and no arguments or permission overrides. The complete-profile installer also accepts `--codex-harness` when installing a new profile. To reverse the launcher-only command above, run `"$HOME/.local/share/nstack/opencode-harness/rollback.sh"`. The recorded rollback preserves pre-existing files and detects subsequent edits.
+The command works on the app’s built-in server. Running it again selects the existing project terminal. It starts the chosen executable directly with the session directory and no arguments or permission overrides. The complete-profile installer also accepts `--codex-harness` when installing a new profile. To reverse the launcher-only command above, run `"$HOME/.local/share/stackplus/opencode-harness/rollback.sh"`. The recorded rollback preserves pre-existing files and detects subsequent edits.
 
 On OpenCode Desktop 2.4.2, selecting the actual slash command opened the native Codex CLI. Codex selected 01, read a synthetic exhibit’s project skill, and wrote its handoff code while preserving the original opening hours. A separate file read and the native saved Codex turn confirmed the result. The OpenCode chat sent no provider request. [Pinned OpenCode terminal API](https://github.com/anomalyco/opencode/blob/fc31a485317970bcf6be7b431a9830aaef875731/packages/protocol/src/groups/persistent-pty.ts)
 
@@ -144,7 +144,7 @@ block a conflicting rollback instead of being discarded. Empty parent directorie
 may remain after rollback; projects, notes and conversations are preserved.
 
 ```sh
-"$HOME/Library/Application Support/nstack/rollback.sh"
+"$HOME/Library/Application Support/stackplus/rollback.sh"
 ```
 
 Quit Obsidian before the full chain if it includes an Obsidian application

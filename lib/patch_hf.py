@@ -18,10 +18,10 @@ def patch(name,out):
   folder=out/'references';folder.mkdir(exist_ok=True);(folder/'command-catalog.md').write_text('# Pinned upstream command reference\n\nCommands reflect the reviewed source catalog. Check installed help, immutable runtime lock and task authority; do not execute latest updates, skill installers, whole-session uploads or paid jobs from these examples.\n\n'+reference)
  elif name=='huggingface-local-models':
   s=change(s,'make\n','cmake -B build -DCMAKE_BUILD_TYPE=Release\ncmake --build build --config Release\n')
-  s=change(s,'git clone https://github.com/ggml-org/llama.cpp\ncd llama.cpp','git clone https://github.com/ggml-org/llama.cpp\ncd llama.cpp\ngit checkout --detach "$NSTACK_REVIEWED_LLAMA_COMMIT"  # required immutable compatible runtime lock')
+  s=change(s,'git clone https://github.com/ggml-org/llama.cpp\ncd llama.cpp','git clone https://github.com/ggml-org/llama.cpp\ncd llama.cpp\ngit checkout --detach "$STACKPLUS_REVIEWED_LLAMA_COMMIT"  # required immutable compatible runtime lock')
   s=change(s,'4. Confirm exact `.gguf` filenames with `https://huggingface.co/api/models/<repo>/tree/main?recursive=true`.','4. Resolve the exact model commit and inspect its tree at that revision; record model-card rights, exact GGUF/projector filenames and file digests. Never treat main as an immutable lock.')
   s=change(s,'5. Launch with `llama-cli -hf <repo>:<QUANT>` or `llama-server -hf <repo>:<QUANT>`.','5. Download the exact reviewed revision and verified GGUF locally; launch the locked runtime with `-m /verified/path/model.gguf`. Direct -hf examples below are discovery sketches and must be converted to immutable local artifacts before execution.')
-  s=change(s,'hf download <repo-without-gguf> --local-dir ./model-src','hf download <repo-without-gguf> --revision "$NSTACK_MODEL_COMMIT" --local-dir ./model-src')
+  s=change(s,'hf download <repo-without-gguf> --local-dir ./model-src','hf download <repo-without-gguf> --revision "$STACKPLUS_MODEL_COMMIT" --local-dir ./model-src')
  elif name=='trl-training':
   pass  # Preserve the upstream training method without an appended framework.
  elif name=='huggingface-datasets':

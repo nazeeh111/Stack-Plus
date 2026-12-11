@@ -135,7 +135,7 @@ class Transaction:
  @contextlib.contextmanager
  def lock(self):
   # All runs in one state/runs parent serialize the live profile, not just a run ID.
-  with (self.run.parent/'.nstack-profile-writer.lock').open('a') as f:
+  with (self.run.parent/'.stackplus-profile-writer.lock').open('a') as f:
    fcntl.flock(f,fcntl.LOCK_EX);self.rows=json.loads(self.file.read_text()) if self.file.exists() else []
    self.normalize_fingerprints()
    self.held=True
@@ -275,7 +275,9 @@ class Transaction:
    if row['kind']=='config' and current['kind']=='file' and current!=row['after']:
     import config_merge as cm
     if row['before']['kind'] not in ('file','absent'):raise ValueError('Changed replacement of linked config requires manual reconciliation; preserving both current bytes and original link backup')
-    before=P(row['backup']).read_text() if row['before']['kind']=='file' else '';after=P(row['config_after']).read_text();settings=row['config'];updates=[(p,cm.MISSING if v=={'nstack_absent':True} else v) for p,v in settings['updates']]
+    before=P(row['backup']).read_text() if row['before']['kind']=='file' else '';after=P(row['config_after']).read_text();settings=row['config']
+    # Decode both journal generations without rewriting historical records.
+    updates=[(p,cm.MISSING if v in ({'stackplus_absent':True},{'nstack_absent':True}) else v) for p,v in settings['updates']]
     merged=cm.inverse(path.read_text(),before,after,updates,settings['retire']);same(path,current);copy(path,stage)
     with stage.open('w') as f:f.write(merged);f.flush();os.fsync(f.fileno())
     original_meta=row['before'].get('metadata',{});installed_meta=row['after'].get('metadata',{});current_meta=current['metadata']

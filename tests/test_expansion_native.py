@@ -43,7 +43,7 @@ class ExpansionDelivery(unittest.TestCase):
             shutil.copy2(ROOT / 'integrations' / 'research' / 'README.md',
                          retained / 'integrations' / 'research' / 'README.md')
             with patch.object(native, 'ROOT', checkout), \
-                    patch.object(native.nstack, 'STATE', state), \
+                    patch.object(native.stackplus, 'STATE', state), \
                     patch.object(native.profile_install, 'stage', return_value=retained):
                 release, index = native.prepare(state, [], additions)
                 portable, portable_index = claude.prepare(state, [], additions)

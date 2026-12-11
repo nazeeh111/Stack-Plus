@@ -11,7 +11,7 @@ import importlib.util
 from pathlib import Path
 
 _spec = importlib.util.spec_from_file_location(
-    'nstack_native_setup', Path(__file__).with_name('app_server_no_model.py'))
+    'stackplus_native_setup', Path(__file__).with_name('app_server_no_model.py'))
 _setup = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_setup)
 

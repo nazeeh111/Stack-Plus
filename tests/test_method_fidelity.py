@@ -12,18 +12,18 @@ def natural(text,name):return re.sub(r'(?m)^name:.*$', 'name: '+name,text,count=
 class MethodFidelity(unittest.TestCase):
  @classmethod
  def setUpClass(cls):
-  cls.registry=json.loads((ROOT/'registry/manifest.json').read_text());comps={c['id']:c for c in cls.registry['components']};cls.temp=tempfile.TemporaryDirectory(prefix='nstack-method-fidelity-');cls.addClassCleanup(cls.temp.cleanup);cls.outputs={};cls.sources={}
+  cls.registry=json.loads((ROOT/'registry/manifest.json').read_text());comps={c['id']:c for c in cls.registry['components']};cls.temp=tempfile.TemporaryDirectory(prefix='stackplus-method-fidelity-');cls.addClassCleanup(cls.temp.cleanup);cls.outputs={};cls.sources={}
   plain_science={'uncertainty-and-units','hypothesis-generation','experimental-design','statistical-power','citation-management','lab-hardware-cad','scientific-writing','statistical-analysis','qutip'}
   targets=[s for name,s in selection() if(s['candidate_id']=='P001' and s['delivery']=='narrow-patched leaf')or(s['candidate_id']=='L010' and P(s['source_path']).parent.name=='mcp-builder')or(s['candidate_id']=='P195' and P(s['source_path']).parent.name=='differential-review')or(s['candidate_id']=='L014' and s['delivery']=='narrow-patched leaf')or(s['candidate_id']=='L050' and P(s['source_path']).parent.name=='physical-ai-physics-selection')or(s['candidate_id']=='P112' and P(s['source_path']).parent.name in plain_science)or s['candidate_id'] in('P328','X-CREATIVE-COLORFIGURES','P200','P056','P295','P183')]
   refs=[s for s in cls.registry['skills']if s['candidate_id']=='P001' and s['delivery']=='selective-merge reference']
   for s in targets+refs:
-   key=(s['source_repository'],s['revision']);source=P.home()/'Library/Application Support/nstack/sources'/key[0].replace('/','--')/key[1]
-   if not(source/'.nstack-source.json').is_file():raise unittest.SkipTest('Pinned offline source absent: '+str(key))
-   receipt=json.loads((source/'.nstack-source.json').read_text());assert(receipt['repository'],receipt['revision'])==key
+   key=(s['source_repository'],s['revision']);source=P.home()/'Library/Application Support/stackplus/sources'/key[0].replace('/','--')/key[1]
+   if not(source/'.stackplus-source.json').is_file():raise unittest.SkipTest('Pinned offline source absent: '+str(key))
+   receipt=json.loads((source/'.stackplus-source.json').read_text());assert(receipt['repository'],receipt['revision'])==key
    cls.sources[key]=source
    # Exact selected closure and named reference only; do not execute or acquire source.
    for f in (source/P(s['source_path']).parent).rglob('*'):
-    if f.is_file()and f.name!='.nstack-source.json':assert hashlib.sha256(f.read_bytes()).hexdigest()==receipt['files'][str(f.relative_to(source))]
+    if f.is_file()and f.name!='.stackplus-source.json':assert hashlib.sha256(f.read_bytes()).hexdigest()==receipt['files'][str(f.relative_to(source))]
   for s in targets:
    source=cls.sources[s['source_repository'],s['revision']];name=s.get('native_name')or P(s['source_path']).parent.name or s['source_repository'].split('/')[-1];out=P(cls.temp.name)/name;out.mkdir()
    support={r['source_repository']:cls.sources[r['source_repository'],r['revision']]for r in refs}

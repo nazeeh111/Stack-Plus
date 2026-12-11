@@ -63,14 +63,14 @@ class GraphifyStatic(unittest.TestCase):
         self.assertEqual(env['GRAPHIFY_BACKEND'], 'none'); self.assertNotIn('/usr/bin', env['PATH'])
 
     def test_rejects_symlink_and_sensitive_input_before_read(self):
-        with tempfile.TemporaryDirectory(prefix='nstack-graphify-input-', dir='/private/tmp') as name:
+        with tempfile.TemporaryDirectory(prefix='stackplus-graphify-input-', dir='/private/tmp') as name:
             source = Path(name) / 'source'; source.mkdir(); key = source / '.env'; key.write_text('synthetic fixture')
             with self.assertRaisesRegex(ValueError, 'Sensitive'): m.approved_source(source)
             key.unlink(); (source / 'link.py').symlink_to('/nonexistent')
             with self.assertRaisesRegex(ValueError, 'symlink'): m.approved_source(source)
 
     def test_preserves_unowned_runtime(self):
-        with tempfile.TemporaryDirectory(prefix='nstack-graphify-unowned-', dir='/private/tmp') as name:
+        with tempfile.TemporaryDirectory(prefix='stackplus-graphify-unowned-', dir='/private/tmp') as name:
             root = Path(name); sentinel = root / 'keep'; sentinel.write_text('preserve')
             with self.assertRaisesRegex(ValueError, 'Unowned'): m.verify(root)
             self.assertEqual(sentinel.read_text(), 'preserve')
@@ -79,7 +79,7 @@ class GraphifyStatic(unittest.TestCase):
 @unittest.skipUnless(platform.system() == 'Darwin' and (m.runtime_root() / 'READY.json').is_file(), 'explicitly prepared macOS runtime needed')
 class GraphifyRuntime(unittest.TestCase):
     def test_actual_code_only_repeat_rename_delete_and_queries(self):
-        with tempfile.TemporaryDirectory(prefix='nstack-graphify-test-', dir='/private/tmp') as name:
+        with tempfile.TemporaryDirectory(prefix='stackplus-graphify-test-', dir='/private/tmp') as name:
             work = Path(name); source = work / 'fixture'; source.mkdir(); out = work / 'output'
             for filename, body in FIXTURE.items(): (source / filename).write_text(body)
             before = {p.name: m.digest(p) for p in source.iterdir()}

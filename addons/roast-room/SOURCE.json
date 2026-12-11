@@ -168,7 +168,7 @@
       "upstream_path": ".claude/skills/roast-room/SKILL.md",
       "path": "SKILL.md",
       "upstream_sha256": "50b331f1b7d0ce3c75884cbb8ca99b52080ae5042488a016b735ce77b55d7a17",
-      "sha256": "6710bef16815391e7ac50fd4aeb23204a51aed0b40361018423dbbe4c3bf627d",
+      "sha256": "0127c96cfd0555aaaa838d2566231c7821f2c301c93ec3e0e432b1bc71efdf77",
       "state": "native-adapted"
     },
     {
@@ -182,7 +182,7 @@
   "adaptation": "Original core method restored; native tool/path/model bindings and credential/provider restrictions only. Label source sequential/degraded simulations honestly; no independent-call claim for local cards. Exact personas/original coordinators and changed-file diff retained.",
   "private_source_manifest": "private-source.json",
   "private_source_recipe": "scripts/fetch_source.py",
-  "source_pack_directory": "~/Library/Application Support/nstack/source-packs/roast-room/e40f40652d5690c4d9f928c4794c673a99f2cd0e",
+  "source_pack_directory": "~/Library/Application Support/stackplus/source-packs/roast-room/e40f40652d5690c4d9f928c4794c673a99f2cd0e",
   "excluded": "Brain quote corpus, portraits, brand/assets, viewer/API runtime, provider transport, newroaster/paid image pipeline excluded from public bundle. Full 117-file source-only closure fetched privately.",
   "source_path": ".claude/skills/roast-room/SKILL.md",
   "changes": [
@@ -194,9 +194,9 @@
     "Immutable installed source remains unchanged; board edits use a task-owned roster; optional viewer requires observed separate runtime",
     "Original ask/auto/default board flow and exact seats/scoring/round prompts restored; original12seat-vs9cap conflict reported"
   ],
-  "patch_sha256": "37463d7b1566bbfae80d18d010f24b21b1eb85c3567e58343a44c18b8a62871e",
+  "patch_sha256": "efb02648fccf880f758f3432c3382b8fb71b5072e4eb3e543c8b0877bac6c292",
   "authored_files": {
     "agents/openai.yaml": "6e02133c6cc969dd5d267c05ac57038194bdf9d6a6e388a99f3d8b8c80402c3b",
-    "scripts/fetch_source.py": "e8449f77cf99fa2b61a65f29dcc77e7b7e6ac35822a7cb89832415ec72c46121"
+    "scripts/fetch_source.py": "8db6a3a1dc136f27861e9c05d9b6edbca2dee939151a96a4c9d1573fb638d6a8"
   }
 }

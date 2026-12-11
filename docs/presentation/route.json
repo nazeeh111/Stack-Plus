@@ -25,14 +25,14 @@
       "repository": "anthropics/skills",
       "revision": "ca45fc496a3436251f191354091d557da31c15b5",
       "native_name": null,
-      "command": "nstack build L010 skills/frontend-design/SKILL.md"
+      "command": "stackplus build L010 skills/frontend-design/SKILL.md"
     },
     {
       "source_path": "skills/mcp-builder/SKILL.md",
       "repository": "anthropics/skills",
       "revision": "ca45fc496a3436251f191354091d557da31c15b5",
       "native_name": null,
-      "command": "nstack build L010 skills/mcp-builder/SKILL.md"
+      "command": "stackplus build L010 skills/mcp-builder/SKILL.md"
     }
   ],
   "activate": "The normal native installer exposes the exact named on-demand entries with their complete support. No project initialization is required. Heavy tool runtimes are separate task-triggered dependencies; inspect this component source and actual installed entrypoint before use.",

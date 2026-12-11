@@ -19,11 +19,11 @@ from transaction import fingerprint
 
 class ReaAddon(unittest.TestCase):
     def setUp(self):
-        self.temporary = tempfile.TemporaryDirectory(prefix='nstack-rea-addon-')
+        self.temporary = tempfile.TemporaryDirectory(prefix='stackplus-rea-addon-')
         self.addCleanup(self.temporary.cleanup)
         self.base = Path(self.temporary.name).resolve()
         self.state = self.base / 'state'
-        state = patch.object(native.nstack, 'STATE', self.state)
+        state = patch.object(native.stackplus, 'STATE', self.state)
         state.start()
         self.addCleanup(state.stop)
 
@@ -84,8 +84,8 @@ class ReaAddon(unittest.TestCase):
         config.write_text('{"model":"keep-model","provider":{"unchanged":true}}\n')
         config_before = fingerprint(config)
         with patch.object(native, 'selection', return_value=[]), \
-             patch.object(native.nstack, 'build', side_effect=AssertionError('No base build expected')), \
-             patch.object(native.nstack, 'acquire', side_effect=AssertionError('No source acquisition expected')):
+             patch.object(native.stackplus, 'build', side_effect=AssertionError('No base build expected')), \
+             patch.object(native.stackplus, 'acquire', side_effect=AssertionError('No source acquisition expected')):
             result = native.apply(self.args(home))
             shared = home / '.agents/skills'
             self.assertEqual({p.name for p in shared.iterdir()}, {'rea-software-analysis'})
@@ -106,7 +106,7 @@ class ReaAddon(unittest.TestCase):
         self.assertEqual(fingerprint(config), config_before)
 
     def test_portable_claude_view_retains_shared_provenance_without_host_activation(self):
-        with patch.object(native.nstack, 'acquire', side_effect=AssertionError('No acquisition expected')):
+        with patch.object(native.stackplus, 'acquire', side_effect=AssertionError('No acquisition expected')):
             shared, native_rows = native.prepare(self.state, [], ['rea'])
             before = fingerprint(shared)
             release, rows = claude.prepare(self.state, [], ['rea'])

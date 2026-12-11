@@ -26,6 +26,6 @@ This is conditional, not a foundation workflow. Set transcript_source=codex, an 
 
 Run in a disposable OS-sandboxed checkout. Keep evaluator/oracle and credentials outside every writable surface; enforce external time/token/process caps. Verify the boundary with a negative write attempt before a real trial. A mock dry-run proves plumbing only. A staged proposal becomes eligible for explicit adoption only after independently rerunning representative regressions and no-regression checks. Preserve the exact baseline and rollback; no scheduler or background job is installed by this leaf.
 '''
-  (out/'nstack-required-config.json').write_text(json.dumps({'transcript_source':'codex','target_skill_path':'REQUIRED_ABSOLUTE_DISPOSABLE_TARGET','evolve_memory':False,'gate_mode':'on','gate_metric':'hard','gate_no_regression':True,'auto_adopt':False},indent=2)+'\n')
+  (out/'stackplus-required-config.json').write_text(json.dumps({'transcript_source':'codex','target_skill_path':'REQUIRED_ABSOLUTE_DISPOSABLE_TARGET','evolve_memory':False,'gate_mode':'on','gate_metric':'hard','gate_no_regression':True,'auto_adopt':False},indent=2)+'\n')
  else:raise ValueError('Conditional leaf is not mapped')
  p.write_text(s)

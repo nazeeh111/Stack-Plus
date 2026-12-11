@@ -24,7 +24,7 @@ class FailureReportTests(unittest.TestCase):
     def setUp(self):
         previous_umask = os.umask(0o077)
         self.addCleanup(os.umask, previous_umask)
-        self.tmp = tempfile.TemporaryDirectory(prefix='nstack-ais-report-', dir='/private/tmp')
+        self.tmp = tempfile.TemporaryDirectory(prefix='stackplus-ais-report-', dir='/private/tmp')
         self.addCleanup(self.tmp.cleanup)
         self.state = Path(self.tmp.name)/'owned-state'
         self.state.mkdir(mode=0o700)
@@ -178,13 +178,13 @@ class FailureReportTests(unittest.TestCase):
         inputs = self.state.parent/'inputs'
         inputs.mkdir(mode=0o700)
         (inputs/'fixture.txt').write_text('synthetic input')
-        volume = 'nstack-ais-wine-744724836482'
+        volume = 'stackplus-ais-wine-744724836482'
         for failure in ('failed-export', 'cleanup-error'):
             with self.subTest(failure=failure):
                 produced = self.state.parent/failure
                 plan = {'owner': 'a'*32, 'task_name': 'fixture', 'volume': volume,
                         'controller_name': 'not-created', 'volume_mountpoint': '/expected-owned-mount',
-                        'controller_mounts': [{'type': 'bind', 'destination': '/run/nstack-native-bridge',
+                        'controller_mounts': [{'type': 'bind', 'destination': '/run/stackplus-native-bridge',
                                                'source': str(produced/'queue'), 'writable': True}],
                         'input_sha256': ais.tree(inputs), 'guard_policy': {},
                         'host_dispatch_policy': {'turn_timeout_seconds': 1, 'deadline_seconds_after_launch': 1},
@@ -199,14 +199,14 @@ class FailureReportTests(unittest.TestCase):
                         if len(calls) == 1:
                             return SimpleNamespace(returncode=1, stdout='')
                         output = json.dumps([{'Mountpoint': plan['volume_mountpoint'],
-                                              'Labels': {'nstack.research.owner': plan['owner']}}])
+                                              'Labels': {'stackplus.research.owner': plan['owner']}}])
                     elif argv[0] == 'run':
                         output = 'c'*64
                     elif argv[0] == 'exec':
                         output = '{}'
                     elif argv[0] == 'inspect':
                         output = json.dumps([{'Id': 'c'*64, 'Config': {
-                            'Labels': {'nstack.research.controller': plan['owner']}}}])
+                            'Labels': {'stackplus.research.controller': plan['owner']}}}])
                     elif argv[0] in ('cp', 'rm') or argv[:2] == ['volume', 'create']:
                         output = ''
                     else:

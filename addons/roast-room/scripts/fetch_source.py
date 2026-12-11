@@ -35,7 +35,7 @@ def fetch(destination, manifest_path, source_dir=None):
                 data = source.read_bytes()
             else:
                 url = f'https://raw.githubusercontent.com/{repository}/{revision}/{name}'
-                with urlopen(Request(url, headers={'User-Agent': 'nstack-static-source-fetch'}), timeout=20) as response:
+                with urlopen(Request(url, headers={'User-Agent': 'stackplus-static-source-fetch'}), timeout=20) as response:
                     if not response.geturl().startswith('https://raw.githubusercontent.com/'):
                         raise ValueError('unexpected source redirect')
                     data = response.read(2 * 1024 * 1024 + 1)
@@ -48,7 +48,7 @@ def fetch(destination, manifest_path, source_dir=None):
             target.chmod(0o600)
         receipt = {'repository': repository, 'revision': revision, 'files': files,
                    'source_only': True, 'upstream_code_executed': False}
-        target = destination / 'NSTACK_SOURCE.json'
+        target = destination / 'STACKPLUS_SOURCE.json'
         with target.open('x') as output:
             json.dump(receipt, output, indent=2)
             output.write('\n')

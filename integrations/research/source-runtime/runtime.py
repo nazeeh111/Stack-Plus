@@ -91,7 +91,7 @@ def patcher(bash):
     if not bash.is_file() or not os.access(bash, os.X_OK) or sha(bash) != support['bash']['sha256']:
         raise ValueError('Explicit existing reviewed GNU Bash5.3.20 required for syntax validation')
     path = HERE.parent/'codex-transport/apply_engine_patches.py'
-    spec = importlib.util.spec_from_file_location('nstack_engine_source_patches', path)
+    spec = importlib.util.spec_from_file_location('stackplus_engine_source_patches', path)
     module = importlib.util.module_from_spec(spec)
     old = sys.dont_write_bytecode; sys.dont_write_bytecode = True
     try: spec.loader.exec_module(module)
@@ -132,7 +132,7 @@ def verify_source(state, engine=None):
     if selected not in ('shinka', 'ai-scientist') or engine and selected != engine:
         raise ValueError('Prepared source is the wrong engine')
     pin = read(HERE/'PINS.json')[selected]
-    if receipt['owner'] != 'nstack-research-source' or receipt['pin'] != pin:
+    if receipt['owner'] != 'stackplus-research-source' or receipt['pin'] != pin:
         raise ValueError('Prepared source owner/revision differs')
     if receipt['recipe_sha256'] != sha(HERE/'RECIPE.json'):
         raise ValueError('Source belongs to a different preparation recipe')
@@ -176,7 +176,7 @@ def prepare_source(engine, archive, state, bash=None):
         if path.is_file(): path.chmod(0o555 if specification['files'][str(path.relative_to(source))]['mode'] & 0o111 else 0o444)
     for path in sorted([p for p in source.rglob('*') if p.is_dir()], key=lambda p: len(p.parts), reverse=True): path.chmod(0o555)
     source.chmod(0o555)
-    receipt = {'owner': 'nstack-research-source', 'engine': engine,
+    receipt = {'owner': 'stackplus-research-source', 'engine': engine,
         'pin': read(HERE/'PINS.json')[engine], 'recipe_sha256': sha(HERE/'RECIPE.json'),
         'patch_original_hashes': inventory(state/'patch-originals') if module else {},
         'scope': 'Inert original engine source, with exact reviewed AIS patches; no engine execution or activation'}
@@ -242,7 +242,7 @@ def prepare_shinka(source_state, artifacts, python, state):
     run('exact-versions', [executable, '-I', '-B', '-c',
         'import importlib.metadata,json; expected=json.loads('+repr(json.dumps(expected))+');assert all(importlib.metadata.version(k)==v for k,v in expected.items());print(json.dumps(expected,sort_keys=True))'])
     verify_source(source_state, 'shinka')
-    receipt = {'owner':'nstack-shinka-dependencies','source_state':str(canonical(source_state)),
+    receipt = {'owner':'stackplus-shinka-dependencies','source_state':str(canonical(source_state)),
         'source_revision':read(HERE/'PINS.json')['shinka']['revision'],'python_prerequisite':json.loads(version),
         'python_binary_sha256':sha(python),'recipe_sha256':sha(HERE/'RECIPE.json'),
         'wheel_hashes':{r['filename']:r['sha256'] for r in dependencies['wheels']},

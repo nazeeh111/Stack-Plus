@@ -19,7 +19,7 @@ class N8nMcpRuntime(unittest.TestCase):
     def test_container_is_offline_readonly_and_has_no_mount_or_api_secret(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = m.prepare(Path(tmp).resolve())
-            args = m.launch_args(root, 'nstack-test')
+            args = m.launch_args(root, 'stackplus-test')
         self.assertEqual(args[args.index('--network') + 1], 'none')
         self.assertEqual(args[args.index('--memory') + 1], '768m')
         self.assertIn('--read-only', args)

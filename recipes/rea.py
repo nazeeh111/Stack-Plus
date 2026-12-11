@@ -29,7 +29,7 @@ NODE_VERSION = '24.22.1'
 NODE_URL = 'https://nodejs.org/dist/v24.22.1/node-v24.22.1-darwin-arm64.tar.gz'
 NODE_SHA256 = '89c682593d76cd44233fa53b1563264e7de9cbb189cad169135c5b4fadfbc0a7'
 NODE_MANIFEST = '0541bb8d932eebfad2d43096cab4bd02486d90b9e4e838fb38e3be5a4797300d'
-STATE = Path(os.environ.get('NSTACK_STATE', Path.home() / 'Library/Application Support/nstack'))
+STATE = Path(os.environ.get('STACKPLUS_STATE', Path.home() / 'Library/Application Support/stackplus'))
 MAX_BYTES = 128 * 1024 * 1024
 MAX_FILES = 10000
 
@@ -202,7 +202,7 @@ def install(state=STATE, package_tarball=None, node_tarball=None):
     with writer(root.parent):
         if root.exists() or root.is_symlink():
             return verify(state)
-        with tempfile.TemporaryDirectory(prefix='nstack-rea-install-', dir='/private/tmp') as temporary:
+        with tempfile.TemporaryDirectory(prefix='stackplus-rea-install-', dir='/private/tmp') as temporary:
             acquired = []
             for name, supplied, url, checksum in [
                 ('package', package_tarball, PACKAGE_URL, PACKAGE_SHA256),
@@ -412,7 +412,7 @@ def native_fixture(format, positive=True):
         struct.pack_into('<HHI', data, 16, 3, 62, 1)  # ET_DYN, EM_X86_64, version1
         struct.pack_into('<Q', data, 40, 0x200)  # section-header offset
         struct.pack_into('<HHHHHH', data, 52, 64, 56, 0, 64, 4, 3)
-        strings = b'\0nstack_answer\0nstack_absent\0'
+        strings = b'\0stackplus_answer\0stackplus_absent\0'
         data[0x140:0x140 + len(strings)] = strings
         section_names = b'\0.dynsym\0.dynstr\0.shstrtab\0'
         data[0x180:0x180 + len(section_names)] = section_names
@@ -449,8 +449,8 @@ def native_fixture(format, positive=True):
         struct.pack_into('<I', data, 0x480, 0x1220)
         struct.pack_into('<H', data, 0x4c0, 0)
         data[0x600:0x60c] = b'fixture.dll\0'
-        data[0x620:0x62e] = b'nstack_answer\0'
-        data[0x670:0x67e] = b'nstack_absent\0'
+        data[0x620:0x62e] = b'stackplus_answer\0'
+        data[0x670:0x67e] = b'stackplus_absent\0'
         return bytes(data)
     raise ValueError('Fixture format must be pe or elf')
 
@@ -466,14 +466,14 @@ def assert_native_fixture(document, format, expected_hash, positive=True):
         raise ValueError('Native export artifact identity/table coverage did not match fixture')
     if positive:
         row = result['exports'][0]
-        if row.get('name') != 'nstack_answer':
+        if row.get('name') != 'stackplus_answer':
             raise ValueError('Known export absent from parsed export rows')
         if format == 'elf':
             if row.get('value') != '0x1020' or row.get('binding') != 'global' or row.get('type') != 'function':
                 raise ValueError('ELF symbol value/binding/type differ from table bytes')
         elif row.get('address') != '0x180002000' or row.get('ordinal') != 1 or row.get('forwarder') is not None:
             raise ValueError('PE address/ordinal differ from table bytes')
-    if any(row.get('name') == 'nstack_absent' for row in result.get('exports', [])):
+    if any(row.get('name') == 'stackplus_absent' for row in result.get('exports', [])):
         raise ValueError('Inert absent name manufactured an export')
 
 
@@ -521,7 +521,7 @@ def check(state=STATE):
     accepted = {'passed': True, 'lane': 'native-exports', 'checks': receipts,
                 'fixture': str(fixtures), 'input_unchanged': True,
                 'target_executed': False, 'target_kind': 'Data-only binary tables without instructions',
-                'negative_controls': 'Inert nstack_absent bytes are never exported; local ELF symbol and PE absent directory each return zero exports',
+                'negative_controls': 'Inert stackplus_absent bytes are never exported; local ELF symbol and PE absent directory each return zero exports',
                 'javascript_lane': 'Not accepted: earlier native ps spawn EPERM during cleanup; not retried',
                 'qualification': 'Tiny PE64/ELF64 export tables and saved-Evidence summaries only'}
     write(root / 'CHECK.json', accepted)

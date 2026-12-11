@@ -15,7 +15,7 @@ def patch(id,name,source,out):
   text=change(text,'Generate 16-character lowercase hexadecimal strings (64-bit random value):','For new objects, generate a unique string ID; 16-character lowercase hexadecimal strings are one convention. Preserve every existing valid string ID, including non-hex strings, and all edge endpoints. Never normalize IDs during an edit:')
   text=change(text,'2. Generate unique 16-character hex IDs for each node (e.g., `"6f0ad84f44ce9c17"`)','2. Generate unique string IDs for new nodes (for example, `"6f0ad84f44ce9c17"`); preserve existing valid IDs, including non-hex strings')
  elif id=='P011' and name=='obsidian-cli':
-  text=change(text,'Without either, the active file is used.','The upstream default uses the active file; nstack requires an explicit target file/path for file operations. Do not depend on focus.')
+  text=change(text,'Without either, the active file is used.','The upstream default uses the active file; Stack+ requires an explicit target file/path for file operations. Do not depend on focus.')
   text=change(text,'Commands target the most recently focused vault by default. Use `vault=<name>` as the first parameter to target a specific vault:','The upstream default targets the most recently focused vault. Do not use that default: specify the user-authorized vault with `vault=<name>` as the first parameter:')
   text=change(text,'## Plugin development','## Plugin development\n\nDeveloper JS, eval, DOM, debugger and CDP commands are available only for an explicit plugin-debugging job. Ordinary note work uses file operations. Inspect the exact plugin and target first; a note request does not authorize app-context JavaScript.')
   # Make executable examples agree with the explicit-scope contract.

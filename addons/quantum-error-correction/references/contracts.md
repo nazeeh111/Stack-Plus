@@ -1,6 +1,6 @@
 # Decoder contracts and primary sources
 
-This is authored guidance. No Stim/PyMatching SDK, source implementation, dependency or runtime is bundled or installed. Those upstream projects retain Apache-2.0 licenses; nstack's authored method is MIT. SOURCE.json records exact source revisions and reference-file hashes. Recheck the actual selected tool/version before applying examples.
+This is authored guidance. No Stim/PyMatching SDK, source implementation, dependency or runtime is bundled or installed. Those upstream projects retain Apache-2.0 licenses; Stack+’s authored method is MIT. SOURCE.json records exact source revisions and reference-file hashes. Recheck the actual selected tool/version before applying examples.
 
 - [Stim detector error model format](https://github.com/quantumlib/Stim/blob/ffe0d043598ed5df0851a3e6b4920359a23fafbd/doc/file_format_dem_detector_error_model.md) defines detector symptoms, logical frame changes, error probabilities, relative detector indices and repetition blocks. A model's detector count and observable ordering belong to its contract.
 - [Stim gate/annotation reference](https://github.com/quantumlib/Stim/blob/ffe0d043598ed5df0851a3e6b4920359a23fafbd/doc/gates.md) defines DETECTOR and OBSERVABLE_INCLUDE. Detector parities are referenced to deterministic noiseless behavior; they are not arbitrary groupings of measurement bits.

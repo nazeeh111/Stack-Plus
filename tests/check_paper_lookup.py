@@ -25,7 +25,7 @@ with tempfile.TemporaryDirectory() as tmp:
  # Adjacent parser controls, including the shared read_input default path.
  error='<feed xmlns="http://www.w3.org/2005/Atom"><entry><id>http://arxiv.org/api/errors#bad-query</id><title>Error</title><summary>Invalid fixture query</summary></entry></feed>';xml.write_text(error);result=run('arxiv_atom.py',[str(xml)]);assert result.returncode!=0 and 'error' in result.stderr.lower();checks+=1
 
-spec=importlib.util.spec_from_file_location('nstack_walk_fixture',scripts/'paginate.py');walker=importlib.util.module_from_spec(spec);sys.modules[spec.name]=walker;spec.loader.exec_module(walker);walker.time=types.SimpleNamespace(sleep=lambda _:None)
+spec=importlib.util.spec_from_file_location('stackplus_walk_fixture',scripts/'paginate.py');walker=importlib.util.module_from_spec(spec);sys.modules[spec.name]=walker;spec.loader.exec_module(walker);walker.time=types.SimpleNamespace(sleep=lambda _:None)
 walker.os=types.SimpleNamespace(environ={});calls=[];walker.fetch=lambda url:calls.append(url)
 for key in [None,'','   ']:
  walker.os=types.SimpleNamespace(environ={} if key is None else {'OPENALEX_API_KEY':key})

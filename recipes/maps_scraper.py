@@ -7,7 +7,7 @@ VERSION='1.18.2'
 REVISION='146aefe83844960bb534f335261a4435783a58cc'
 SHA256='c166042f5bd00bc8ae48b9e05ab38dc029b55b8613c4d8ad2602b2f4e6b40ff4'
 URL='https://github.com/gosom/google-maps-scraper/releases/download/v1.18.2/google_maps_scraper-1.18.2-darwin-amd64'
-STATE=P(os.environ.get('NSTACK_STATE',P.home()/'Library/Application Support/nstack'))
+STATE=P(os.environ.get('STACKPLUS_STATE',P.home()/'Library/Application Support/stackplus'))
 def digest(path):return hashlib.sha256(P(path).read_bytes()).hexdigest()
 def install(state=STATE):
  if platform.system()!='Darwin':raise ValueError('This pinned runtime recipe supports macOS only')

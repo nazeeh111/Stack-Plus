@@ -9,8 +9,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'lib'))
 import ecc_addon
 
-SOURCE = Path(os.environ.get('NSTACK_TEST_ECC_SOURCE', str(
-    Path.home() / 'Library/Application Support/nstack/sources/affaan-m--ECC' / ecc_addon.REVISION)))
+SOURCE = Path(os.environ.get('STACKPLUS_TEST_ECC_SOURCE', str(
+    Path.home() / 'Library/Application Support/stackplus/sources/affaan-m--ECC' / ecc_addon.REVISION)))
 
 
 @unittest.skipUnless(SOURCE.is_dir(), 'Acquire the exact pinned ECC source for offline fidelity checks')

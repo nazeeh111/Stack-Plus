@@ -21,6 +21,22 @@ finally:
 
 
 class ScientificImage(unittest.TestCase):
+    def test_historical_labels_only_match_the_exact_reviewed_image(self):
+        pins, context = runtime.verify_recipe()
+        accepted = pins['historical_acceptance']
+        prefix = accepted['label_prefix']
+        labels = {prefix + '.owner': 'research', prefix + '.inputs': accepted['context_sha256']}
+        image = {**pins['base'], 'Id': accepted['image_id'], 'Config': {'Labels': labels}}
+        runtime.image_identity(image, pins, context)
+        image['Id'] = 'sha256:' + 'a' * 64
+        with self.assertRaisesRegex(ValueError, 'owner'):
+            runtime.image_identity(image, pins, context)
+        image['Config']['Labels'] = {'org.stackplus.owner': 'research', 'org.stackplus.inputs': context['sha256']}
+        runtime.image_identity(image, pins, context)
+        image['Id'] = accepted['image_id']
+        with self.assertRaisesRegex(ValueError, 'owner'):
+            runtime.image_identity(image, pins, context)
+
     def test_recipe_is_closed_and_contains_no_binary_or_private_machine_files(self):
         pins, context = runtime.verify_recipe()
         self.assertNotEqual(context['sha256'], pins['historical_acceptance']['context_sha256'])
@@ -52,7 +68,7 @@ class ScientificImage(unittest.TestCase):
     def test_antlr_actual_license_and_original_installer_are_retained(self):
         notice = HERE/'context/notices/source-notices/antlr4-python3-runtime/PROJECT-LICENSE.txt'
         self.assertEqual(runtime.sha(notice), 'b1b379fcaf3219593a4c433feb1b35c780bed23fafaae440b1ae2771a9521e3a')
-        self.assertEqual(runtime.sha(HERE/'context/Dockerfile'), 'd5b72f2d7bf481992eb6d5d6bfd28b0727be412b670cc9708c1081feae64a520')
+        self.assertEqual(runtime.sha(HERE/'context/Dockerfile'), '337fc40a61cc4f18c25996f5603a2fc692c8ec3563b939be9da0794a0dda2569')
         dockerfile = (HERE/'context/Dockerfile').read_text()
         self.assertIn('dpkg -i /opt/offline-debs/*.deb', dockerfile)
         for forbidden in ('--force', '--ignore', 'apt-get update', 'pip install -U'):

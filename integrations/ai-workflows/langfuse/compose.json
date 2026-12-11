@@ -1,5 +1,5 @@
 {
-  "name": "nstack-langfuse-local",
+  "name": "stackplus-langfuse-local",
   "services": {
     "langfuse-web": {
       "networks": [
@@ -152,7 +152,7 @@
       "volumes": [
         {
           "type": "bind",
-          "source": "${NSTACK_STATE:?set private nstack state root}/native-tools/ai-workflows/langfuse-data/${COMPOSE_PROJECT_NAME:?set unique project name}/postgres_data",
+          "source": "${STACKPLUS_STATE:?set private Stack+ state root}/native-tools/ai-workflows/langfuse-data/${COMPOSE_PROJECT_NAME:?set unique project name}/postgres_data",
           "target": "/var/lib/postgresql/data",
           "bind": {
             "create_host_path": false
@@ -193,7 +193,7 @@
       "volumes": [
         {
           "type": "bind",
-          "source": "${NSTACK_STATE:?set private nstack state root}/native-tools/ai-workflows/langfuse-data/${COMPOSE_PROJECT_NAME:?set unique project name}/redis_data",
+          "source": "${STACKPLUS_STATE:?set private Stack+ state root}/native-tools/ai-workflows/langfuse-data/${COMPOSE_PROJECT_NAME:?set unique project name}/redis_data",
           "target": "/data",
           "bind": {
             "create_host_path": false
@@ -232,7 +232,7 @@
       "volumes": [
         {
           "type": "bind",
-          "source": "${NSTACK_STATE:?set private nstack state root}/native-tools/ai-workflows/langfuse-data/${COMPOSE_PROJECT_NAME:?set unique project name}/clickhouse_data",
+          "source": "${STACKPLUS_STATE:?set private Stack+ state root}/native-tools/ai-workflows/langfuse-data/${COMPOSE_PROJECT_NAME:?set unique project name}/clickhouse_data",
           "target": "/var/lib/clickhouse",
           "bind": {
             "create_host_path": false
@@ -240,7 +240,7 @@
         },
         {
           "type": "bind",
-          "source": "${NSTACK_STATE:?set private nstack state root}/native-tools/ai-workflows/langfuse-data/${COMPOSE_PROJECT_NAME:?set unique project name}/clickhouse_logs",
+          "source": "${STACKPLUS_STATE:?set private Stack+ state root}/native-tools/ai-workflows/langfuse-data/${COMPOSE_PROJECT_NAME:?set unique project name}/clickhouse_logs",
           "target": "/var/log/clickhouse-server",
           "bind": {
             "create_host_path": false
@@ -287,7 +287,7 @@
       "volumes": [
         {
           "type": "bind",
-          "source": "${NSTACK_STATE:?set private nstack state root}/native-tools/ai-workflows/langfuse-data/${COMPOSE_PROJECT_NAME:?set unique project name}/minio_data",
+          "source": "${STACKPLUS_STATE:?set private Stack+ state root}/native-tools/ai-workflows/langfuse-data/${COMPOSE_PROJECT_NAME:?set unique project name}/minio_data",
           "target": "/data",
           "bind": {
             "create_host_path": false

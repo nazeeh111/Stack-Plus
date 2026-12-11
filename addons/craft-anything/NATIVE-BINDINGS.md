@@ -4,7 +4,7 @@ Use the complete method in SKILL.md to investigate explicitly selected shipped a
 
 ## This installation
 
-Discover an actually available native Craft Anything interface first. Otherwise use the recorded `runtime_recipe` in SOURCE.json or the installation-local runtime index. The portable recipe is `recipes/craft_anything.py` in the nstack checkout/durable code release. Read its help. It is a bounded static-file route; installing the skill does not commission an app, MCP server or engine.
+Discover an actually available native Craft Anything interface first. Otherwise use the recorded `runtime_recipe` in SOURCE.json or the installation-local runtime index. The portable recipe is `recipes/craft_anything.py` in the Stack+ checkout/durable code release. Read its help. It is a bounded static-file route; installing the skill does not commission an app, MCP server or engine.
 
 The static route reads only the explicitly chosen regular input file and writes a separate owned output directory. It uses fresh empty HOME/config, no inherited account/provider/proxy settings, no network and OS write confinement. It does not execute the target, start a rebuild harness, install engines/plugins, access accounts or change host setup. Authorization to inspect bytes permits the per-run static Deep mode for that target; it does not authorize device operations or execution. Honor native assessment and tool refusals. Do not remove quarantine, relax Gatekeeper or use a second route to evade a denial.
 

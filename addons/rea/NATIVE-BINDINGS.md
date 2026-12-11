@@ -22,7 +22,7 @@ The Linux image uses supported Node24.22.1, Debian's authenticated14-package Jav
 If an appropriate REA server is already connected, use its actual identity, schemas and availability; avoid a second server. If REA tools are absent, use one explicit task transport. In either host, an existing local MCP client can launch this exact command through the current host's executor:
 
 ```sh
-python3 /absolute/retained/nstack/recipes/rea_linux.py mcp \
+python3 /absolute/retained/stackplus/recipes/rea_linux.py mcp \
   --input /absolute/authorized/artifact-directory \
   --outdir /absolute/new/private/task-evidence
 ```

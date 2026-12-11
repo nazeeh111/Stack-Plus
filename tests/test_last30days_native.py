@@ -8,11 +8,11 @@ P=pathlib.Path
 class Last30daysNative(unittest.TestCase):
  @classmethod
  def setUpClass(cls):
-  cls.source=P(os.environ.get('NSTACK_LAST30DAYS_SOURCE',P.home()/'Library/Application Support/nstack/sources/mvanhorn--last30days-skill'/PIN))
-  if not(cls.source/'.nstack-source.json').is_file():raise unittest.SkipTest('Exact pinned offline source unavailable; no acquisition')
-  receipt=json.loads((cls.source/'.nstack-source.json').read_text());assert receipt['revision']==PIN
+  cls.source=P(os.environ.get('STACKPLUS_LAST30DAYS_SOURCE',P.home()/'Library/Application Support/stackplus/sources/mvanhorn--last30days-skill'/PIN))
+  if not(cls.source/'.stackplus-source.json').is_file():raise unittest.SkipTest('Exact pinned offline source unavailable; no acquisition')
+  receipt=json.loads((cls.source/'.stackplus-source.json').read_text());assert receipt['revision']==PIN
   for rel,h in receipt['files'].items():assert hashlib.sha256((cls.source/rel).read_bytes()).hexdigest()==h,rel
-  cls.temp=tempfile.TemporaryDirectory(prefix='nstack-l30d-test-');cls.addClassCleanup(cls.temp.cleanup);cls.out=P(cls.temp.name).resolve()/'bundle';cls.out.mkdir();m=json.loads((ROOT/'registry/manifest.json').read_text());s=next(s for s in m['skills']if s['candidate_id']=='P111'and s['delivery']=='narrow-patched leaf');c=next(c for c in m['components']if c['id']=='P111');entry=materialize(cls.source,cls.out,s,c,m);cls.leaf=cls.out/entry;cls.wrapper=cls.leaf/'scripts/native_research.py'
+  cls.temp=tempfile.TemporaryDirectory(prefix='stackplus-l30d-test-');cls.addClassCleanup(cls.temp.cleanup);cls.out=P(cls.temp.name).resolve()/'bundle';cls.out.mkdir();m=json.loads((ROOT/'registry/manifest.json').read_text());s=next(s for s in m['skills']if s['candidate_id']=='P111'and s['delivery']=='narrow-patched leaf');c=next(c for c in m['components']if c['id']=='P111');entry=materialize(cls.source,cls.out,s,c,m);cls.leaf=cls.out/entry;cls.wrapper=cls.leaf/'scripts/native_research.py'
   spec=importlib.util.spec_from_file_location('l30d_adapter_test',cls.wrapper);cls.adapter=importlib.util.module_from_spec(spec);spec.loader.exec_module(cls.adapter)
  def test_full_pinned_engine_and_runtime_modules_unmodified_and_bound(self):
   validate(self.out);raw=self.source/'skills/last30days';seal=json.loads((self.out/'source/LAST30DAYS-NATIVE-PORT.json').read_text())

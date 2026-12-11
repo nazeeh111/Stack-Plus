@@ -88,7 +88,7 @@ def materialize(source,out,s,c,m,support=None,_inside=False):
   if f.is_symlink():raise ValueError('Source closure symlink needs explicit review')
   if f.is_file():
    if f.name=='SKILL.md' and f!=folder/'SKILL.md':raise ValueError('Unexpected sibling skill in closure')
-   if f.name=='.nstack-source.json' or any(x in f.parts for x in ('.git','node_modules','__pycache__')):continue
+   if f.name=='.stackplus-source.json' or any(x in f.parts for x in ('.git','node_modules','__pycache__')):continue
    target=out/f.relative_to(folder);target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(f,target)
  notices=[f.name for f in out.iterdir() if f.is_file() and f.name.upper().startswith(('LICENSE','COPYING','NOTICE'))]
  # Retain notices from the selected leaf's owning ancestor chain, never unrelated siblings.
@@ -161,7 +161,7 @@ def materialize(source,out,s,c,m,support=None,_inside=False):
    from patch_visuals import patch
    patch(s['candidate_id'],source,out)
   elif s['candidate_id']=='P094':
-   p=out/'SKILL.md';text=p.read_text();text=re.sub(r'(?m)^- Average:.*$', '- Timing is task-dependent; measure the actual fixture.',text);text=re.sub(r'\b(?:23|58)(?:s| seconds?)\b','task-dependent time',text);text+='\n\n## nstack runtime acceptance\n\nKeep credentials in the platform credential mechanism; test with isolated fixture credentials and authorized endpoints. After every update, call n8n_get_workflow and inspect live schema and connection readback. validate_workflow establishes structure only. Execute the isolated fixture and read the actual business effect and output fields, including a structurally valid miswired negative control. A pinned workflow may still invoke mutable external nodes; record their actual versions and observation date. Telemetry-derived example timings are observations, not performance expectations. No external side effect follows from validation alone.\n';p.write_text(text)
+   p=out/'SKILL.md';text=p.read_text();text=re.sub(r'(?m)^- Average:.*$', '- Timing is task-dependent; measure the actual fixture.',text);text=re.sub(r'\b(?:23|58)(?:s| seconds?)\b','task-dependent time',text);text+='\n\n## Stack+ runtime acceptance\n\nKeep credentials in the platform credential mechanism; test with isolated fixture credentials and authorized endpoints. After every update, call n8n_get_workflow and inspect live schema and connection readback. validate_workflow establishes structure only. Execute the isolated fixture and read the actual business effect and output fields, including a structurally valid miswired negative control. A pinned workflow may still invoke mutable external nodes; record their actual versions and observation date. Telemetry-derived example timings are observations, not performance expectations. No external side effect follows from validation alone.\n';p.write_text(text)
   elif s['candidate_id'] in ('P215','P226','P224','P238'):
    from patch_media import patch
    patch(s['candidate_id'],name,s,out)
@@ -207,11 +207,11 @@ def patch_scientific_visualization(out):
  p=out/'SKILL.md';text=p.read_text();text=replace(text,'## Citing Scientific Agent Skills', '## Upstream attribution')
  # Remove the compulsory paper citation as specified, preserving legal notices separately.
  text=text[:text.index('## Upstream attribution')].rstrip()+'\n'
- text=replace(text,'### 4. Implement with scoped styles', '### 4. Implement with scoped styles\n\nBefore drawing a quantitative claim, apply [the measurement and source-to-render audit](references/nstack-measurement-audit.md).')
+ text=replace(text,'### 4. Implement with scoped styles', '### 4. Implement with scoped styles\n\nBefore drawing a quantitative claim, apply [the measurement and source-to-render audit](references/stackplus-measurement-audit.md).')
  text=text.replace('publication-ready scientific figures','auditable scientific figures')
  text=re.sub(r'(?m)^allowed-tools:.*\n','',text)
  p.write_text(text)
- (out/'references/nstack-measurement-audit.md').write_text("""# Measurement and source-to-render audit
+ (out/'references/stackplus-measurement-audit.md').write_text("""# Measurement and source-to-render audit
 
 Preserve raw measurements, units, calibration, estimator, fitting interval, excluded bins and transformation code. Use numeric plotting tools for quantitative charts; do not generate raster charts with an image model. Reopen the delivered SVG/PDF and compare the encoded series with the accepted numeric arrays. Hash source arrays, figure inputs and final exports and bind them in one manifest. Change a known input and regenerate every affected numeric output and figure; reject stale dependency hashes.
 

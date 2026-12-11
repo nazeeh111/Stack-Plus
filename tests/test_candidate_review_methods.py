@@ -10,15 +10,15 @@ sys.path.insert(0, str(ROOT / 'lib'))
 import patch_gstack_ranges
 import patch_prospecting
 
-CACHE = pathlib.Path.home() / 'Library/Application Support/nstack/sources'
+CACHE = pathlib.Path.home() / 'Library/Application Support/stackplus/sources'
 
 
 class CandidateReviewMethodConservation(unittest.TestCase):
     def source(self, repository, revision):
         root = CACHE / repository.replace('/', '--') / revision
-        if not (root / '.nstack-source.json').is_file():
+        if not (root / '.stackplus-source.json').is_file():
             self.skipTest('Exact offline source unavailable; no network acquisition')
-        receipt = json.loads((root / '.nstack-source.json').read_text())
+        receipt = json.loads((root / '.stackplus-source.json').read_text())
         self.assertEqual((receipt['repository'], receipt['revision']), (repository, revision))
         return root
 

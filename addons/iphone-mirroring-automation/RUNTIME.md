@@ -2,7 +2,7 @@
 
 Installing this skill copies instructions and original notices. It installs no executable, settings, MCP connection, background service or phone pairing. The reviewed source is [jfarcand/mirroir-mcp at 6b51c9f388b4d1956107cb0e664e75151e70d62d](https://github.com/jfarcand/mirroir-mcp/tree/6b51c9f388b4d1956107cb0e664e75151e70d62d), version 0.49.0, Apache-2.0. The active method and six original source documents have local hashes in SOURCE.json.
 
-First discover an existing compatible runtime in the installation-local nstack native-tools index. Use its exact recorded executable and settings. Do not assume a saved path, method installation or another machine's check establishes current readiness.
+First discover an existing compatible runtime in the installation-local Stack+ native-tools index. Use its exact recorded executable and settings. Do not assume a saved path, method installation or another machine's check establishes current readiness.
 
 If a runtime is missing and the task authorizes preparing one, acquire the exact source into a fresh, task-owned directory outside synced folders. For example, replace the three placeholders below with separate empty source, build and cache directories. Preserve any earlier working runtime.
 

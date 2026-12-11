@@ -188,8 +188,8 @@ def clean_environment() -> dict:
 def config_arguments(manifest: dict, *, read_only: bool, context: dict) -> list[str]:
     settings = {
         "model_provider": "openai", "model_reasoning_effort": context["effort"],
-        "approval_policy": "never", "default_permissions": "nstack_research",
-        "permissions.nstack_research": policy(manifest, read_only=read_only),
+        "approval_policy": "never", "default_permissions": "stackplus_research",
+        "permissions.stackplus_research": policy(manifest, read_only=read_only),
         "web_search": manifest["web_search"], "mcp_servers": {},
         "plugins._default.enabled": False, "apps._default.enabled": False,
         "agents.enabled": False, "cloud.skills.enabled": False,

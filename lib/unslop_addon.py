@@ -11,7 +11,7 @@ def definition(n):
  for p in source.rglob('*'):
   if p.is_symlink():raise ValueError('Linked Unslop source is not allowed')
   if p.is_file():frozen[str(p.relative_to(source))]=(p.read_bytes(),0o555 if p.stat().st_mode & 0o111 else 0o444)
- hashes={rel:hashlib.sha256(data).hexdigest() for rel,(data,_) in frozen.items() if rel!='.nstack-source.json'}
+ hashes={rel:hashlib.sha256(data).hexdigest() for rel,(data,_) in frozen.items() if rel!='.stackplus-source.json'}
  if hashlib.sha256(json.dumps(hashes,sort_keys=True).encode()).hexdigest()!=SOURCE_TREE_SHA256:
   raise ValueError('Unslop source differs from the reviewed pinned tree')
  entry=P('skills/unslop');original=frozen[str(entry/'SKILL.md')][0]

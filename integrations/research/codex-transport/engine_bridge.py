@@ -10,9 +10,9 @@ import secrets
 import subprocess
 import sys
 
-_spec = importlib.util.spec_from_file_location('nstack_private_queue', Path(__file__).with_name('request_queue.py'))
+_spec = importlib.util.spec_from_file_location('stackplus_private_queue', Path(__file__).with_name('request_queue.py'))
 queue = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(queue)
-_guard_spec = importlib.util.spec_from_file_location('nstack_controller_guard', Path(__file__).with_name('docker_guard.py'))
+_guard_spec = importlib.util.spec_from_file_location('stackplus_controller_guard', Path(__file__).with_name('docker_guard.py'))
 guard_module = importlib.util.module_from_spec(_guard_spec); _guard_spec.loader.exec_module(guard_module)
 
 
@@ -32,7 +32,7 @@ def emit(response):
 
 
 def dispatch(container, cwd, role, arguments):
-    emit(queue.submit(Path(os.environ['NSTACK_NATIVE_QUEUE']), container, cwd,
+    emit(queue.submit(Path(os.environ['STACKPLUS_NATIVE_QUEUE']), container, cwd,
                       arguments, role=native_role(role)))
 
 
@@ -44,13 +44,13 @@ def masks(source: str, destination: str, role: str):
     No model can receive the raw master dataset or private control directory.
     """
     role = native_role(role)
-    policy = json.loads(Path(os.environ['NSTACK_DOCKER_GUARD_POLICY']).read_text())
+    policy = json.loads(Path(os.environ['STACKPLUS_DOCKER_GUARD_POLICY']).read_text())
     guard = guard_module.DockerGuard(policy)
     guard.check_bind('--mount', f'type=bind,src={source},dst={destination},readonly')
     root = Path(source).resolve(strict=True)
     if not root.is_dir() or (root.name == 'final' and root.parent.name == 'resources'):
         raise ValueError('workspace cannot be the sealed data root')
-    empty = Path(os.environ['NSTACK_NATIVE_EMPTY_MASK'])
+    empty = Path(os.environ['STACKPLUS_NATIVE_EMPTY_MASK'])
     if empty.is_symlink() or not empty.is_dir() or any(empty.iterdir()):
         raise ValueError('sealed mask directory is not empty and canonical')
     entries = {}
@@ -85,7 +85,7 @@ def oneshot(role, cwd, inner_count, command):
         name = prepared[prepared.index('--name') + 1]
         name_arguments = []
     else:
-        name = 'nstack-native-role-' + secrets.token_hex(8)
+        name = 'stackplus-native-role-' + secrets.token_hex(8)
         name_arguments = ['--name', name]
     ident = None
     # Keep all original prepared mounts/modes/masks/limits. Only replace its
@@ -116,7 +116,7 @@ def main():
     parser.add_argument('arguments', nargs=argparse.REMAINDER)
     args = parser.parse_args()
     try:
-        if os.environ.get('NSTACK_NATIVE_BRIDGE') != '1':
+        if os.environ.get('STACKPLUS_NATIVE_BRIDGE') != '1':
             raise ValueError('explicit native bridge mode is required')
         arguments = args.arguments[1:] if args.arguments[:1] == ['--'] else args.arguments
         if args.mode == 'masks':

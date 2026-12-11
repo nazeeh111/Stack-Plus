@@ -39,7 +39,7 @@ three placeholders with the actual browser, authorized origin and output folder:
 Connect a task-owned stdio MCP client to:
 
 ```sh
-nstack run P061 test -- mcp --config /absolute/task/playwright.json
+stackplus run P061 test -- mcp --config /absolute/task/playwright.json
 ```
 
 This is a server process, not a one-shot page command. Keep the same client
@@ -55,14 +55,14 @@ the native client's [tool allow list](https://learn.chatgpt.com/docs/config-file
 
 ```toml
 [mcp_servers.playwright_task]
-command = "/absolute/path/to/nstack"
+command = "/absolute/path/to/stackplus"
 args = ["run", "P061", "test", "--", "mcp", "--config", "/absolute/task/playwright.json"]
 enabled_tools = ["browser_navigate", "browser_snapshot", "browser_fill_form", "browser_click", "browser_wait_for", "browser_take_screenshot", "browser_close"]
 ```
 
 The raw server lists 25 tools, including server-side `browser_run_code_unsafe`.
 Its capabilities setting does not remove core tools. Select tools in the actual
-client; an allow-list field in nstack's discovery metadata is only a selection
+client; an allow-list field in Stack+’s discovery metadata is only a selection
 hint. The seven operations above were exercised directly; native-client filter
 enforcement was not separately tested in this acceptance. Choose other tools
 only when the task requires them and the host permits them.
@@ -70,7 +70,7 @@ only when the task requires them and the host permits them.
 ## Observed acceptance and limits
 
 Seven real stdio checks passed four times against the unchanged existing
-runtime: two normal nstack launches, one stripped-PATH launch using its Node
+runtime: two normal Stack+ launches, one stripped-PATH launch using its Node
 fallback, and one direct existing CLI launch. They covered initialization/tool
 schemas, visible form results with independent fixture events, delayed DOM,
 reload persistence, separate-process cookie/storage isolation, missing-target

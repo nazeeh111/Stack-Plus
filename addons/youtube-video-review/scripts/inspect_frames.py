@@ -38,10 +38,10 @@ def installed_tools():
     ffprobe = shutil.which("ffprobe")
     if ffmpeg and ffprobe:
         return [ffmpeg], [ffprobe]
-    launcher = shutil.which("nstack-media")
+    launcher = shutil.which("stackplus-media")
     if launcher:
         return [launcher, "ffmpeg"], [launcher, "ffprobe"]
-    raise ValueError("FFmpeg and FFprobe are required on PATH or through nstack-media")
+    raise ValueError("FFmpeg and FFprobe are required on PATH or through stackplus-media")
 
 
 def run(command, timeout):

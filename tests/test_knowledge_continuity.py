@@ -28,7 +28,7 @@ spec.loader.exec_module(k)
 
 class KnowledgeContinuityTests(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(prefix="nstack-knowledge-")
+        self.temp = tempfile.TemporaryDirectory(prefix="stackplus-knowledge-")
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name).resolve()
         self.vault = self.root / "Knowledge"
@@ -182,6 +182,38 @@ class KnowledgeContinuityTests(unittest.TestCase):
         duplicate = self.save(keyed("Use the south gate."), event="replayed-from-another-turn")
         self.assertEqual((duplicate["status"], duplicate["reason"]), ("skip", "duplicate"))
         self.assertEqual(self.g("show", "HEAD:" + self.candidate["note"]), data)
+
+    def test_corrections_preserve_custom_properties_after_generated_fields(self):
+        self.save()
+        target = self.vault / self.candidate["note"]
+        custom = ('# Team properties\nreview owner: Alice\nproject.reviews:\n  - Morgan\n'
+                  'مراجعة: الجمعة\n"short label": Quartz\nnotes: |\n  source: author text  \n'
+                  '\naliases:\n- Shipping Team\n# End of properties  \n')
+        target.write_text(target.read_text().replace("\n---\n# Fixture", "\n" + custom + "---\n# Fixture"))
+        keyed = self.current()
+        keyed.pop("body")
+        keyed.update(version=2, key="dispatch-policy", statement="South gate.")
+        self.save(keyed, event="keyed")
+        self.assertIn(custom, target.read_text())
+        self.save(self.current("# Fixture\n\nReconciled.\n"), event="complete")
+        self.assertIn(custom, target.read_text())
+        self.assertEqual(self.g("show", "HEAD:" + self.candidate["note"]), target.read_bytes())
+        self.assertEqual(k.recall(self.cfg, self.candidate["note"], None)["expected_generation"], 3)
+
+    def test_ambiguous_managed_properties_block_correction_without_writing(self):
+        self.save()
+        target = self.vault / self.candidate["note"]
+        original = target.read_text()
+        cases = ['"source": another', 'correction_reason : another', '  continued value']
+        edits = [original.replace("\n---\n# Fixture", "\n" + extra + "\n---\n# Fixture") for extra in cases]
+        for value in ("draft # preserve me", "'draft' # preserve me", "|\n  author text"):
+            edits.append(original.replace(json.dumps(self.candidate["reason"]), value))
+        for index, edited in enumerate(edits):
+            with self.subTest(case=index):
+                target.write_text(edited)
+                with self.assertRaisesRegex(k.Rejected, "ambiguous managed"):
+                    self.save(self.current("New body"), event=f"correction-{index}")
+                self.assertEqual(target.read_text(), edited)
 
     def test_fenced_copies_are_author_examples(self):
         candidate = {**self.candidate, "key": "dispatch-policy", "statement": "Use the north gate."}
@@ -669,6 +701,32 @@ class KnowledgeContinuityTests(unittest.TestCase):
             with self.assertRaises(BlockingIOError): self.save()
         self.assertFalse((self.vault / self.candidate["note"]).exists())
 
+    def test_identity_scan_limits_and_windows_line_endings(self):
+        other = self.vault / "Other.md"
+        check = lambda: k.stable_id_available(self.vault, self.vault / "New.md", "project-new")
+        other.write_bytes(b"---\r\nnote_id: project-new\r\n---\r\n")
+        with self.assertRaisesRegex(k.Rejected, "stable note ID"):
+            check()
+        for key in ["note_id", "'note_id'", '"note_id"']:
+            other.write_bytes(('\ufeff---\n' + key + ' :   "project-new" # retained by Obsidian\n---\n').encode())
+            with self.assertRaisesRegex(k.Rejected, "stable note ID"):
+                check()
+        other.write_bytes(b"---\n---\n")
+        check()
+        other.write_bytes(b'---\ntitle: "A lab" # annotation\n---\n')
+        check()
+        other.write_bytes(b'---\nnote_id: other\nnote_id: project-new\n---\n')
+        with self.assertRaisesRegex(k.Rejected, "ambiguous"):
+            check()
+        # Stop at the closing delimiter. Body bytes are never parsed as properties.
+        other.write_bytes(b"---\nnote_id: other\n---\n\xff\nnote_id: project-new\n")
+        check()
+        other.write_bytes(b"---\n" + b"x" * (8192 - 9) + b"\n---\n")
+        check()
+        other.write_bytes(b"---\n" + b"x" * (8192 - 8) + b"\n---\n")
+        with self.assertRaisesRegex(k.Rejected, "bound"):
+            check()
+
     def test_duplicate_stable_id_at_another_path_and_unknown_state_rejected(self):
         self.save()
         bad = {**self.candidate, "note": "Projects/Duplicate.md"}
@@ -734,7 +792,7 @@ class KnowledgeContinuityTests(unittest.TestCase):
         self.assertEqual(output.splitlines()[0], "Knowledge event: host=codex session=session1 event=turn1.")
         self.assertEqual(output.splitlines()[1], k.CUE)
         self.assertLessEqual(len(k.CUE.split()), 18)
-        for unwanted in ("receipt_key", "skip", "Read ", "before finishing", "nstack-knowledge", "NEVER_COPY"):
+        for unwanted in ("receipt_key", "skip", "Read ", "before finishing", "stackplus-knowledge", "NEVER_COPY"):
             self.assertNotIn(unwanted, output)
         self.assertEqual(list(self.state.iterdir()), [])
         self.assertFalse((self.vault / self.candidate["note"]).exists())
@@ -799,7 +857,7 @@ class KnowledgeContinuityTests(unittest.TestCase):
             self.save(self.current(), event="reconcile")
 
     def test_disabled_environment_blocks_every_mutation_and_keeps_status_read_only(self):
-        with patch.dict(os.environ, {"NSTACK_KNOWLEDGE_DISABLED": "1"}):
+        with patch.dict(os.environ, {"STACKPLUS_KNOWLEDGE_DISABLED": "1"}):
             with self.assertRaisesRegex(k.Rejected, "disabled"): self.save()
             for status in ("skip", "blocked", "missing"):
                 with self.assertRaisesRegex(k.Rejected, "disabled"):
@@ -842,7 +900,7 @@ class KnowledgeContinuityTests(unittest.TestCase):
         import pwd
         self.save()
         note = self.vault / self.candidate["note"]
-        subprocess.run(["/usr/bin/xattr", "-w", "com.nstack.review", "preserve-fixture-metadata", str(note)], capture_output=True, check=True)
+        subprocess.run(["/usr/bin/xattr", "-w", "com.stackplus.review", "preserve-fixture-metadata", str(note)], capture_output=True, check=True)
         subprocess.run(["/bin/chmod", "+a", f"user:{pwd.getpwuid(os.getuid()).pw_name} allow read,write", str(note)], capture_output=True, check=True)
         note.chmod(0o640)
         os.chflags(note, note.stat().st_flags | stat.UF_NODUMP)
@@ -915,7 +973,7 @@ class KnowledgeContinuityTests(unittest.TestCase):
         self.assertIn("hookSpecificOutput", k.event(self.cfg, payload))
         self.assertEqual(k.event({**self.cfg, "enabled": False}, payload), {})
         self.assertEqual(k.event(self.cfg, {**payload, "hook_event_name": "SubagentStop"}), {})
-        with patch.dict(os.environ, {"NSTACK_KNOWLEDGE_DISABLED": "1"}): self.assertEqual(k.event(self.cfg, payload), {})
+        with patch.dict(os.environ, {"STACKPLUS_KNOWLEDGE_DISABLED": "1"}): self.assertEqual(k.event(self.cfg, payload), {})
 
     def test_oversized_hook_input_and_unknown_fields_do_not_leak(self):
         settings = self.root / "settings.json"; settings.write_text(json.dumps(self.cfg))
@@ -965,7 +1023,7 @@ const context = {sessionID:"session1",system:[{type:"text",text:"original"}],get
 await hooks.get("context")(context);
 assert.equal(context.system.length,2);assert.equal(context.system[0].text,"original");
 assert.equal(context.system[1].text.split("\n")[0],"Knowledge event: host=opencode session=session1 event=msg_user1.");
-for(const word of ["receipt_key","skip","Read ","before finishing","nstack-knowledge"]) assert(!context.system[1].text.includes(word));
+for(const word of ["receipt_key","skip","Read ","before finishing","stackplus-knowledge"]) assert(!context.system[1].text.includes(word));
 parent=true;await hooks.get("prompt")({sessionID:"child",messageID:"msg_child"});const child={sessionID:"child",system:[]};await hooks.get("context")(child);assert.equal(child.system.length,0);parent=false;
 await hooks.get("prompt")({sessionID:"bad/id",messageID:"msg_bad"});
 for(let i=0;i<129;i++) await hooks.get("prompt")({sessionID:"session_"+i,messageID:"msg_"+i});

@@ -16,9 +16,9 @@ NAMES=('ui-design-hallmark','pixel-art-effects','design-specification-workflow',
 
 class SpecialistRestore(unittest.TestCase):
     def test_01_profile_keeps_specialists_on_demand(self):
-        with tempfile.TemporaryDirectory(prefix='nstack-single-lead-') as tmp:
+        with tempfile.TemporaryDirectory(prefix='stackplus-single-lead-') as tmp:
             state=Path(tmp)/'state'
-            with patch.object(native.nstack,'STATE',state):
+            with patch.object(native.stackplus,'STATE',state):
                 release,index=native.prepare(state,[],['01'])
             self.assertEqual([row['name'] for row in index],['01'])
             self.assertEqual({entry.name for entry in (release/'skills').iterdir()},{'01'})
@@ -26,9 +26,9 @@ class SpecialistRestore(unittest.TestCase):
             self.assertFalse((state/'native-tools').exists())
 
     def test_staged_source_restores_all_specialist_files_and_methods(self):
-        with tempfile.TemporaryDirectory(prefix='nstack-source-restore-') as tmp:
+        with tempfile.TemporaryDirectory(prefix='stackplus-source-restore-') as tmp:
             state=Path(tmp)/'state'
-            with patch.object(native.nstack,'STATE',state):
+            with patch.object(native.stackplus,'STATE',state):
                 code=install.stage(state)
                 release,index=native.prepare(state,[],list(NAMES))
             self.assertEqual({r['name'] for r in index},set(NAMES))
@@ -44,13 +44,13 @@ class SpecialistRestore(unittest.TestCase):
             self.assertEqual(native.tree(release),json.loads((release/'NATIVE-MANIFEST.json').read_text())['files'])
 
     def test_cli_duplicate_user_owned_skill_is_preserved(self):
-        with tempfile.TemporaryDirectory(prefix='nstack-duplicate-') as tmp:
+        with tempfile.TemporaryDirectory(prefix='stackplus-duplicate-') as tmp:
             home=Path(tmp)/'home';state=Path(tmp)/'state'
             user=home/'.codex/skills'/NAMES[0];user.mkdir(parents=True)
             body=b'user-owned original\n';(user/'SKILL.md').write_bytes(body)
             argv=['native_setup.py','install','--home',str(home),'--state',str(state),
                   '--extra-skill',NAMES[0]]
-            with patch.object(sys,'argv',argv),patch.object(native,'selection',return_value=[]),patch.object(native.nstack,'STATE',state):
+            with patch.object(sys,'argv',argv),patch.object(native,'selection',return_value=[]),patch.object(native.stackplus,'STATE',state):
                 err=io.StringIO()
                 with self.assertRaises(SystemExit) as raised:
                     with contextlib.redirect_stdout(io.StringIO()),contextlib.redirect_stderr(err):native.main()

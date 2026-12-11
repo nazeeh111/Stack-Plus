@@ -3,7 +3,7 @@ name: strix-security-testing
 description: Use Strix’s original nine consumer methods for a requested pentest, application/API/code assessment, remediation, CI or managed scan.
 license: Apache-2.0
 metadata:
-  author: nstack integration; original methods by usestrix
+  author: Stack+ integration; original methods by usestrix
 ---
 
 # Strix security testing

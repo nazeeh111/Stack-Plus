@@ -13,8 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 class DiscoveryCLI(unittest.TestCase):
     def run_cli(self, state, *args):
         return subprocess.run(
-            [sys.executable, str(ROOT / 'nstack.py'), *args],
-            cwd=ROOT, env={**os.environ, 'NSTACK_STATE': str(state),
+            [sys.executable, str(ROOT / 'stackplus.py'), *args],
+            cwd=ROOT, env={**os.environ, 'STACKPLUS_STATE': str(state),
                           'PYTHONDONTWRITEBYTECODE': '1'},
             text=True, capture_output=True, check=False,
         )
@@ -104,28 +104,28 @@ class DiscoveryCLI(unittest.TestCase):
         sys.path.insert(0, str(ROOT))
         try:
             import native_setup
-            import nstack
+            import stackplus
             expected = {}
             for name, row in native_setup.selection():
                 expected.setdefault(row['candidate_id'], []).append(name)
-            self.assertEqual(nstack.discovery_names(), expected)
+            self.assertEqual(stackplus.discovery_names(), expected)
         finally:
             sys.path.remove(str(ROOT))
 
     def test_discovery_reads_one_manifest_per_operation(self):
         sys.path.insert(0, str(ROOT))
         try:
-            import nstack
-            actual_load = nstack.load
+            import stackplus
+            actual_load = stackplus.load
             reads = []
             def counted(path):
                 if Path(path) == ROOT / 'registry/manifest.json':
                     reads.append(path)
                 return actual_load(path)
-            with patch.object(nstack, 'load', side_effect=counted):
-                first = nstack.discovery_names()
+            with patch.object(stackplus, 'load', side_effect=counted):
+                first = stackplus.discovery_names()
                 self.assertEqual(len(reads), 1)
-                second = nstack.discovery_names()
+                second = stackplus.discovery_names()
                 self.assertEqual(len(reads), 2)
             self.assertEqual(first, second)
         finally:

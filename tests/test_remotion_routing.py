@@ -17,15 +17,15 @@ from skill_build import materialize
 
 
 PIN = '682cad29c569d7c36c2445e27ec07cb433f06b32'
-SOURCE = Path(os.environ.get('NSTACK_TEST_P226_SOURCE', str(
-    Path.home() / 'Library/Application Support/nstack/sources/remotion-dev--remotion' / PIN)))
+SOURCE = Path(os.environ.get('STACKPLUS_TEST_P226_SOURCE', str(
+    Path.home() / 'Library/Application Support/stackplus/sources/remotion-dev--remotion' / PIN)))
 ROUTED = {'remotion-best-practices', 'remotion-create', 'remotion-markup', 'remotion-captions', 'remotion-docs'}
 TARGETS = ('../remotion-multimedia/SKILL.md', '../remotion-markup/timing-props.md',
            '../remotion-markup/cropping.md')
 
 
 class RemotionRouting(unittest.TestCase):
-    @unittest.skipUnless((SOURCE / '.nstack-source.json').is_file(), 'exact offline P226 source required')
+    @unittest.skipUnless((SOURCE / '.stackplus-source.json').is_file(), 'exact offline P226 source required')
     def test_pinned_closures_and_replay(self):
         registry = json.loads((ROOT / 'registry/manifest.json').read_text())
         specs = [s for s in registry['skills'] if s['candidate_id'] == 'P226']
@@ -74,7 +74,7 @@ class RemotionRouting(unittest.TestCase):
         self.assertEqual(routed, ROUTED)
         self.assertEqual((SOURCE / REMOTION_ROUTER).read_bytes(), original)
 
-    @unittest.skipUnless((SOURCE / '.nstack-source.json').is_file(), 'exact offline P226 source required')
+    @unittest.skipUnless((SOURCE / '.stackplus-source.json').is_file(), 'exact offline P226 source required')
     def test_rejects_changed_upstream_and_duplicate_or_missing_handoff(self):
         spec = {'candidate_id': 'P226', 'revision': PIN, 'source_repository': 'remotion-dev/remotion'}
         with tempfile.TemporaryDirectory() as tmp:
@@ -114,7 +114,7 @@ class RemotionRouting(unittest.TestCase):
             out = Path(tmp) / 'bundle'
             out.mkdir()
             materialize(source, out, spec, {}, {'skills': [spec]})
-            self.assertIn('nstack runtime acceptance', (out / spec['source_path']).read_text())
+            self.assertIn('Stack+ runtime acceptance', (out / spec['source_path']).read_text())
             self.assertFalse((out / 'NATIVE-REMOTION-ROUTING').exists())
             self.assertFalse((out / REMOTION_ROUTER).exists())
 

@@ -36,7 +36,7 @@ def support(source,out,transform=None,relocations=None,text_transform=None):
     files=[original] if original.is_file() else list(original.rglob('*'))
     for src in files:
      if src.is_symlink():raise ValueError('Linked support requires explicit review')
-     if not src.is_file() or src.name=='.nstack-source.json' or any(p in src.parts for p in ('.git','node_modules','__pycache__')):continue
+     if not src.is_file() or src.name=='.stackplus-source.json' or any(p in src.parts for p in ('.git','node_modules','__pycache__')):continue
      dest=target if original.is_file() else target/src.relative_to(original);dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(src,dest)
      if text_transform and dest.suffix=='.md':dest.write_text(text_transform(dest.read_text(),dest))
     # Preserve the support file's own ancestor notices without borrowing sibling grants.

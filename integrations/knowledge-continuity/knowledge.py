@@ -47,15 +47,15 @@ def digest(data: bytes) -> str:
 
 
 def require_enabled(cfg: dict) -> None:
-    if cfg["enabled"] is not True or os.environ.get("NSTACK_KNOWLEDGE_DISABLED") == "1":
+    if cfg["enabled"] is not True or os.environ.get("STACKPLUS_KNOWLEDGE_DISABLED") == "1":
         raise Rejected("capture disabled")
 
 
 def filesystem_tools():
     """Bind the writer's utilities to this release without changing Python's import path."""
     library = Path(__file__).resolve().parents[2] / "lib"
-    paths = types.ModuleType("nstack_knowledge_transaction_paths")
-    transaction = types.ModuleType("nstack_knowledge_transaction")
+    paths = types.ModuleType("stackplus_knowledge_transaction_paths")
+    transaction = types.ModuleType("stackplus_knowledge_transaction")
 
     def release_import(name, globals=None, locals=None, fromlist=(), level=0):
         if name == "transaction_paths" and level == 0:
@@ -205,7 +205,7 @@ def read_receipt(cfg: dict, key: str) -> dict | None:
 
 def event(cfg: dict, payload: dict) -> dict:
     """Passive native identity; no state lookup, receipt, vault read or continuation."""
-    if not cfg["enabled"] or os.environ.get("NSTACK_KNOWLEDGE_DISABLED") == "1":
+    if not cfg["enabled"] or os.environ.get("STACKPLUS_KNOWLEDGE_DISABLED") == "1":
         return {}
     if payload.get("hook_event_name") != "UserPromptSubmit":
         return {}  # Stop remains inert for old bindings.
@@ -252,6 +252,12 @@ def note_path(vault: Path, raw: str) -> Path:
     return target
 
 
+# A note may use YAML styles outside the managed writer's own subset. Only
+# interpret the ownership property when checking other people's notes.
+ID_PROPERTY = re.compile(r"""^[ \t]*(?:note_id|'note_id'|"note_id")[ \t]*:[ \t]*(.*)$""", re.M)
+ID_SCALAR = re.compile(r"""(?:"([^"]*)"|'([^']*)'|([^ \t'"]+))(?:[ \t]+#.*)?[ \t]*""")
+
+
 def stable_id_available(vault: Path, target: Path, note_id: str) -> None:
     """Inspect bounded frontmatter IDs only, never aggregate note bodies."""
     for other in vault.rglob("*.md"):
@@ -262,22 +268,30 @@ def stable_id_available(vault: Path, target: Path, note_id: str) -> None:
         try:
             if not stat.S_ISREG(os.fstat(fd).st_mode):
                 raise Rejected("nonregular vault note")
-            prefix = os.read(fd, 4)
-            if prefix == b"---\n":
-                while len(prefix) < 8192 and not prefix.endswith(b"\n---\n"):
-                    byte = os.read(fd, 1)
-                    if not byte:
+            # Only parse complete property lines, with a byte limit including both delimiters.
+            with os.fdopen(fd, "rb", closefd=False) as stream:
+                first = stream.readline(9).removeprefix(b"\xef\xbb\xbf")
+                if first not in (b"---\n", b"---\r\n"):
+                    continue
+                header = bytearray(first)
+                while len(header) < 8192:
+                    line = stream.readline(8192 - len(header))
+                    if not line:
+                        raise Rejected("note frontmatter exceeds verification bound")
+                    header.extend(line)
+                    if line in (b"---\n", b"---\r\n"):
                         break
-                    prefix += byte
+                else:
+                    raise Rejected("note frontmatter exceeds verification bound")
         finally:
             os.close(fd)
-        if not prefix.startswith(b"---\n"):
-            continue
-        if b"\n---\n" not in prefix:
-            raise Rejected("note frontmatter exceeds verification bound")
-        values, _ = metadata(prefix.split(b"\n---\n", 1)[0] + b"\n---\n")
-        if values.get("note_id") == note_id:
-            raise Rejected("stable note ID already belongs to another path")
+        fields = ID_PROPERTY.findall(header.decode("utf-8").replace("\r\n", "\n"))
+        if fields:
+            scalar = ID_SCALAR.fullmatch(fields[0])
+            if len(fields) != 1 or scalar is None or "\\" in fields[0].split("#", 1)[0]:
+                raise Rejected("ambiguous stable note ID")
+            if note_id in scalar.groups():
+                raise Rejected("stable note ID already belongs to another path")
 
 
 def run(argv: list[str], *, cwd: Path, timeout: int = 30) -> bytes:
@@ -566,6 +580,40 @@ def recall(cfg: dict, note: str, key: str | None, *, verify_source: str | None =
     return snapshot
 
 
+def updated_header(before: bytes, values: dict) -> str:
+    """Replace only the writer's top-level scalar lines. Keep author text verbatim."""
+    pending = {key: f"{key}: {json.dumps(value, ensure_ascii=False)}" for key, value in values.items()}
+    if not before:
+        return "\n".join(pending.values())
+    header = before.decode()[4:].split("\n---\n", 1)[0]
+    lines = []
+    managed = False
+    for line in header.split("\n"):
+        if not line.strip() or line.lstrip().startswith("#"):
+            lines.append(line)
+            continue
+        if line.startswith((" ", "\t", "- ")):
+            if managed:
+                raise Rejected("ambiguous managed property continuation; reconcile the note")
+            lines.append(line)
+            continue
+        name, colon, value = line.partition(":")
+        managed = bool(colon and name.strip().strip("'\"") in values)
+        if not managed:
+            lines.append(line)
+            continue
+        scalar = value.strip()
+        # metadata() already validated double-quoted JSON strings. For legacy
+        # scalars, don't discard comments or reinterpret a YAML block or alias.
+        if (name not in pending or not value.startswith(" ") or not scalar
+                or scalar[0] in "|>[{#&*!"
+                or (scalar.startswith("'") and not re.fullmatch(r"'(?:[^']|'')*'", scalar))
+                or (not scalar.startswith(('"', "'")) and re.search(r"\s#", scalar))):
+            raise Rejected("ambiguous managed property; reconcile the note")
+        lines.append(pending.pop(name))
+    return "\n".join([*lines, *pending.values()])
+
+
 def prepare(cfg: dict, candidate: dict, host: str, session: str, event_id: str) -> tuple[Path, bytes, bytes, dict]:
     fields = {"version", "note", "note_id", "scope", "source_kind", "source", "source_sha256", "source_revision", "event_date", "expected_sha256", "expected_generation", "body", "reason"}
     keyed = type(candidate.get("version")) is int and candidate["version"] == 2
@@ -619,19 +667,12 @@ def prepare(cfg: dict, candidate: dict, host: str, session: str, event_id: str) 
             old.get(field) == candidate[field] for field in ("source_kind", "source", "source_sha256", "source_revision"))
         if (keyed and old_body == body) or (not keyed and old_body.rstrip() == body.rstrip() and same_source):
             return target, before, before, {"duplicate": True}
-        header = before.decode().split("\n---\n", 1)[0][4:]
-        blocks = re.split(r"(?m)(?=^[A-Za-z_][\w-]*:)", header)
-        replace = {"note_id", "owner", "scope", "state", "generation", "source_kind", "source", "source_sha256", "source_revision", "source_verification", "event_date", "observed_date", "supersedes", "correction_reason", "correction_path", "capture_host", "capture_event"}
-        preserved = [b.rstrip() for b in blocks if b.strip() and b.split(":", 1)[0] not in replace]
     else:
         if target.exists() or generation != 0 or candidate["expected_sha256"] is not None:
             raise Rejected("new note requires absent target and generation zero")
-        preserved = []
         body = entry_body("", candidate) if keyed else candidate["body"].rstrip() + "\n"
     values = {"note_id": candidate["note_id"], "owner": cfg["owner"], "scope": candidate["scope"], "state": "current", "generation": generation + 1, "source_kind": candidate["source_kind"], "source": candidate["source"], "source_sha256": candidate["source_sha256"], "source_revision": candidate["source_revision"], "source_verification": "file bytes/hash verified; claim meaning remains lead-reviewed" if source else "lead current-context attribution; no independent file verification", "event_date": candidate["event_date"], "observed_date": dt.date.today().isoformat(), "supersedes": f"{candidate['note_id']} generation {generation}" if generation else "none", "correction_reason": candidate["reason"], "correction_path": candidate["note"], "capture_host": host, "capture_event": identity(host, session, event_id)}
-    header = "\n".join(f"{k}: {json.dumps(v, ensure_ascii=False)}" for k, v in values.items())
-    if preserved:
-        header += "\n" + "\n".join(preserved)
+    header = updated_header(before, values)
     after = ("---\n" + header + "\n---\n" + body).encode()
     if len(after) > MAX_NOTE:
         raise Rejected("note exceeds readback bound")
@@ -819,7 +860,7 @@ def capture(cfg: dict, candidate: dict, host: str, session: str, event_id: str, 
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(prog="nstack-knowledge")
+    parser = argparse.ArgumentParser(prog="stackplus-knowledge")
     parser.add_argument("--settings", required=True, type=Path)
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("event")

@@ -22,8 +22,8 @@ sessions, captures, grants and acceptance evidence are not interchangeable.
 
 ## Runtime admission comes before invocation
 
-Resolve Agent Desktop from the current private nstack native-tools index at
-`~/Library/Application Support/nstack/native-tools/index.json`. Use its exact
+Resolve Agent Desktop from the current private Stack+ native-tools index at
+`~/Library/Application Support/stackplus/native-tools/index.json`. Use its exact
 recorded executable, paired helper, version, readiness and evidence. A skill
 being installed does not establish that its runtime is installed or admitted.
 If its runtime entry is absent or blocked, report that state and use these

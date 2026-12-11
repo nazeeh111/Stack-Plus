@@ -60,7 +60,7 @@ project = Path('/absolute/authorized/project').resolve()
 out = Path('/absolute/new/project-check')
 out.mkdir(mode=0o700)  # Existing evidence is preserved by failing here.
 image = json.loads((state / 'BUILD.json').read_text())['image_id']
-name = 'nstack-fpga-project-' + uuid.uuid4().hex
+name = 'stackplus-fpga-project-' + uuid.uuid4().hex
 with LocalDocker() as client:
     command = [client.binary, 'run', '--rm', '--name', name, '--pull=never',
         '--platform', 'linux/amd64', '--network', 'none', '--read-only',

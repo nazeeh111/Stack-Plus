@@ -215,6 +215,6 @@
   "inrelease_sha256": "0584fba32e13e0ab8285fb16c27adea1ec03a73669c18702821094fd6ca86675",
   "inrelease_url": "https://deb.debian.org/debian/dists/trixie/InRelease",
   "packages_url": "https://deb.debian.org/debian/dists/trixie/main/binary-amd64/Packages.xz",
-  "license_scope": "Private local installation only; preserve package copyright and source-package references. Do not distribute this image as a public nstack artifact.",
+  "license_scope": "Private local installation only; preserve package copyright and source-package references. Do not distribute this image as a public Stack+ artifact.",
   "signature_policy": "Official base sqv default policy with built-in Debian archive keyring; authenticated index hash and exact offline apt closure."
 }

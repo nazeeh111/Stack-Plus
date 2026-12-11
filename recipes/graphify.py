@@ -34,7 +34,7 @@ ASSET_HASHES = {
     'core-requirements.lock': '9c4a66a4559ca28ca89c1ebaa486fc1684801c555c783b86e2b97181adbe7bd7',
     'build-requirements.lock': 'b709b16a24023233b6c7d4d2f66707a4b7ae2844ef14ee81442de7cc3247c73f',
 }
-STATE = Path(os.environ.get('NSTACK_STATE', Path.home() / 'Library/Application Support/nstack'))
+STATE = Path(os.environ.get('STACKPLUS_STATE', Path.home() / 'Library/Application Support/stackplus'))
 SENSITIVE = re.compile(r'(^\.env($|\.)|^\.?(ssh|gnupg|aws|gcloud|secrets?|credentials?|keychains?|obsidian)$|'
                        r'^(auth|credentials|secrets)\.json$|\.(pem|p12|pfx|key)$|^id_(rsa|ed25519)$)', re.I)
 
@@ -177,7 +177,7 @@ def prepare(state=STATE, python=None, uv=None, wheelhouse=None, archive=None):
     python = Path(python).resolve(strict=True); uv = Path(uv or shutil.which('uv') or '').resolve(strict=True)
     if not uv.is_file(): raise ValueError('Existing uv required; no automatic bootstrap')
     prefix = sandbox('(version 1) (allow default) (deny network*)')
-    with tempfile.TemporaryDirectory(prefix='nstack-graphify-install-', dir='/private/tmp') as name:
+    with tempfile.TemporaryDirectory(prefix='stackplus-graphify-install-', dir='/private/tmp') as name:
         work = Path(name); home = work / 'home'; home.mkdir(); env = clean_env(home, work, build=True)
         probe = capture([*prefix, python, '-I', '-S', '-c', 'import sys,platform;print(platform.python_implementation(),sys.version_info[:2])'], work, env)
         if probe['returncode'] or probe['stdout'].strip() != 'CPython (3, 12)': raise ValueError('Existing CPython3.12 required')
@@ -248,7 +248,7 @@ def run(root, source, out, command='extract', terms=(), timeout=120):
     if not 1 <= timeout <= 900: raise ValueError('Timeout must be 1-900 seconds')
     python = verify(root); source = approved_source(source); out = concrete(out)
     if out.is_relative_to(source) or source.is_relative_to(out): raise ValueError('Keep source and output separate')
-    marker = out / 'nstack-graphify.json'
+    marker = out / 'stackplus-graphify.json'
     if out.exists():
         if not marker.is_file(): raise ValueError('Unowned output preserved; choose a fresh directory')
         old = json.loads(marker.read_text())
@@ -264,7 +264,7 @@ def run(root, source, out, command='extract', terms=(), timeout=120):
     env = clean_env(home, tmp); profile = profile_for(root, source, out, python); (log / 'sandbox.sb').write_text(profile)
     prefix = sandbox(profile)
     # Probe only an owned synthetic file outside the allowlist, never real personal data.
-    with tempfile.TemporaryDirectory(prefix='nstack-graphify-denial-', dir=Path.home() / 'Library/Caches') as denied:
+    with tempfile.TemporaryDirectory(prefix='stackplus-graphify-denial-', dir=Path.home() / 'Library/Caches') as denied:
         sentinel = Path(denied) / 'synthetic.txt'; sentinel.write_text('owned probe\n')
         script = ('import errno,json,socket,sys\nr={}\n'
                   'try:\n s=socket.socket();s.connect(("127.0.0.1",9));r["network_denied"]=False\n'

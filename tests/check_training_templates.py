@@ -1,7 +1,7 @@
 """Execute actual patched save/publish tails with inert doubles, never train/upload."""
 import ast,json,pathlib,sys,tempfile,logging,importlib.util,os
 P=pathlib.Path
-release=P(sys.argv[1]).resolve();scripts=release/'scripts';sys.path.insert(0,str(scripts));from nstack_publish_scope import publish_if_authorized
+release=P(sys.argv[1]).resolve();scripts=release/'scripts';sys.path.insert(0,str(scripts));from stackplus_publish_scope import publish_if_authorized
 examples=sorted(scripts.glob('train_*_example.py'));assert len(examples)==13
 class Model:
  def __init__(self):self.pushes=[];self.saved=[]

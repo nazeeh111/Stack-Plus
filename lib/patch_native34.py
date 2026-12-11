@@ -156,7 +156,7 @@ def materialize(source,out,s,c):
  if not origin.is_file():raise ValueError('Pinned native source is missing: '+str(rel))
  if adapter(s):
   # Keep immutable provenance/implementation separate from active instructions.
-  archive=out/'upstream';shutil.copytree(source,archive,ignore=shutil.ignore_patterns('.nstack-source.json','__pycache__','.git','node_modules'))
+  archive=out/'upstream';shutil.copytree(source,archive,ignore=shutil.ignore_patterns('.stackplus-source.json','__pycache__','.git','node_modules'))
   leaf=out/'native'/name;leaf.mkdir(parents=True)
   methods={
    'P029':'distribution/claude-plugin/skills/skill-builder/SKILL.md',
@@ -183,8 +183,8 @@ def materialize(source,out,s,c):
    marker='\n> Native host binding: read [NATIVE-BINDINGS.md](NATIVE-BINDINGS.md) before source commands. The complete upstream method follows.\n'
    a,b=active[4:].split('\n---\n',1);active='---\n'+a+'\n---\n'+marker+b
    bindings={
-    'P029':"Use the existing source-pinned Skill Seekers CLI recorded by `nstack route P029`. The upstream CLI fallback is supported without registering another host's MCP server or running its installer. Map Bash to the current host's shell. Use connected MCP tools only if actually present. Preserve the current model and effort. AI enhancement, upload, export and installation follow the user's existing access and task authority; the `openai` target here is an Assistants export, not native Codex installation. For plain local extraction without AI enhancement, use the upstream `--enhance-level 0` option. Review the generated skill and its source/rights before admitting it through the current host's supported skill path.\n",
-    'P410':"Use the project's locked Slidev toolchain or the recorded source-pinned route from `nstack route P410`; the upstream quick-start commands describe operations, not authority to replace an existing project or silently change versions. Map shell/browser steps to current host tools and preserve the requested source format. Build/export success must be checked on the actual output; PDF or raster PPTX does not establish native editability. Publishing, recording and remote connections follow existing user authority.\n",
+    'P029':"Use the existing source-pinned Skill Seekers CLI recorded by `stackplus route P029`. The upstream CLI fallback is supported without registering another host's MCP server or running its installer. Map Bash to the current host's shell. Use connected MCP tools only if actually present. Preserve the current model and effort. AI enhancement, upload, export and installation follow the user's existing access and task authority; the `openai` target here is an Assistants export, not native Codex installation. For plain local extraction without AI enhancement, use the upstream `--enhance-level 0` option. Review the generated skill and its source/rights before admitting it through the current host's supported skill path.\n",
+    'P410':"Use the project's locked Slidev toolchain or the recorded source-pinned route from `stackplus route P410`; the upstream quick-start commands describe operations, not authority to replace an existing project or silently change versions. Map shell/browser steps to current host tools and preserve the requested source format. Build/export success must be checked on the actual output; PDF or raster PPTX does not establish native editability. Publishing, recording and remote connections follow existing user authority.\n",
     'P202':"This is the complete distributed upstream command, scoped to the selected audit or harden operation. Source `$impeccable` names denote its referenced command methods, not an installed global controller. Read the matching local native-platform reference when applicable. Use current host tools and preserve the user's scope and product identity. The optional upstream detector/launcher is not installed by this package: report that check as unavailable unless a reviewed existing installation supplies it; continue the source's ordinary implementation and rendered checks without claiming detector results. Existing authorization to audit and fix permits the requested fix work.\n",
    }
    (leaf/'SKILL.md').write_text(active)
@@ -201,7 +201,7 @@ def materialize(source,out,s,c):
    value=c.get(key)
    if value:body+='### '+title+'\n\n'+(value if isinstance(value,str) else json.dumps(value,indent=2,ensure_ascii=False))+'\n\n'
   body+=('From the Stack+ checkout, run `./stack+ route '+s['candidate_id']+'` for acquisition and invocation details. '
-         'An installed management profile also supports `nstack route '+s['candidate_id']+'`. '
+         'An installed management profile also supports `stackplus route '+s['candidate_id']+'`. '
          'Check the actual runtime and resulting artifact in the intended project.\n')
   (leaf/'SKILL.md').write_text(front(body,s['candidate_id'].lower()+'-'+name,c.get('role')))
   notices(source,out,origin)

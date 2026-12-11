@@ -4,7 +4,7 @@ from __future__ import annotations
 import argparse,contextlib,fcntl,hashlib,json,os,pathlib,re,shutil,subprocess,sys,tempfile,time
 P=pathlib.Path
 ROOT=P(__file__).resolve().parent
-STATE=P(os.environ.get('NSTACK_STATE',P.home()/'Library/Application Support/nstack'))
+STATE=P(os.environ.get('STACKPLUS_STATE',P.home()/'Library/Application Support/stackplus'))
 
 def load(path):return json.loads(P(path).read_text())
 def dump(path,data):
@@ -50,29 +50,29 @@ def tree(path):
  result={}
  for f in sorted(path.rglob('*')):
   if f.is_symlink():raise ValueError('Release contains a symlink')
-  if f.is_file() and f!=path/'.nstack-release.json':result[str(f.relative_to(path))]=sha(f.read_bytes())
+  if f.is_file() and f!=path/'.stackplus-release.json':result[str(f.relative_to(path))]=sha(f.read_bytes())
  return result
 
 def verify_release(path):
- receipt=load(path/'.nstack-release.json')
+ receipt=load(path/'.stackplus-release.json')
  if tree(path)!=receipt['files']:raise ValueError('Release tampered: '+str(path))
  if sha(json.dumps(receipt['files'],sort_keys=True).encode())!=receipt['content_sha256']:raise ValueError('Invalid release identity')
  return receipt
 
 def check_source(dest):
- info=load(dest/'.nstack-source.json')
+ info=load(dest/'.stackplus-source.json')
  if not info.get('files'):raise ValueError('Source cache requires verified file hashes: '+str(dest))
- files={str(f.relative_to(dest)):sha(f.read_bytes()) for f in dest.rglob('*') if f.is_file() and f!=dest/'.nstack-source.json'}
+ files={str(f.relative_to(dest)):sha(f.read_bytes()) for f in dest.rglob('*') if f.is_file() and f!=dest/'.stackplus-source.json'}
  if files!=info['files']:raise ValueError('Source cache changed: '+str(dest))
  return dest
 
 def acquire(repo,rev):
  if not isinstance(repo,str) or not isinstance(rev,str) or not re.fullmatch(r'[\w.-]+/[\w.-]+',repo) or not re.fullmatch(r'[0-9a-f]{40}',rev):raise ValueError('A reviewed full Git commit and GitHub repository are required')
  dest=STATE/'sources'/repo.replace('/','--')/rev
- if (dest/'.nstack-source.json').exists():return check_source(dest)
+ if (dest/'.stackplus-source.json').exists():return check_source(dest)
  dest.parent.mkdir(parents=True,exist_ok=True)
  with lock(dest.parent/'.fetch.lock'):
-  if (dest/'.nstack-source.json').exists():return check_source(dest)
+  if (dest/'.stackplus-source.json').exists():return check_source(dest)
   with tempfile.TemporaryDirectory(prefix='.fetch-',dir=dest.parent) as tmp:
    tmp=P(tmp);git=tmp/'git';out=tmp/'source';out.mkdir()
    subprocess.run(['git','init','--bare','-q',str(git)],check=True)
@@ -95,7 +95,7 @@ def acquire(repo,rev):
     if batch.wait()!=0:raise ValueError('Git source extraction failed')
    finally:
     if batch.poll() is None:batch.terminate();batch.wait()
-   dump(out/'.nstack-source.json',{'repository':repo,'revision':rev,'git_verified':True,'files':{str(f.relative_to(out)):sha(f.read_bytes()) for f in out.rglob('*') if f.is_file()}})
+   dump(out/'.stackplus-source.json',{'repository':repo,'revision':rev,'git_verified':True,'files':{str(f.relative_to(out)):sha(f.read_bytes()) for f in out.rglob('*') if f.is_file()}})
    os.rename(out,dest)
  return dest
 
@@ -109,7 +109,7 @@ def shelf_name(id,path,repo,*,catalog=None):
  return shelf_name_from_row(id,path,repo,selected)
 
 def builder_identity():
- paths=[ROOT/'nstack.py',ROOT/'lib/skill_build.py',ROOT/'lib/academic_addon.py',ROOT/'lib/publish_scope.py',ROOT/'lib/claim_evidence.py',ROOT/'lib/closure.py',ROOT/'lib/voltage_check.py',ROOT/'lib/gh_comments.py',ROOT/'lib/unreal_two_shot_probe.py',ROOT/'lib/gp_delivery_guard.py',ROOT/'lib/unreal_animation_probe.py']+sorted((ROOT/'lib').glob('patch_*.py'))
+ paths=[ROOT/'stackplus.py',ROOT/'lib/skill_build.py',ROOT/'lib/academic_addon.py',ROOT/'lib/publish_scope.py',ROOT/'lib/claim_evidence.py',ROOT/'lib/closure.py',ROOT/'lib/voltage_check.py',ROOT/'lib/gh_comments.py',ROOT/'lib/unreal_two_shot_probe.py',ROOT/'lib/gp_delivery_guard.py',ROOT/'lib/unreal_animation_probe.py']+sorted((ROOT/'lib').glob('patch_*.py'))
  # Readable English assets are build inputs, including text-only corrections.
  paths+=sorted(p for p in (ROOT/'ports/english').rglob('*') if p.is_file())
  paths.append(ROOT/'LICENSE')
@@ -140,12 +140,12 @@ def build(id,path):
     if f.is_symlink():raise ValueError('Linked closure is not allowed')
    files=tree(out);digest=sha(json.dumps(files,sort_keys=True).encode());name=shelf_name(id,path,s['source_repository'])
    receipt={'entry_dir':entry_dir,'builder_sha256':builder_identity(),'candidate_id':id,'source_repository':s['source_repository'],'revision':s['revision'],'source_path':path,'delivery':s['delivery'],'deployment':c['deployment'],'name':name,'files':files,'content_sha256':digest,'manifest_sha256':sha((ROOT/'registry/manifest.json').read_bytes())}
-   dump(out/'.nstack-release.json',receipt);dest=pub/sha(json.dumps(receipt,sort_keys=True).encode())
+   dump(out/'.stackplus-release.json',receipt);dest=pub/sha(json.dumps(receipt,sort_keys=True).encode())
    if dest.exists():verify_release(dest)
    else:
     for f in out.rglob('*'):f.chmod(0o555 if f.is_dir() or f.stat().st_mode & 0o111 else 0o444)
     os.rename(out,dest);dest.chmod(0o555)
-   dump(STATE/'publisher-index'/dest.name,{'receipt_sha256':sha((dest/'.nstack-release.json').read_bytes()),'release':str(dest)})
+   dump(STATE/'publisher-index'/dest.name,{'receipt_sha256':sha((dest/'.stackplus-release.json').read_bytes()),'release':str(dest)})
    return dest
 
 def registered_release(release):
@@ -166,16 +166,16 @@ def registered_release(release):
  index=STATE/'publisher-index'/release.name
  if not index.is_file() or index.is_symlink():raise ValueError('Release lacks publisher provenance')
  seal=load(index)
- if seal!={'receipt_sha256':sha((release/'.nstack-release.json').read_bytes()),'release':str(release)}:raise ValueError('Publisher provenance changed')
+ if seal!={'receipt_sha256':sha((release/'.stackplus-release.json').read_bytes()),'release':str(release)}:raise ValueError('Publisher provenance changed')
  return r,c,s
 
 def project_paths(project):
  project=P(project).resolve(strict=True)
  if not project.is_dir() or project==P.home().resolve() or STATE.resolve().is_relative_to(project) or project.is_relative_to(STATE.resolve()) or any(project.is_relative_to(P.home()/root) for root in ('.codex','.agents')):raise ValueError('A bounded project outside the private state and home root is required')
- for rel in ('.nstack','.agents','.agents/skills'):
+ for rel in ('.stackplus','.agents','.agents/skills'):
   p=project/rel
   if p.resolve()!=p:raise ValueError('Linked project shelf or journal')
- for rel in ('.nstack/activations.json','.nstack/publish.lock'):
+ for rel in ('.stackplus/activations.json','.stackplus/publish.lock'):
   if (project/rel).is_symlink():raise ValueError('Linked project ownership record')
  return project
 
@@ -206,7 +206,7 @@ def publish(project,release,gate=None):
  target=release/safe_relative(r.get('entry_dir','.'))
  shelf=project/'.agents/skills'
  if shelf.resolve()!=shelf:raise ValueError('Project shelf or parent is linked')
- shelf.mkdir(parents=True,exist_ok=True);dest=shelf/r['name'];record=project/'.nstack/activations.json'
+ shelf.mkdir(parents=True,exist_ok=True);dest=shelf/r['name'];record=project/'.stackplus/activations.json'
  owner,_=journal_paths(project)
  with lock(owner/'publish.lock'):
   entries=activation_rows(project)
@@ -225,7 +225,7 @@ def publish(project,release,gate=None):
 
 def deactivate(project,name):
  if not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,127}',name):raise ValueError('Invalid shelf name')
- project=project_paths(project);record=project/'.nstack/activations.json';shelf=project/'.agents/skills';dest=shelf/name
+ project=project_paths(project);record=project/'.stackplus/activations.json';shelf=project/'.agents/skills';dest=shelf/name
  owner,_=journal_paths(project)
  with lock(owner/'publish.lock'):
   entries=activation_rows(project);r=entries.get(name)
@@ -327,7 +327,7 @@ def main():
    c=component(args.id);rows=[]
    for file in (STATE/'publisher-index').glob('*'):
     try:
-     seal=load(file);path=P(seal['release']);summary=load(path/'.nstack-release.json')
+     seal=load(file);path=P(seal['release']);summary=load(path/'.stackplus-release.json')
      if summary.get('candidate_id')!=args.id:continue
      r,_,_=registered_release(path)
      if r['candidate_id']==args.id:rows.append({'path':r['source_path'],'release':seal['release'],'name':r['name']})

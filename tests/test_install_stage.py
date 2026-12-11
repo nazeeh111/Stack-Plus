@@ -33,7 +33,7 @@ class CachedCodeIntegrity(unittest.TestCase):
             base = Path(temporary).resolve()
             source = self.fixture(base)
             (source/'stack+').write_bytes((ROOT/'stack+').read_bytes())
-            (source/'nstack.py').write_text('def main():\n    print("Staged Stack+")\n')
+            (source/'stackplus.py').write_text('def main():\n    print("Staged Stack+")\n')
             with patch.object(install, 'ROOT', source):
                 release = install.stage(base/'state')
                 import subprocess

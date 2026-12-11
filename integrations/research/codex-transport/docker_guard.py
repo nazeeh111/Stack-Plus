@@ -15,8 +15,8 @@ import secrets
 import subprocess
 import sys
 
-OWNER = 'nstack.research.owner'
-LAUNCH = 'nstack.research.launch'
+OWNER = 'stackplus.research.owner'
+LAUNCH = 'stackplus.research.launch'
 ID = re.compile(r'[0-9a-f]{64}\Z')
 IMAGE = re.compile(r'sha256:[0-9a-f]{64}\Z')
 VALUE_OPTIONS = {'--cidfile', '--name', '--network', '--user', '--pids-limit',
@@ -229,7 +229,7 @@ class DockerGuard:
             additions.append('--read-only')
         atomic_json(self.ledger / (launch + '.json'), {
             'owner': self.owner, 'launch': launch,
-            'agent': 'nstack.research.agent=true' in values.get('--label', []),
+            'agent': 'stackplus.research.agent=true' in values.get('--label', []),
             'argv_sha256': hashlib.sha256(json.dumps(arguments).encode()).hexdigest(),
             'state': 'launch_prepared'})
         normalized = []
@@ -285,7 +285,7 @@ class DockerGuard:
 def main():
     os.umask(0o077)
     try:
-        policy_path = Path(os.environ['NSTACK_DOCKER_GUARD_POLICY'])
+        policy_path = Path(os.environ['STACKPLUS_DOCKER_GUARD_POLICY'])
         if not policy_path.is_absolute() or policy_path.is_symlink():
             raise GuardRefusal('trusted Docker policy path required')
         guard = DockerGuard(json.loads(policy_path.read_text()))

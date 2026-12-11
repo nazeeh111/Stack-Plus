@@ -19,7 +19,7 @@ spec.loader.exec_module(asr)
 
 class WhisperAdmissionTests(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory(prefix='nstack-asr-test-')
+        self.tmp = tempfile.TemporaryDirectory(prefix='stackplus-asr-test-')
         self.addCleanup(self.tmp.cleanup)
         self.root = pathlib.Path(self.tmp.name)
         self.model = self.root / 'model.bin'

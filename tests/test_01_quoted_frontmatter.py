@@ -7,7 +7,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-SCRIPT=Path(os.environ.get('NSTACK_01_TEST_SCRIPT',Path(__file__).resolve().parents[1]/'addons/01/scripts/capabilities.py'))
+SCRIPT=Path(os.environ.get('STACKPLUS_01_TEST_SCRIPT',Path(__file__).resolve().parents[1]/'addons/01/scripts/capabilities.py'))
 spec=importlib.util.spec_from_file_location('quoted_target',SCRIPT);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 
 CASES=[

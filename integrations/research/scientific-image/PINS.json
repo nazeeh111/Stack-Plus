@@ -16,11 +16,12 @@
       "Type": "layers"
     },
     "dpkg_status_sha256": "fd763cce2dd544546fa2a2318dc513fa137f32926fbd0e3385908aa93cc85053",
-    "tag": "nstack-research-python-base:c61cffc3"
+    "tag": "stackplus-research-python-base:c61cffc3"
   },
   "historical_acceptance": {
     "context_sha256": "024f7fe5a78147ab7bf55eb0aea7bfc72c80f91ea73acfb0bb915168308559bc",
     "image_id": "sha256:29762e2a922f00169b2b95ffaa12238bbdced34036996efc52c9635aacc89b96",
+    "label_prefix": "org.nstack",
     "scope": "Actual77runtime+2bootstrap wheels/115Debian packages, twelve mandatory imports, native numeric/plot fixture and original ICLR4-pass compile. No model/engine/campaign acceptance."
   },
   "platform": {
@@ -29,8 +30,8 @@
     "os": "linux",
     "python": "3.12.16"
   },
-  "portable_adaptation": "Exact accepted Dockerfile/policy/package/native inputs; private diagnostic reports omitted and privacy-clean public provenance added separately. Context and image digest differ; no portable rebuild or check executed by packaging. Exact already-reviewed ANTLR source license and original bootstrap notices now retained explicitly.",
-  "portable_context_sha256": "92eaeb3f5d441584594a2adc62e448c1359d6d76fab79ee643e5d0f33e284845",
+  "portable_adaptation": "The Dockerfile uses the Stack+ local tag for the same pinned base. Policy, package and native inputs are unchanged. Public manifests omit private diagnostic reports and retain the ANTLR license and original bootstrap notices. The build context differs from the reviewed image. Packaging did not rebuild or test the image.",
+  "portable_context_sha256": "9ed394e7e24e7762cdfd6642f99726d2295f7a667ca3c980357721a8a6ae7286",
   "schema": 1,
   "source": {
     "files": {

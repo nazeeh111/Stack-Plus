@@ -11,7 +11,7 @@ module.exports = Plugin.define({
         id: "open",
         title: "Open Codex harness",
         description: "Run native Codex in this project's terminal",
-        keywords: "nstack codex harness",
+        keywords: "Stack+ codex harness",
         section: "terminal",
         slash: { name: "codex" },
         enabled: !!current && !current.pending && current.server.builtin,

@@ -19,7 +19,7 @@
  
          tex_text = read_tex_file_bounded(tex_path)
 -        if not has_managed_watermark(tex_text):
-+        suppress_branding = os.environ.get("NSTACK_NATIVE_SUPPRESS_BRANDING") == "1"
++        suppress_branding = os.environ.get("STACKPLUS_NATIVE_SUPPRESS_BRANDING") == "1"
 +        if suppress_branding:
 +            watermark_report.update(checked=False, text=None, applied=False,
 +                                    state="suppressed_by_explicit_user_output_direction")

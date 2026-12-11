@@ -40,7 +40,7 @@ def register(state):
     # deployment's optional discovery index is not an installation prerequisite.
     runtime = Runtime(state)
     runtime.verify()
-    shared_runtime_id = 'nstack-ai-workflows-' + runtime.fingerprint
+    shared_runtime_id = 'stackplus-ai-workflows-' + runtime.fingerprint
     bases = [row for row in rows if row.get('name') == 'LangChain / LangGraph']
     if len(bases) > 1 or (bases and (
             bases[0].get('shared_runtime_id') != shared_runtime_id

@@ -25,7 +25,7 @@ class OriginalAdapters(unittest.TestCase):
   selected=[s for s in registry['skills']if s['candidate_id']in('P029','P410','P202')and s.get('native_name')]
   self.assertEqual(len(selected),4)
   for s in selected:
-   source=P.home()/'Library/Application Support/nstack/sources'/s['source_repository'].replace('/','--')/s['revision']
+   source=P.home()/'Library/Application Support/stackplus/sources'/s['source_repository'].replace('/','--')/s['revision']
    if not source.is_dir():self.skipTest('Pinned offline sources unavailable')
    with self.subTest(name=s['native_name']),tempfile.TemporaryDirectory()as temp:
     out=P(temp);entry=out/materialize(source,out,s,components[s['candidate_id']]);meta=json.loads((out/'SOURCE-PORT.json').read_text())

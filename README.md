@@ -1,40 +1,47 @@
+[![Stack+ dispatch. Wren makes the revised 09:32 cutoff. Lark misses it.](docs/presentation/dispatch.svg)](evals/01/acceptance-handoff/README.md)
+
 # Stack+
 
-Stack+ gives AI agents a reusable workflow for projects that change as you work. Tell **01** what you want to achieve. It can draw on specialist skills and tools, adjust when a requirement changes, and check the result where you’ll use it.
+**Specialist skills and checked handoffs for coding agents.** Select **01** once for a project that crosses disciplines or changes direction. Bring in a method when it helps, keep the work that still holds and check the result in the tool that will use it.
 
-| Your agent | How to start |
-| --- | --- |
-| Codex | Select `$01` in a project chat. [Mac setup](docs/ONBOARDING.md) |
-| OpenCode | Select `@01` in a project chat. [OpenCode setup](docs/OPENCODE.md) |
-| Claude Code | Use the Mac adapter, then enter `/01` in a fresh session. [Claude Code setup](docs/CLAUDE.md) |
-| Gemini or another assistant that can read Markdown | Give it a [method](addons/repo-presentation/SKILL.md) and the artifact to review. This is a manual workflow. Tool access and verification depend on the host. |
+[Codex](docs/ONBOARDING.md) · [OpenCode](docs/OPENCODE.md) · [Claude Code](docs/CLAUDE.md) · [225 methods](docs/stackplus-selections.md) · [Results and limits](evals/01/outcome-bench/RESULTS.md)
 
-[See a two-turn example](#a-change-of-plan-worked-through) · [Browse the skill catalog](docs/stackplus-selections.md)
+<a name="opencode"></a><a name="use-it-in-a-project"></a><a name="explore-before-installing"></a><a name="first-unfamiliar-task"></a><a name="what-changes-when-the-goal-changes"></a>
 
-<a name="opencode"></a><a name="use-it-in-a-project"></a><a name="explore-before-installing"></a>
+## A change of plan, worked through
 
-## Install on a Mac
+A venue files the cheapest mechanical handback. **Lark costs $100 and finishes at 09:15.** Then the opening desk changes the rule. The room must be ready for an audience by 09:32, and the desk needs signed observations to release the booking.
 
-For the Codex and OpenCode setup below, start with Git, Python 3.11 or newer, and your installed host. Claude Code has its own [installation and rollback guide](docs/CLAUDE.md).
+Lark now finishes at 09:50. **Wren costs $125 and is ready at 09:30.** That makes Wren the cheapest qualifying choice. Can the desk book it?
+
+Run the local grader with Git, Python 3.11+ and OpenSSH with `ssh-keygen -Y verify`. It uses synthetic bids and a detached signature. It leaves your agent settings untouched and makes no model calls.
 
 ```sh
 git clone https://github.com/nazeeh111/Stack-Plus.git
 cd Stack-Plus
+python3 evals/01/acceptance-handoff/case.py selftest
 ```
 
-[Rehearse in a disposable home](docs/ONBOARDING.md#try-the-installation-and-its-rollback) first. The rehearsal profile should list exactly one skill, `01`, and gives you a rollback command. When you're ready, [install into your own setup](docs/ONBOARDING.md#use-it-in-your-project). If you have existing skills, review the replacement and backup guidance before changing your selection.
+| Observation table | Desk action |
+| --- | --- |
+| No attestation or missing signature | Hold |
+| Signature verifies against the exact table | Release |
+| One blank line added after signing | Hold |
 
-During first-time setup you can skip knowledge storage, choose an existing Obsidian folder, or create a vault with starter notes. To set up the folder separately, run `./stack+ vault` from this checkout. [Set up a knowledge base](docs/ONBOARDING.md#optional-obsidian-knowledge-base)
+[Try both turns with your agent](evals/01/acceptance-handoff/README.md) to check whether it preserves the filed dispatch, finds the replacement method and gives the desk the right instruction.
 
-Use ordinary host tools directly for routine work. When a task crosses specialties or changes direction, select **`$01` in Codex** or **`@01` in OpenCode** once and describe the result you want. The method asks the lead to retain that selection on follow-ups and supported resumes. Say **turn 01 off** to end it. [OpenCode setup and compatibility](docs/OPENCODE.md) · [Restore a prior setup](docs/RESTORE.md)
+## Install on a Mac
 
-<a name="first-unfamiliar-task"></a><a name="what-changes-when-the-goal-changes"></a>
+[Preview one skill and roll it back](docs/ONBOARDING.md#try-the-installation-and-its-rollback) before changing a shared skill collection. Keep using the host directly for routine edits.
 
-## A change of plan, worked through
+| Host | In a fresh project chat |
+| --- | --- |
+| [Codex](docs/ONBOARDING.md#use-it-in-your-project) | Select `$01` and describe the finished result. |
+| [OpenCode](docs/OPENCODE.md) | Select `@01` with the project’s existing permissions. |
+| [Claude Code](docs/CLAUDE.md) | Install the Mac adapter and enter `/01`. |
+| Another Markdown reader | Supply [one method](addons/repo-presentation/SKILL.md) and the artifact manually. Tool access depends on the host. |
 
-In a synthetic release-planning exercise, the agent first files a **\$100 dispatch**. A follow-up changes the requirement: the equipment now has to be ready for the public by **09:32**. The original option would be ready at 09:50. The revised handoff preserves the filed dispatch, identifies a **\$125 option ready at 09:30**, and holds the booking until there is signed evidence.
-
-[Run the acceptance case](evals/01/acceptance-handoff/README.md) to see what allows release and why changing the evidence invalidates sign-off. [See the separate Stack+ vs. plain-chat benchmark](evals/01/outcome-bench/RESULTS.md).
+Say **turn 01 off** to finish using it in the chat. A new chat starts independently. [Obsidian is optional](docs/ONBOARDING.md#optional-obsidian-knowledge-base). Keep private records and local credentials outside the checkout.
 
 <a name="discovery-and-recovery-design"></a><a name="optional-additions"></a><a name="on-demand-routes"></a><a name="local-runtime-operations"></a><a name="correctable-knowledge-and-handoffs"></a><a name="where-the-expertise-comes-from"></a>
 

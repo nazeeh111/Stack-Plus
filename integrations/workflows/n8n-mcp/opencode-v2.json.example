@@ -6,7 +6,7 @@
         "type": "local",
         "command": [
           "python3",
-          "/absolute/path/to/nstack/recipes/n8n_mcp.py",
+          "/absolute/path/to/stackplus/recipes/n8n_mcp.py",
           "serve"
         ],
         "disabled": true

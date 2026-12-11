@@ -10,7 +10,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 class SecretExclusionTests(unittest.TestCase):
     def test_local_secret_files_ignored_and_templates_trackable(self):
-        with tempfile.TemporaryDirectory(prefix='nstack-ignore-') as directory:
+        with tempfile.TemporaryDirectory(prefix='stackplus-ignore-') as directory:
             work = pathlib.Path(directory)
             (work / '.gitignore').write_bytes((ROOT / '.gitignore').read_bytes())
             subprocess.run(['git', 'init', '-q', str(work)], check=True)

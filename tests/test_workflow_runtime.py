@@ -102,7 +102,7 @@ class WorkflowRuntime(unittest.TestCase):
         for name in ('fixture', 'miswired', 'invalid'):
             workflow = json.loads((w.ASSETS / (name + '.json')).read_text())
             self.assertFalse(workflow['active'])
-            self.assertTrue(all(n['type'].split('.')[-1] in {'manualTrigger', 'set', 'if', 'nstackDeliberatelyMissing'} for n in workflow['nodes']))
+            self.assertTrue(all(n['type'].split('.')[-1] in {'manualTrigger', 'set', 'if', 'stackplusDeliberatelyMissing'} for n in workflow['nodes']))
 
     def test_trigger_is_source_only_pinned_to_selected_sdk(self):
         source = json.loads((w.ASSETS.parent / 'trigger/SOURCE.json').read_text())

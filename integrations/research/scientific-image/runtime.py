@@ -107,7 +107,7 @@ def prepare(artifacts, state):
     exact(context_dir, context['files'])
     exact(state / 'metadata', {k: v['sha256'] for k, v in inputs['metadata'].items()})
     shutil.copytree(HERE / 'fixtures', state / 'fixtures')
-    save(state / 'OWNER.json', {'owner': 'nstack-scientific-image',
+    save(state / 'OWNER.json', {'owner': 'stackplus-scientific-image',
          'context_sha256': context['sha256'], 'recipe_sha256': sha(HERE / 'RECIPE.json')})
     return {'state': 'prepared-inert', 'context_sha256': context['sha256'],
             'scope': 'Exact file assembly only; no installation, build, Docker or readiness claim'}
@@ -117,7 +117,7 @@ def verify_state(state):
     pins, context = verify_recipe()
     state = canonical(state)
     owner = read(state / 'OWNER.json')
-    if owner != {'owner': 'nstack-scientific-image', 'context_sha256': context['sha256'],
+    if owner != {'owner': 'stackplus-scientific-image', 'context_sha256': context['sha256'],
                  'recipe_sha256': sha(HERE / 'RECIPE.json')}:
         raise ValueError('State belongs to another recipe or generation')
     exact(state / 'context', context['files'])
@@ -151,7 +151,7 @@ def remove_owned(client, name, token):
     result = capture(client, ['container', 'inspect', name])
     if result.returncode == 0:
         row = json.loads(result.stdout)[0]
-        if row['Config']['Labels'].get('org.nstack.scientific-check') != token:
+        if row['Config']['Labels'].get('org.stackplus.scientific-check') != token:
             raise ValueError('Refusing cleanup of an unowned container')
         result = capture(client, ['container', 'rm', '-f', row['Id']])
         if result.returncode:
@@ -168,10 +168,10 @@ def remove_owned(client, name, token):
 def owned_run(client, image, mounts, command, log, timeout=180):
     if os.getuid() == 0:
         raise ValueError('Run prerequisite containers from an ordinary non-root account')
-    name = 'nstack-scientific-check-' + uuid.uuid4().hex
+    name = 'stackplus-scientific-check-' + uuid.uuid4().hex
     token = uuid.uuid4().hex
     argv = ['run', '--rm', '--init', '--name', name, '--label',
-        'org.nstack.scientific-check=' + token, '--pull=never', '--network=none',
+        'org.stackplus.scientific-check=' + token, '--pull=never', '--network=none',
         '--read-only', '--user', f'{os.getuid()}:{os.getgid()}', '--cap-drop=ALL',
         '--security-opt=no-new-privileges', '--memory=1g', '--cpus=1', '--pids-limit=128',
         '--tmpfs', '/tmp:rw,nosuid,nodev,size=256m,mode=1777']
@@ -235,9 +235,12 @@ def image_identity(row, pins, context):
     if row.get('RootFS', {}).get('Layers', [])[:len(base['RootFS']['Layers'])] != base['RootFS']['Layers']:
         raise ValueError('Original base RootFS prefix differs')
     accepted = pins['historical_acceptance']
-    expected_context = accepted['context_sha256'] if row['Id'] == accepted['image_id'] else context['sha256']
+    # The exact previously reviewed image retains its immutable label keys.
+    historical = row['Id'] == accepted['image_id']
+    prefix = accepted['label_prefix'] if historical else 'org.stackplus'
+    expected_context = accepted['context_sha256'] if historical else context['sha256']
     labels = row.get('Config', {}).get('Labels') or {}
-    if labels.get('org.nstack.owner') != 'research' or labels.get('org.nstack.inputs') != expected_context:
+    if labels.get(prefix + '.owner') != 'research' or labels.get(prefix + '.inputs') != expected_context:
         raise ValueError('Image owner or frozen input label differs')
 
 
@@ -250,7 +253,7 @@ def build(state, endpoint):
         image_file = evidence/'image.id'
         try:
             result = capture(client, ['build', '--network=none', '--pull=false', '--label',
-                'org.nstack.owner=research', '--label', 'org.nstack.inputs=' + context['sha256'],
+                'org.stackplus.owner=research', '--label', 'org.stackplus.inputs=' + context['sha256'],
                 '--iidfile', str(image_file), str(state/'context')], timeout=1200)
         except subprocess.TimeoutExpired as error:
             save(evidence/'build-timeout.json', {'state': 'timeout', 'timeout_seconds': 1200,

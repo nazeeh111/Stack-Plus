@@ -21,7 +21,7 @@ SHA = lambda raw: hashlib.sha256(raw).hexdigest()
 
 class BodyDiscovery(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory(prefix='nstack-body-')
+        self.tmp = tempfile.TemporaryDirectory(prefix='stackplus-body-')
         self.addCleanup(self.tmp.cleanup)
         self.base = Path(self.tmp.name).resolve()
         self.state = self.base / 'state'; self.state.mkdir()
@@ -283,10 +283,10 @@ class BodyDiscovery(unittest.TestCase):
 
 class RealInstructionCoverage(unittest.TestCase):
     def test_real_installed_body_only_terms_without_method_name_queries(self):
-        state = Path.home() / 'Library/Application Support/nstack'
+        state = Path.home() / 'Library/Application Support/stackplus'
         index = state / 'native-skill-index.json'
         if not index.is_file():
-            self.skipTest('Installed nstack source is unavailable; synthetic unknown-name coverage still runs')
+            self.skipTest('Installed Stack+ source is unavailable; synthetic unknown-name coverage still runs')
         for term, expected in [('correlation', 'uncertainty-and-units'), ('coupling', 'module-interface-design'),
                                ('deadlock', 'tla-state-machine-checking'), ('inversion', 'creative-reframing')]:
             with self.subTest(term=term):

@@ -26,7 +26,7 @@ Resolve shared/, scripts/ and docs/ from this bundle's parent root; resolve agen
 references/ and templates/ from the leaf. sr-screener/scripts/ is leaf-relative.
 Write outputs in the task project, never this immutable source bundle.
 
-The source is CC BY-NC 4.0, copyright 2026 Cheng-I Wu, separate from nstack MIT code.
+The source is CC BY-NC 4.0, copyright 2026 Cheng-I Wu, separate from Stack+ MIT code.
 Exact original: UPSTREAM_SKILL.md; minimal changes: NATIVE-PORT.patch.
 """
 
@@ -38,7 +38,7 @@ def definition(n,name):
  for p in source.rglob('*'):
   if p.is_symlink():raise ValueError('Linked academic source is not allowed')
   if p.is_file():frozen[str(p.relative_to(source))]=(p.read_bytes(),0o555 if p.stat().st_mode & 0o111 else 0o444)
- files={rel:hashlib.sha256(data).hexdigest() for rel,(data,mode) in frozen.items() if rel!='.nstack-source.json'}
+ files={rel:hashlib.sha256(data).hexdigest() for rel,(data,mode) in frozen.items() if rel!='.stackplus-source.json'}
  if hashlib.sha256(json.dumps(files,sort_keys=True).encode()).hexdigest()!=SOURCE_TREE_SHA256:
   raise ValueError('Academic source differs from the reviewed pinned tree')
  entry=P(name)/'SKILL.md';original=frozen[str(entry)][0].decode()

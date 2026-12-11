@@ -119,7 +119,7 @@ def measure(module,input,output):
  import numpy as np
  # Execute the verified source bytes, never an independently cached .pyc.
  import types
- m=types.ModuleType('nstack_p318_rt60');m.__file__=str(module)
+ m=types.ModuleType('stackplus_p318_rt60');m.__file__=str(module)
  exec(compile(P(module).read_bytes(),str(module),'exec'),m.__dict__)
  with wave.open(input,'rb') as f:
   if f.getsampwidth()!=2 or f.getnchannels()!=1:raise ValueError('Require mono PCM16 WAV; convert explicitly and retain original')
@@ -132,7 +132,7 @@ def measure(module,input,output):
 
 if __name__=='__main__':
  if len(sys.argv)==5 and sys.argv[1]=='_rt60':measure(*sys.argv[2:])
- else:raise SystemExit('Use nstack run P318 rt60 -- INPUT_WAV OUTPUT_JSON')
+ else:raise SystemExit('Use stackplus run P318 rt60 -- INPUT_WAV OUTPUT_JSON')
 
 def check(n,id,op):
  import tempfile
@@ -155,7 +155,7 @@ def check(n,id,op):
   return local_helpers.check(n,id,op,r,folder)
  if (id,op)!=('P318','rt60'):raise ValueError('No target check implemented')
  receipt=locked(n,id,op);results=[]
- with tempfile.TemporaryDirectory(prefix='nstack-rt60-check-') as tmp:
+ with tempfile.TemporaryDirectory(prefix='stackplus-rt60-check-') as tmp:
   tmp=P(tmp)
   for target in (0.8,1.1):
    fs=16000;values=[int(24000*math.exp(-3*math.log(10)*i/fs/target)*math.sin(2*math.pi*1000*i/fs)) for i in range(2*fs)]

@@ -1,6 +1,6 @@
 {
-  "id": "NstackFixture01",
-  "name": "nstack synthetic fixture",
+  "id": "stackplusFixture01",
+  "name": "Stack+ synthetic fixture",
   "active": false,
   "nodes": [
     {

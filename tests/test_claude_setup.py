@@ -19,8 +19,8 @@ from transaction import fingerprint
 
 class ClaudeSetup(unittest.TestCase):
     def setUp(self):
-        saved = native.nstack.STATE
-        self.addCleanup(setattr, native.nstack, 'STATE', saved)
+        saved = native.stackplus.STATE
+        self.addCleanup(setattr, native.stackplus, 'STATE', saved)
 
     def args(self, home, state, **extra):
         return argparse.Namespace(home=str(home), state=str(state), only=['obsidian-markdown'], vault=None, **extra)
@@ -42,12 +42,12 @@ class ClaudeSetup(unittest.TestCase):
         receipt = {'content_sha256': 'fixture', 'builder_sha256': 'fixture', 'entry_dir': 'skills/entry',
                    'files': {str(path.relative_to(source)): native.sha(path.read_bytes())
                              for path in source.rglob('*') if path.is_file()}}
-        (source / '.nstack-release.json').write_text(json.dumps(receipt, sort_keys=True, indent=2, ensure_ascii=False) + '\n')
+        (source / '.stackplus-release.json').write_text(json.dumps(receipt, sort_keys=True, indent=2, ensure_ascii=False) + '\n')
         return source, leaf, receipt
 
     def source_patches(self, source, leaf, receipt):
-        return (patch.object(native.nstack, 'build', return_value=source),
-                patch.object(native.nstack, 'registered_release', return_value=(receipt, {}, leaf)))
+        return (patch.object(native.stackplus, 'build', return_value=source),
+                patch.object(native.stackplus, 'registered_release', return_value=(receipt, {}, leaf)))
 
     def test_complete_payload_is_derived_without_native_mutation_and_self_seal_cannot_hide_tamper(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -95,6 +95,29 @@ class ClaudeSetup(unittest.TestCase):
                 claude.adapt_entry(('---\nname: test\ndescription: test\n---\n' + body).encode(), 'test')
         with self.assertRaisesRegex(ValueError, 'Duplicate'):
             claude.adapt_entry(b'---\nname: x\ndescription: x\nmodel: x\nmodel: y\n---\n', 'test')
+
+    def test_legacy_guidance_must_match_the_recorded_original_before_upgrade(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary).resolve()
+            home, state = base / 'home', base / 'state'
+            directory = home / '.claude'
+            directory.mkdir(parents=True)
+            state.mkdir()
+            agents = directory / 'CLAUDE.md'
+            legacy = (claude.profile_install.LEGACY_BEGIN + '\nOriginal instructions.\n'
+                      + claude.profile_install.LEGACY_END)
+            text = 'Personal prefix.\n' + legacy + '\nPersonal footer.\n'
+            agents.write_text(text)
+            args = (home, state, state / 'release', [], None)
+            with self.assertRaisesRegex(ValueError, 'Unowned'):
+                claude.plan(*args)
+            (state / 'claude-profile.json').write_text(json.dumps(
+                {'home': str(home), 'links': {}, 'block': legacy}))
+            files, *_ = claude.plan(*args)
+            self.assertEqual(files[agents].decode(), text.replace(legacy, claude.block(state, None, directory)))
+            agents.write_text(text.replace('Original', 'Edited'))
+            with self.assertRaisesRegex(ValueError, 'changed'):
+                claude.plan(*args)
 
     def test_actual_dirty_bytes_repeat_noop_and_saved_terminal_rollback(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -202,10 +225,10 @@ class ClaudeSetup(unittest.TestCase):
                 collision.rmdir()
                 result = claude.apply(self.args(home, state))
                 agents = home / '.claude/CLAUDE.md'
-                agents.write_text(agents.read_text().replace('## nstack for Claude Code', '## User-changed block'))
+                agents.write_text(agents.read_text().replace('## Stack+ for Claude Code', '## User-changed block'))
                 changed = fingerprint(agents)
                 profile_before = fingerprint(state / 'claude-profile.json')
-                with self.assertRaisesRegex(ValueError, 'changed nstack'):
+                with self.assertRaisesRegex(ValueError, r'changed Stack\+'):
                     claude.apply(self.args(home, state))
                 with self.assertRaisesRegex(ValueError, 'rollback conflict'):
                     claude.rollback(result['run'])

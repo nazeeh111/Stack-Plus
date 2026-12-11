@@ -25,7 +25,7 @@ class ReaFullMethodPort(unittest.TestCase):
         original=(ADDON/'upstream/ORIGINAL-SKILL.md').read_text()
         self.assertEqual(hashlib.sha256(original.encode()).hexdigest(),ORIGINAL_SHA)
         active=(ADDON/'SKILL.md').read_text()
-        normalized=re.sub(r'<!-- nstack-native:start -->.*?<!-- nstack-native:end -->\n\n','',active,flags=re.S)
+        normalized=re.sub(r'<!-- stackplus-native:start -->.*?<!-- stackplus-native:end -->\n\n','',active,flags=re.S)
         normalized=normalized.replace('name: rea\n','name: reverse-engineer-anything\n',1)
         normalized=normalized.replace('(upstream/references/','(references/').replace('`upstream/references/','`references/')
         normalized=normalized.replace('https://github.com/morluto/rea/blob/'+REVISION+'/','https://github.com/morluto/rea/blob/main/')
@@ -60,10 +60,10 @@ class ReaFullMethodPort(unittest.TestCase):
         self.assertTrue((ROOT/SOURCE['runtime_recipe_linux']).is_file())
 
     def test_precise_authority_overrides_precede_upstream_examples(self):
-        active=(ADDON/'SKILL.md').read_text();header=active.split('<!-- nstack-native:start -->',1)[1].split('<!-- nstack-native:end -->',1)[0]
+        active=(ADDON/'SKILL.md').read_text();header=active.split('<!-- stackplus-native:start -->',1)[1].split('<!-- stackplus-native:end -->',1)[0]
         for text in ['@latest','setup/update/uninstall','not automatic','headless `$4`','Never inspect credential stores','denied Mac','actual client permissions','255-tool']:
             self.assertIn(text,header)
-        self.assertLess(active.index('<!-- nstack-native:end -->'),active.index('npx -y rea-agents@latest'))
+        self.assertLess(active.index('<!-- stackplus-native:end -->'),active.index('npx -y rea-agents@latest'))
         binding=(ADDON/'NATIVE-BINDINGS.md').read_text()
         for text in ['Codex','OpenCode','Task-scoped MCP','native tool namespace','direct omitted','no-new-privileges']:
             # Low-level container controls live in the separately source-bound backend guide.

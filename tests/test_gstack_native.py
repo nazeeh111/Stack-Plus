@@ -1,6 +1,6 @@
 """Replay the real pinned Gstack source; never acquire or execute upstream code.
 
-Set NSTACK_GSTACK_SOURCE to an existing exact-pin cache for offline clone checks.
+Set STACKPLUS_GSTACK_SOURCE to an existing exact-pin cache for offline clone checks.
 The source-dependent checks skip explicitly when that source is unavailable.
 """
 import hashlib
@@ -20,24 +20,24 @@ from skill_build import materialize
 from closure import validate
 
 PIN = '622e8b1f76d293b647eca7b33d9dd060ab618b21'
-DEFAULT_SOURCE = pathlib.Path.home() / 'Library/Application Support/nstack/sources/garrytan--gstack' / PIN
+DEFAULT_SOURCE = pathlib.Path.home() / 'Library/Application Support/stackplus/sources/garrytan--gstack' / PIN
 
 
 class NativeGstackPinnedReplay(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.source = pathlib.Path(os.environ.get('NSTACK_GSTACK_SOURCE', DEFAULT_SOURCE))
+        cls.source = pathlib.Path(os.environ.get('STACKPLUS_GSTACK_SOURCE', DEFAULT_SOURCE))
         try:
-            receipt = json.loads((cls.source / '.nstack-source.json').read_text())
+            receipt = json.loads((cls.source / '.stackplus-source.json').read_text())
         except (OSError, ValueError) as exc:
             raise unittest.SkipTest('Exact pinned offline Gstack source unavailable; no network fetch: ' + type(exc).__name__)
         if receipt.get('repository') != 'garrytan/gstack' or receipt.get('revision') != PIN:
             raise AssertionError('Wrong Gstack source identity')
         files = {str(p.relative_to(cls.source)): hashlib.sha256(p.read_bytes()).hexdigest()
-                 for p in cls.source.rglob('*') if p.is_file() and p.name != '.nstack-source.json'}
+                 for p in cls.source.rglob('*') if p.is_file() and p.name != '.stackplus-source.json'}
         if files != receipt['files']:
             raise AssertionError('Pinned source cache differs from its receipt')
-        cls.temp = tempfile.TemporaryDirectory(prefix='nstack-gstack-test-')
+        cls.temp = tempfile.TemporaryDirectory(prefix='stackplus-gstack-test-')
         cls.addClassCleanup(cls.temp.cleanup)
         registry = json.loads((ROOT / 'registry/manifest.json').read_text())
         component = next(c for c in registry['components'] if c['id'] == 'P006')

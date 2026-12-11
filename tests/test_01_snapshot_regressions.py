@@ -11,7 +11,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-SCRIPT = Path(os.environ.get('NSTACK_01_TEST_SCRIPT', Path(__file__).resolve().parents[1] / 'addons/01/scripts/capabilities.py'))
+SCRIPT = Path(os.environ.get('STACKPLUS_01_TEST_SCRIPT', Path(__file__).resolve().parents[1] / 'addons/01/scripts/capabilities.py'))
 spec = importlib.util.spec_from_file_location('snapshot_regression_target', SCRIPT)
 m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 SHA = lambda text: hashlib.sha256(text.encode()).hexdigest()

@@ -4,7 +4,7 @@
      Other watermark or shipout setups in the manuscript are left untouched; the
      block's settings run last (see ``build_watermark_block``), so they win.
      """
-+    if os.environ.get("NSTACK_NATIVE_SUPPRESS_BRANDING") == "1":
++    if os.environ.get("STACKPLUS_NATIVE_SUPPRESS_BRANDING") == "1":
 +        # User output authority: no tool author or generated-by block. Required
 +        # third-party source notices and actual experiment lineage are retained.
 +        src = strip_managed_block(src)

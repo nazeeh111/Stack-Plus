@@ -5,7 +5,7 @@
   "source_path": "SKILL.md",
   "private_source_manifest": "private-source.json",
   "private_source_recipe": "scripts/fetch_source.py",
-  "source_pack_directory": "~/Library/Application Support/nstack/source-packs/remy-council/55ee36e89e0f3f780099ac50332fbb3ec8d14738",
+  "source_pack_directory": "~/Library/Application Support/stackplus/source-packs/remy-council/55ee36e89e0f3f780099ac50332fbb3ec8d14738",
   "installation_adaptation": "Complete original SKILL.md and README.md remain private at the pinned verified source pack. Active wrapper requires their unchanged original prompts, word limits, five drafts/five fresh shared-order reviews, Chairman recommendation, output and optional transcript method. Only native execution/path/privacy bindings apply; optional authored comparison helper remains distinct.",
   "changes": [
     "Keep full unlicensed upstream method private and mandatory to read, not republish or replace with an authored summary",
@@ -16,10 +16,10 @@
     "Balanced/paired comparison utility remains explicit and separate; helper contracts unchanged"
   ],
   "authored_files": {
-    "SKILL.md": "ca473a07b6af615b67f725bbcbefe3aec8ec629f6882abc96e67e83c3f9d08f3",
+    "SKILL.md": "21af2e6bf38dfe679495cee433729ffe5017bf3c6915aecc053c56e685764117",
     "references/five-lens.md": "5735e8b3da6d04c1ecdf6f68f960ac1718433cb2b9d929e3fe590ffd87861329",
     "references/native-execution.md": "3f68a0d7c9946855fc7b9e580101ec4fa44950c7094a10fa3259b833c29dd26f",
     "scripts/blind_review.py": "03625c5b3b4cdad6219d8572abb90020725ba1d0278627b5673f2fcc66f9581d",
-    "scripts/fetch_source.py": "e8449f77cf99fa2b61a65f29dcc77e7b7e6ac35822a7cb89832415ec72c46121"
+    "scripts/fetch_source.py": "8db6a3a1dc136f27861e9c05d9b6edbca2dee939151a96a4c9d1573fb638d6a8"
   }
 }

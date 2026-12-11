@@ -15,10 +15,10 @@
     "npm",
     "native target-compatible binaries"
   ],
-  "acquire": "nstack commission P053 cli",
-  "invoke": "nstack run P053 cli -- ARGS",
-  "verify": "nstack check P053 cli",
+  "acquire": "stackplus commission P053 cli",
+  "invoke": "stackplus run P053 cli -- ARGS",
+  "verify": "stackplus check P053 cli",
   "deactivate": "Each CLI invocation exits and starts no persistent service; project test servers must be shut down by the test owner. The locked runtime stays dormant in private state.",
-  "remove": "nstack remove-runtime P053 cli",
+  "remove": "stackplus remove-runtime P053 cli",
   "lock_resolution": "Exact top-level artifact integrity verified from the official npm registry. Resolve transitive/platform dependencies once at commissioning, save package-lock.json, and never auto-update an existing lock."
 }

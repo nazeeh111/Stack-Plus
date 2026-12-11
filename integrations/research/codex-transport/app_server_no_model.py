@@ -119,7 +119,7 @@ class NoModelClient:
 
     async def initialize(self):
         await self.request('initialize', {
-            'clientInfo': {'name': 'nstack_research_no_model_gate', 'version': '0.1.0'},
+            'clientInfo': {'name': 'stackplus_research_no_model_gate', 'version': '0.1.0'},
             'capabilities': {'experimentalApi': True}})
         self.process.stdin.write(b'{"jsonrpc":"2.0","method":"initialized"}\n')
         await self.process.stdin.drain()

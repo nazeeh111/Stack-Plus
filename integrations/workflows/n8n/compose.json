@@ -39,7 +39,7 @@
         "default"
       ],
       "labels": {
-        "io.nstack.workflow-owner": "prepared-runtime-only"
+        "io.stackplus.workflow-owner": "prepared-runtime-only"
       },
       "mem_limit": "2g",
       "cpus": 2,
@@ -62,7 +62,7 @@
   "volumes": {
     "data": {
       "labels": {
-        "io.nstack.workflow-owner": "prepared-runtime-only"
+        "io.stackplus.workflow-owner": "prepared-runtime-only"
       }
     }
   },
@@ -70,7 +70,7 @@
     "default": {
       "internal": false,
       "labels": {
-        "io.nstack.workflow-owner": "prepared-runtime-only"
+        "io.stackplus.workflow-owner": "prepared-runtime-only"
       }
     }
   }

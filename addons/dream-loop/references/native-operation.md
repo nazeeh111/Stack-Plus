@@ -28,10 +28,10 @@ For Pro, read and use the entire [source workflow and judge prompt](pro-mode/wor
 
 Follow the selected workflow's complete asset sourcing order. Free external assets require user allowance. Fal or any other separately billed image-to-3D provider requires explicit provider, scope and budget authorization. The installed presence of keys grants none; do not inspect credentials to determine authority. Without such authorization, image-to-3D is disallowed. The Pro asset recipe explicitly advances to Blender in this case. Plus explicitly excludes Blender and advances to its procedural route when image-to-3D is disallowed. This is a source-supported fallback, not permission to skip generated textures or lower the visual target.
 
-For Pro modeling, resolve Blender's recorded `command` in nstack's `native-tools/index.json`; use the existing Blender production/modeling/material/lighting skills needed for the scene. The reviewed current native build is 5.2.1 LTS, located at:
+For Pro modeling, resolve Blender's recorded `command` in Stack+’s `native-tools/index.json`; use the existing Blender production/modeling/material/lighting skills needed for the scene. The reviewed current native build is 5.2.1 LTS, located at:
 
 ```text
-~/Library/Application Support/nstack/native-tools/blender/5.2.1/Blender.app/Contents/MacOS/Blender
+~/Library/Application Support/stackplus/native-tools/blender/5.2.1/Blender.app/Contents/MacOS/Blender
 ```
 
 Expand `~` for the shell or use the index's actual absolute command. Verify the command/version, then use its Python scripting interface for task-owned source and editable `.blend` output. Preserve the user's installed app and other versions. No MCP registration or new Blender install is required. Model scale/orientation, camera, lighting, textures, normals and materials still need actual visual validation. Use image generation for relevant textures/normal maps/skyboxes as the source requests; do not silently replace unavailable generated inputs with flat or noisy substitutes.

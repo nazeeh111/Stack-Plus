@@ -23,6 +23,6 @@ def helpers(root):
         This trial source refuses execution until that capability is commissioned.
         Preserve generated .py and diagnostics for bounded native review.
         """
-        raise RuntimeError("nstack.paperbanana.isolation_required: no verified generated-code execution backend is configured")
+        raise RuntimeError("stackplus.paperbanana.isolation_required: no verified generated-code execution backend is configured")
 '''+t[b:]
  p.write_text(t)

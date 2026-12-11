@@ -23,9 +23,9 @@ def commission(n,id,op,r,folder):
   environment=os.environ|{'LC_ALL':'C','SOURCE_DATE_EPOCH':'0'}
   # FFmpeg refuses whitespace in its build/source path. Use a private temporary
   # copy, verify its bytes, then retain binaries and log in durable state.
-  with tempfile.TemporaryDirectory(prefix='nstack-ffmpeg-',dir='/private/tmp' if sys.platform=='darwin' else None) as tmp:
+  with tempfile.TemporaryDirectory(prefix='stackplus-ffmpeg-',dir='/private/tmp' if sys.platform=='darwin' else None) as tmp:
    tmp=P(tmp);tmp.chmod(0o700);copied=tmp/'source';shutil.copytree(source,copied);n.check_source(copied);build=tmp/'build';build.mkdir()
-   argv=[str(copied/'configure'),*r['configuration'],'--extra-version=nstack-'+r['revision'][:12]]
+   argv=[str(copied/'configure'),*r['configuration'],'--extra-version=stackplus-'+r['revision'][:12]]
    with (prefix/'build.log').open('a') as log:
     subprocess.run(argv,cwd=build,env=environment,stdout=log,stderr=subprocess.STDOUT,check=True)
     subprocess.run(['make','-j4','ffmpeg','ffprobe'],cwd=build,env=environment,stdout=log,stderr=subprocess.STDOUT,check=True)

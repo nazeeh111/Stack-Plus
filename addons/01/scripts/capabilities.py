@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bounded discovery from nstack indexes and current user/project skill metadata."""
+"""Bounded discovery from Stack+ indexes and current user/project skill metadata."""
 import argparse
 from contextlib import contextmanager
 import hashlib
@@ -763,7 +763,7 @@ def main():
     if not args.terms and not args.need and not args.browse:
         parser.error('Supply query terms, --need or --browse')
     roots = args.skills_root if args.skills_root is not None else (None if args.state is not None else default_skill_roots(host=args.host))
-    state = args.state or Path(os.environ.get('NSTACK_STATE', Path.home() / 'Library/Application Support/nstack'))
+    state = args.state or Path(os.environ.get('STACKPLUS_STATE', Path.home() / 'Library/Application Support/stackplus'))
     filters = {key: getattr(args, key) for key in FACET_KEYS if getattr(args, key)}
     try:
         if args.browse:

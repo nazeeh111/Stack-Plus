@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "lib")]
 import native_setup as native
 
-nstack = native.nstack
+stackplus = native.stackplus
 
 
 def reference_name(candidate, path, repository, catalog):
@@ -57,8 +57,8 @@ class CatalogSelection(unittest.TestCase):
         return path
 
     def test_selection_reads_actual_manifest_once_per_call(self):
-        path = nstack.ROOT / "registry/manifest.json"
-        actual_load = nstack.load
+        path = stackplus.ROOT / "registry/manifest.json"
+        actual_load = stackplus.load
         reads = []
 
         def counted(source):
@@ -67,7 +67,7 @@ class CatalogSelection(unittest.TestCase):
                 reads.append(Path(source))
             return result
 
-        with patch.object(nstack, "load", side_effect=counted):
+        with patch.object(stackplus, "load", side_effect=counted):
             first = native.selection()
             self.assertEqual(len(reads), 1)
             second = native.selection()
@@ -97,13 +97,13 @@ class CatalogSelection(unittest.TestCase):
         before = copy.deepcopy(self.catalog)
         for row in self.catalog["skills"]:
             arguments = (row["candidate_id"], row["source_path"], row["source_repository"])
-            self.assertEqual(nstack.shelf_name(*arguments, catalog=self.catalog),
+            self.assertEqual(stackplus.shelf_name(*arguments, catalog=self.catalog),
                              reference_name(*arguments, self.catalog))
         for arguments in (
             ("UNKNOWN", "SKILL.md", "owner/Fallback.Name"),
             ("UNKNOWN", "folder/Readable_Name/SKILL.md", "owner/repository"),
         ):
-            self.assertEqual(nstack.shelf_name(*arguments, catalog=self.catalog),
+            self.assertEqual(stackplus.shelf_name(*arguments, catalog=self.catalog),
                              reference_name(*arguments, self.catalog))
         self.assertEqual(self.catalog, before)
 
@@ -114,7 +114,7 @@ class CatalogSelection(unittest.TestCase):
         root = self.base / "source"
         path = self.registry(root, catalog)
         before_stat = path.stat()
-        with patch.object(nstack, "ROOT", root):
+        with patch.object(stackplus, "ROOT", root):
             first = native.selection()
             selected["native_name"] = "fresh-b"
             path.write_text(json.dumps(catalog))
@@ -133,9 +133,9 @@ class CatalogSelection(unittest.TestCase):
         one, two = self.base / "one", self.base / "two"
         self.registry(one, first_catalog)
         second_path = self.registry(two, second_catalog)
-        with patch.object(nstack, "ROOT", one):
+        with patch.object(stackplus, "ROOT", one):
             first = native.selection()
-        with patch.object(nstack, "ROOT", two):
+        with patch.object(stackplus, "ROOT", two):
             second = native.selection()
             second_path.unlink()
             with self.assertRaises(FileNotFoundError):
@@ -151,7 +151,7 @@ class CatalogSelection(unittest.TestCase):
         chosen["native_name"] = "replacement-name"
         root = self.base / "source"
         path = self.registry(root, original)
-        actual_load = nstack.load
+        actual_load = stackplus.load
         reads = []
 
         def replace_after_read(source):
@@ -164,8 +164,8 @@ class CatalogSelection(unittest.TestCase):
                     os.replace(next_path, path)
             return result
 
-        with patch.object(nstack, "ROOT", root), patch.object(
-            nstack, "load", side_effect=replace_after_read
+        with patch.object(stackplus, "ROOT", root), patch.object(
+            stackplus, "load", side_effect=replace_after_read
         ):
             first = native.selection()
             second = native.selection()
@@ -183,12 +183,12 @@ class CatalogSelection(unittest.TestCase):
         reference_selection(second)[0][1]["native_name"] = "snapshot-two"
         root = self.base / "source"
         path = self.registry(root, first)
-        with patch.object(nstack, "ROOT", root):
-            original = nstack.shelf_name(*arguments)
+        with patch.object(stackplus, "ROOT", root):
+            original = stackplus.shelf_name(*arguments)
             path.write_text(json.dumps(second))
-            self.assertNotEqual(nstack.shelf_name(*arguments), original)
-            self.assertEqual(nstack.shelf_name(*arguments, catalog=first), original)
-            self.assertEqual(nstack.shelf_name(*arguments),
+            self.assertNotEqual(stackplus.shelf_name(*arguments), original)
+            self.assertEqual(stackplus.shelf_name(*arguments, catalog=first), original)
+            self.assertEqual(stackplus.shelf_name(*arguments),
                              reference_name(*arguments, second))
 
     def test_eligibility_filter_order_and_duplicate_first_match_collision(self):
@@ -212,7 +212,7 @@ class CatalogSelection(unittest.TestCase):
         catalog = {"components": components, "skills": skills}
         root = self.base / "source"
         path = self.registry(root, catalog)
-        with patch.object(nstack, "ROOT", root):
+        with patch.object(stackplus, "ROOT", root):
             selected = native.selection()
             self.assertEqual(selected, reference_selection(catalog))
             self.assertEqual([name for name, _ in selected],

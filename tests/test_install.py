@@ -1,7 +1,41 @@
 import pathlib,tempfile,unittest,sys,importlib.util,argparse,subprocess,json,os,plistlib
 from unittest.mock import patch
-P=pathlib.Path;root=P(__file__).resolve().parents[1];spec=importlib.util.spec_from_file_location('nstack_install',root/'install.py');i=importlib.util.module_from_spec(spec);spec.loader.exec_module(i)
+P=pathlib.Path;root=P(__file__).resolve().parents[1];spec=importlib.util.spec_from_file_location('stackplus_install',root/'install.py');i=importlib.util.module_from_spec(spec);spec.loader.exec_module(i)
 class InstallTests(unittest.TestCase):
+ def test_previous_launcher_and_alias_must_both_match_the_verified_journal(self):
+  with tempfile.TemporaryDirectory() as temporary:
+   base=P(temporary).resolve();bin_dir=base/'bin';bin_dir.mkdir()
+   old,alias=bin_dir/'nstack',bin_dir/'stack+'
+   run=base/'runs/new';run.mkdir(parents=True)
+   prior=i.Transaction(run.parent/'prior')
+   with prior.lock():
+    prior.replace_file(old,b'original launcher',0o755)
+    prior.link(alias,old)
+   self.assertIsNone(i.legacy_alias_baseline(run,alias))
+   helper=prior.run/'rollback.sh';helper.write_bytes(b'rollback fixture')
+   i.atomic_json(run/'rollback-parent.json',{'previous_run':str(prior.run),'helper_sha256':i.hashlib.sha256(helper.read_bytes()).hexdigest()})
+   self.assertEqual(i.legacy_alias_baseline(run,alias),i.fingerprint(alias))
+   old.write_bytes(b'edited launcher')
+   self.assertIsNone(i.legacy_alias_baseline(run,alias))
+   old.write_bytes(b'original launcher')
+   bin_dir.rename(base/'moved');bin_dir.mkdir()
+   old.write_bytes(b'original launcher');old.chmod(0o755);alias.symlink_to(old)
+   self.assertIsNone(i.legacy_alias_baseline(run,alias))
+
+ def test_generated_markers_upgrade_once_and_preserve_authored_text(self):
+  begin,end=i.LEGACY_BEGIN,i.LEGACY_END
+  for newline in ('\n','\r\n'):
+   body=newline.join(('', '## nstack', '', 'Retain personal instructions.', ''))
+   old='User prefix.'+newline+begin+body+end+newline+'User footer.'
+   upgraded=i.normalize_guidance(old)
+   self.assertEqual(upgraded,'User prefix.'+newline+i.BEGIN+body.replace('## nstack','## Stack+')+i.END+newline+'User footer.')
+   self.assertEqual(i.normalize_guidance(upgraded),upgraded)
+   self.assertEqual(i.guidance(old),i.guidance(upgraded))
+   self.assertEqual(i.guidance(old).count(i.BEGIN),1)
+  for bad in (end+begin,begin,begin+i.END,i.BEGIN+end,begin+end+i.BEGIN+i.END,(begin+end)*2):
+   with self.subTest(bad=bad),self.assertRaisesRegex(ValueError,'Ambiguous'):
+    i.normalize_guidance(bad)
+
  def test_cli_entry_installs_companion_and_full_rollback_chain(self):
   with tempfile.TemporaryDirectory() as t:
    base=P(t).resolve();user=base/'user';codex=user/'.codex';personal=user/'.agents/skills/original';personal.mkdir(parents=True);(personal/'SKILL.md').write_text('original collection');codex.mkdir();cli=user/'terminal/bin/codex';cli.parent.mkdir(parents=True);cli.write_text('original-cli-bytes');cli.chmod(0o755);pair=base/'pair';pair.mkdir();binary=pair/'codex';binary.write_text('#!'+sys.executable+'\nimport os,pathlib,sys\np=pathlib.Path(sys.argv[0]).parent/"codex-code-mode-host"\nos.execv(str(p),[str(p)])\n');binary.chmod(0o755);host=pair/'codex-code-mode-host';host.write_text('#!/bin/sh\necho paired-launch-ok\n');host.chmod(0o755)
@@ -19,7 +53,10 @@ class InstallTests(unittest.TestCase):
   with tempfile.TemporaryDirectory() as t:
    base=P(t).resolve();user=base/'user';codex=user/'.codex';personal=user/'.agents/skills/old';personal.mkdir(parents=True);(personal/'SKILL.md').write_text('synthetic original skill bytes');built=codex/'skills/.system/builtin';built.mkdir(parents=True);(built/'SKILL.md').write_text('synthetic built-in');(codex/'config.toml').write_text('model="user-selected"\nmodel_reasoning_effort="high"\n[mcp_servers.legacy]\ncommand="old"\n[unrelated]\nkeep=1\n');(codex/'AGENTS.md').write_text('User safeguards remain.\n');state=base/'private';args=argparse.Namespace(state=str(state),user_home=str(user),codex_home=str(codex),bin_dir=str(user/'bin'),run_id='test',disable_mcp=['legacy'],disable_plugin=['legacy@market'],retire_personal=True,stage_only=False)
    before=i.fingerprint(user);result=i.install(args);self.assertFalse(personal.exists());self.assertTrue((built/'SKILL.md').exists());journal=(state/'runs/test/journal.json').read_bytes();i.install(args);self.assertEqual(journal,(state/'runs/test/journal.json').read_bytes())
-   report=json.loads(subprocess.check_output([str(user/'bin/nstack'),'doctor'],env=os.environ|{'NSTACK_STATE':str(state)},text=True));self.assertEqual(report['components'],262)
+   report=json.loads(subprocess.check_output([str(user/'bin/stackplus'),'doctor'],env=os.environ|{'STACKPLUS_STATE':str(state)},text=True));self.assertEqual(report['components'],262)
+   self.assertEqual((user/'bin/stack+').resolve(),user/'bin/stackplus')
+   probe=[sys.executable,'-B','-c','import stackplus; print(stackplus.builder_identity())']
+   self.assertEqual(subprocess.check_output(probe,cwd=result['release']),subprocess.check_output(probe,cwd=root))
    # A later unrelated setting survives rollback from a standalone Terminal command.
    config=codex/'config.toml';config.write_text(config.read_text().replace('keep=1','keep=2'));subprocess.run([str(state/'rollback.sh')],check=True,capture_output=True,text=True);self.assertTrue((personal/'SKILL.md').is_file());self.assertEqual((codex/'AGENTS.md').read_text(),'User safeguards remain.\n');self.assertEqual(i.cm.tomllib.loads(config.read_text())['unrelated']['keep'],2);self.assertTrue((state/'rollback.sh').is_file())
    # Restore then reapply in the same recorded run; retained originals are never clobbered.
@@ -88,8 +125,8 @@ class PredictableFailureTests(unittest.TestCase):
   for fault in ('guidance','destination','linked-config'):
    with self.subTest(fault=fault),tempfile.TemporaryDirectory() as t:
     base=P(t).resolve();user=base/'user';codex=user/'.codex';personal=user/'.agents/skills/old';personal.mkdir(parents=True);(personal/'SKILL.md').write_text('Retain original');codex.mkdir();(codex/'config.toml').write_text('model="chosen"\n');(codex/'AGENTS.md').write_text('User guidance\n')
-    if fault=='guidance':(codex/'AGENTS.md').write_text('<!-- nstack:start -->\ntruncated\n')
-    if fault=='destination':(user/'bin/nstack').mkdir(parents=True)
+    if fault=='guidance':(codex/'AGENTS.md').write_text('<!-- stackplus:start -->\ntruncated\n')
+    if fault=='destination':(user/'bin/stackplus').mkdir(parents=True)
     if fault=='linked-config':
      config=codex/'config.toml';target=user/'shared.toml';config.rename(target);config.symlink_to(target)
     before=i.fingerprint(user);args=argparse.Namespace(state=str(base/'state'),user_home=str(user),codex_home=str(codex),bin_dir=str(user/'bin'),run_id='preflight',disable_mcp=[],disable_plugin=[],retire_personal=True,stage_only=False)
@@ -101,12 +138,12 @@ class InterpreterLauncherTests(unittest.TestCase):
  def test_node_fallback_is_scoped_and_current_node_keeps_precedence(self):
   with tempfile.TemporaryDirectory() as temporary:
    base=P(temporary).resolve();release=base/'release';release.mkdir()
-   (release/'nstack.py').write_text('import json,os,subprocess,sys\nprint(json.dumps({"node":subprocess.check_output(["node"],text=True).strip(),"path":os.environ["PATH"],"arguments":sys.argv[1:]}))\n')
+   (release/'stackplus.py').write_text('import json,os,subprocess,sys\nprint(json.dumps({"node":subprocess.check_output(["node"],text=True).strip(),"path":os.environ["PATH"],"arguments":sys.argv[1:]}))\n')
    recorded=base/"recorded node's bin";current=base/'current node';hostile=base/'hostile'
    for directory,label in [(recorded,'recorded-node'),(current,'current-node')]:
     directory.mkdir();binary=directory/'node';binary.write_text('#!/bin/sh\nprintf '+label+'\n');binary.chmod(0o755)
    hostile.mkdir();(hostile/'python3').write_text('#!/bin/sh\nexit 97\n');(hostile/'python3').chmod(0o755)
-   launcher=base/'nstack'
+   launcher=base/'stackplus'
    with patch.dict(os.environ,{'PATH':str(recorded)}):launcher.write_text(i.launcher_script(release))
    launcher.chmod(0o755)
    for runtime_path,label,expected_path in [(str(hostile),'recorded-node',str(recorded)+':'+str(hostile)),
@@ -128,16 +165,16 @@ class InterpreterLauncherTests(unittest.TestCase):
  def test_no_install_time_node_does_not_add_a_fallback(self):
   with tempfile.TemporaryDirectory() as temporary:
    base=P(temporary).resolve();release=base/'release';release.mkdir()
-   (release/'nstack.py').write_text('import os\nprint(os.environ["PATH"])\n')
+   (release/'stackplus.py').write_text('import os\nprint(os.environ["PATH"])\n')
    with patch.dict(os.environ,{'PATH':''}):script=i.launcher_script(release)
-   launcher=base/'nstack';launcher.write_text(script);launcher.chmod(0o755)
+   launcher=base/'stackplus';launcher.write_text(script);launcher.chmod(0o755)
    self.assertEqual(subprocess.check_output([str(launcher)],env={'PATH':'/synthetic/current'},text=True).strip(),'/synthetic/current')
 
  def test_launcher_uses_installing_python_under_hostile_path_and_restores_prior_entries(self):
   for prior_kind in ('file','link'):
    with self.subTest(prior_kind=prior_kind),tempfile.TemporaryDirectory() as temporary:
     base=P(temporary).resolve();user=base/"user's home";codex=user/'.codex';codex.mkdir(parents=True)
-    bin_dir=user/'bin tools';bin_dir.mkdir();entry=bin_dir/'nstack'
+    bin_dir=user/'bin tools';bin_dir.mkdir();entry=bin_dir/'stackplus'
     original=base/'original.py';original.write_text('Original uncommitted launcher bytes.\n')
     if prior_kind=='link':entry.symlink_to(original)
     else:entry.write_text('Original uncommitted executable.\n');entry.chmod(0o751)
@@ -148,9 +185,9 @@ class InterpreterLauncherTests(unittest.TestCase):
     self.assertFalse(entry.is_symlink());self.assertTrue(os.access(entry,os.X_OK))
     i.install(args);self.assertEqual(journal.read_bytes(),journal_before)
     hostile=base/'hostile-path';hostile.mkdir();fake=hostile/'python3'
-    fake.write_text('#!/bin/sh\nprintf intercepted > "$NSTACK_TEST_MARKER"\nexit 97\n');fake.chmod(0o755)
-    marker=base/'intercepted';env={'PATH':str(hostile),'HOME':str(user),'CODEX_HOME':str(codex),'NSTACK_STATE':str(state),'NSTACK_TEST_MARKER':str(marker)}
-    legacy=base/'legacy-nstack';legacy.symlink_to(P(result['release'])/'nstack.py')
+    fake.write_text('#!/bin/sh\nprintf intercepted > "$STACKPLUS_TEST_MARKER"\nexit 97\n');fake.chmod(0o755)
+    marker=base/'intercepted';env={'PATH':str(hostile),'HOME':str(user),'CODEX_HOME':str(codex),'STACKPLUS_STATE':str(state),'STACKPLUS_TEST_MARKER':str(marker)}
+    legacy=base/'legacy-stackplus';legacy.symlink_to(P(result['release'])/'stackplus.py')
     failed=subprocess.run([str(legacy),'doctor'],env=env,capture_output=True)
     self.assertEqual(failed.returncode,97);self.assertTrue(marker.exists());marker.unlink()
     report=json.loads(subprocess.check_output([str(entry),'doctor'],env=env,text=True))
@@ -161,7 +198,7 @@ class InterpreterLauncherTests(unittest.TestCase):
     config=project/'.codex/config.toml';config.write_text('user_note="retained"\n');project_before=i.fingerprint(config)
     subprocess.run([str(entry),'project-init',str(project)],env=env,capture_output=True,check=True)
     installed=i.cm.tomllib.loads(config.read_text())
-    self.assertEqual(installed['mcp_servers']['nstack_project']['command'],str(P(sys.executable).absolute()))
+    self.assertEqual(installed['mcp_servers']['stackplus_project']['command'],str(P(sys.executable).absolute()))
     self.assertEqual(installed['user_note'],'retained')
     subprocess.run([str(entry),'project-remove',str(project)],env=env,capture_output=True,check=True)
     self.assertEqual(i.fingerprint(config),project_before);self.assertFalse(marker.exists())

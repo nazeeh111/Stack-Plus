@@ -12,9 +12,13 @@ Use this reference when maintaining a registry-based installation or provisionin
 
 The first two commands identify the selected source and revision. The route lists the prerequisites, activation steps and acceptance check. For a worked local lookup with recorded outputs, follow the [keyboard and mobile layout example](presentation/ui-audit.md). For skills that live in the project or on the shelf, use [selection and support-file discovery](stackplus-selections.md). New searches reflect the current selected inputs.
 
+Routes use the installed management command `stackplus`. From a checkout, replace that first word with `./stack+` and keep the arguments unchanged.
+
 ## Use an existing installation profile
 
-`python3 native_setup.py install --help` lists exact-name, optional group and specialist selections. Specify all intended additions in one native transaction. The [historical complete-skills profile](../profiles/complete-skills.json) records a different setup from a single 01 installation. The management command binds its installing Python interpreter and uses the captured Node directory as a fallback when available. Retain the interpreter or reinstall after moving it. Private management state defaults to `~/Library/Application Support/nstack/`. Use `NSTACK_STATE` for a separate deployment.
+`python3 native_setup.py install --help` lists exact-name, optional group and specialist selections. Specify all intended additions in one native transaction. The [historical complete-skills profile](../profiles/complete-skills.json) records a different setup from a single 01 installation. The management command binds its installing Python interpreter and uses the captured Node directory as a fallback when available. Retain the interpreter or reinstall after moving it. Private management state defaults to `~/Library/Application Support/stackplus/`. Use `STACKPLUS_STATE` for a separate deployment.
+
+For an existing management installation, keep the original state directory and its recovery journals together. Set `STACKPLUS_STATE` to that directory before upgrading or using the command. Use a fresh `--run-id` with `install.py install` for each new release. The installer updates a previous `stack+` link only when its journal confirms ownership of the link, launcher and containing directory. It preserves foreign aliases and leaves previous releases in place for rollback.
 
 The optional pinned CLI bootstrap targets native Apple Silicon macOS. Run its staging command to inspect the result.
 
@@ -34,7 +38,7 @@ For a small end-to-end test, decode a synthetic job posting with the pinned stan
   cli="$PWD/stack+"
   scratch=$(mktemp -d "${TMPDIR:-/tmp}/stackplus.XXXXXXXX")
   scratch=$(cd "$scratch" && pwd -P)
-  export NSTACK_STATE="$scratch/registry"
+  export STACKPLUS_STATE="$scratch/registry"
   mkdir "$scratch/project"
   cd "$scratch/project"
   printf '%s\n' '<h1>Junior engineer</h1><p>Build exhibits.</p>' > posting.html

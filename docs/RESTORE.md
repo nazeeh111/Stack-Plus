@@ -7,7 +7,7 @@ GitHub stores the toolkit, source pins and portable recipes. Keep a verified pri
 Run the rollback helper printed by the installer. For the default management state, run the following command.
 
 ```sh
-"$HOME/Library/Application Support/nstack/rollback.sh"
+"$HOME/Library/Application Support/stackplus/rollback.sh"
 ```
 
 The helper uses the private ownership journal and pinned release chain. It restores recorded changes and preserves unrelated later edits. A conflicting edit to an owned setting or a replaced parent directory needs reconciliation before retrying. Keep the backup after rollback. [Transaction ownership and recovery](TRANSACTIONS.md)

@@ -183,12 +183,12 @@
     "licenses/wheels/yarl/yarl-1.25.1.dist-info/licenses/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
     "licenses/wheels/yarl/yarl-1.25.1.dist-info/licenses/NOTICE": "56d6ac6c8105c0a51304c21db060e361af9a8ea0af9a75c239c28b5d13693838",
     "manifests/ai-scientist.json": "9238aa92b47261be63164898c54614f9723b6848fe2fd8841046fd7c8a39e6d0",
-    "manifests/patch-support.json": "aa78f8534996335dac27199cbab0049a882673cd01a18ac159f821889137a6db",
+    "manifests/patch-support.json": "6c18c14990392c42afbb7986975a954510178dbc45423b5425b72b895dbf30d4",
     "manifests/shinka-dependencies.json": "6c2a1e81635e285879afaab93d9cfb1b83d35d245665ef4fac2a467aa92a5fa3",
     "manifests/shinka-wheel-review.json": "bca7c42fdcd0af5d521aee4e18a53998bda6a0198a81c84e03a4c6ee79a3f184",
     "manifests/shinka.json": "91670b31fedd521c2e9081f70a254e4ad92f350a0aa93c5a163cc471c2350942",
     "runtime-exact.lock": "d03250e6207ccc97448217ea11368ecf20886ff7803bf6a9daf4e2c46d1873e8",
-    "runtime.py": "61cd2f1bf0188b5f79231d0981709cf87bd740b1ccdbda220b30f6b593cb9ab0",
+    "runtime.py": "33c1b290f420cfc668f9b18551b7b4a1bc3c99f412c27ce578b392adfd96ecbd",
     "shinka-requirements.lock": "a8a68c5b871449008b4acc1126afec677f5fed3813fce88cb73ea52c7612e229",
     "shinka-wheel-requirements.lock": "4246969f745211044b8ceb8036c586c25dc74bbec79d0ef3d216320ebbbeca7f"
   }
