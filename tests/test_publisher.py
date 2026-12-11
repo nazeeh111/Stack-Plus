@@ -30,13 +30,17 @@ class PublisherTests(unittest.TestCase):
   folder = self.project/'.agents/skills/position-log'
   scripts = folder/'scripts'
   scripts.mkdir(parents=True)
-  instructions = '---\nname: position-log\ndescription: Interpret receiver samples.\n---\nKeep the sequence.\n'
+  instructions = '---\nname: position-log\ndescription: Interpret receiver samples.\n---\nKeep the sequence with scripts/count.mjs or scripts/count.cjs.\n'
   (folder/'SKILL.md').write_text(instructions)
   find = self.finder(**{'position-log': folder})
   for ext in ('mjs', 'cjs'):
    with self.subTest(extension=ext):
     module = scripts/f'count.{ext}'
     module.write_text(f'// Correct the rollover_{ext} before totaling pulses.\n')
+    named = ('--bundle', 'position-log', '--json', f'scripts/count.{ext}')
+    direct, = json.loads(find(*named))
+    self.assertEqual(direct['path'], str(module))
+    self.assertIn(module.read_text(), find('--method', '--read', direct['match_id']))
     rows = json.loads(find('--json', f'rollover_{ext}'))
     match = next(row for row in rows if row['path'] == str(module))
     result = find('--method', '--read', match['match_id'])
@@ -45,6 +49,21 @@ class PublisherTests(unittest.TestCase):
     module.write_text('// Superseded formula.\n')
     with self.assertRaisesRegex(ValueError, 'Changed match'):
      find('--method', '--read', match['match_id'])
+    module.unlink()
+    self.assertEqual(json.loads(find(*named)), [])
+
+ def test_project_invocation_policy_rechecked_on_read(self):
+  folder = self.project/'.codex/skills/position-log'
+  (folder/'agents').mkdir(parents=True)
+  (folder/'SKILL.md').write_text('---\nname: position-log\ndescription: Decode cormorant readings.\n---\n')
+  find = self.finder(**{'position-log': folder})
+  match, = json.loads(find('--json', 'cormorant'))
+  for policy in ('policy: {allow_implicit_invocation: false}', 'policy:\n  allow_implicit_invocation: false'):
+   (folder/'agents/openai.yaml').write_text(policy + '\n')
+   self.assertEqual(json.loads(find('--json', 'cormorant')), [])
+   with self.assertRaisesRegex(ValueError, 'unavailable or disabled'):
+    find('--method', '--read', match['match_id'])
+   self.assertTrue(json.loads(find('--bundle', 'position-log', '--explicit', '--json', 'cormorant')))
 
  def test_project_finder_reads_owned_release_and_rechecks_its_seal(self):
   dest = P(n.publish(self.project, self.release))

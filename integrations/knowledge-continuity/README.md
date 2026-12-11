@@ -29,7 +29,7 @@ Use the recorded private `nstack-knowledge` entrypoint through the normal native
 nstack-knowledge capture --host codex --session SESSION --event EVENT --candidate /private/task/candidate.json
 ```
 
-A version 1 candidate has the following fields. `body` is the complete proposed owning-note body. A new note requires an absent path, null expected hash and generation 0; a correction requires exact current hash/generation with unchanged stable ID/scope/owner.
+A version 1 candidate supplies the complete proposed owning-note `body`. A new note requires an absent path, null expected hash and generation 0. A correction requires the current hash and generation with an unchanged stable ID, scope and owner. A change of file source, revision or evidence kind can require a new save even when the body and file bytes are unchanged. Repeating the same body with current-context attribution keeps the existing record.
 
 ```json
 {
@@ -64,21 +64,34 @@ python3 -I -B "$writer" --settings "$settings" capture --candidate "$candidate" 
 python3 -I -B "$writer" --settings "$settings" recall --note 'Projects/Example.md' --key crate-capacity
 ```
 
-Reuse the key when the decision changes. The writer preserves surrounding prose, attaches the evidence link and consolidates identical intact entries with that key. Keyed recall returns the recorded evidence digest. Reopen the evidence file when its current contents matter. A person may have edited a generated entry or recorded a related decision under another key. Use the complete-note version 1 workflow to reconcile those changes and preserve the person's edits. Each native event supports one saved candidate.
+Reuse the key when the decision changes. The writer preserves surrounding prose, attaches the evidence link and consolidates identical intact entries with that key. Use `YYYY-MM-DD` for event dates. Recall also supports existing ISO week dates accepted by capture. A person may have edited a generated entry or recorded a related decision under another key. Use the complete-note version 1 workflow to reconcile those changes and preserve the person's edits. Each native event supports one saved candidate.
 
-Optional compatibility/diagnostic commands `skip`, `blocked` and `status` remain available with the same host/session/event flags. `skip` accepts `no-useful-knowledge` or `duplicate`; `blocked` can record a known native denial, conflict or unavailability. They are never routine obligations. An earlier optional skip does not prevent a later validated useful save in the same event. A saved receipt is immutable: an identical candidate replays idempotently and changed input for that event is rejected. Existing metadata retention remains bounded at 512 receipts; actual-change journals and private Git checkpoints retain recovery evidence.
+### Check a decision before using it
+
+Ordinary `recall` returns the recorded source, revision and digest in `evidence`, with `verified` set to `false`. It never opens files named in the note. Confirm the relevant project artifact is authorized and use its canonical absolute path to check the bytes.
+
+```sh
+python3 -I -B "$writer" --settings "$settings" recall --note 'Projects/Example.md' \
+  --key crate-capacity --verify-source /absolute/project/path/packing-policy.md
+```
+
+With `--key`, the writer checks the selected entry's evidence. Without it, the writer checks the latest source in the note's frontmatter. This covers only that source. The check requires the exact recorded path and a matching SHA-256 for a regular file of at most 64 MiB. A changed, missing or excluded source stops the verified read. Inspect what the evidence says and whether a later decision supersedes it before relying on the result.
+
+`checkpoint_status` compares the note with its private transaction journal. A matching completed save yields `checkpointed`. Later edits or moves yield `modified`. A note without a matching event journal yields `untracked`. These labels describe recorded history. Use Git directly when you need to confirm the present branch or restore an earlier version.
+
+Optional diagnostic commands `skip`, `blocked` and `status` accept the same host, session and event flags. Use `skip` for a duplicate or an event without useful knowledge, and `blocked` to record a denial, conflict or unavailable service. These writes use the same lock as capture and recheck the receipt after acquiring it. They cannot replace a saved receipt. A prior diagnostic still permits a useful save in the same event. An identical candidate returns its retained saved receipt, while changed input for that event is rejected. The private ledger keeps up to 512 receipts. The journals and Git checkpoints preserve recovery evidence separately.
 
 ## Writer safeguards
 
-The writer validates bounds, canonical paths, stable identity, scope, source hash and expected note generation/bytes. It holds one writer lock, preserves actual preimage bytes/metadata, separately rehearses restoration and rechecks before replacement. Unsupported files, symlink parents, stale input, native denial and conflicts fail closed without alternate-route retry. Native policy governs the normal tool invocation; an adapter never proxies a denied write.
+The writer waits up to two seconds for the shared lock before checking the candidate. It checks bounds, canonical paths, stable identity, scope, source hash and expected note generation and bytes under that lock. It preserves the prior bytes and metadata, separately rehearses restoration and rechecks before replacement. A waiting writer with a stale snapshot must reconcile the winning edit. The writer never retries a denied or failed write.
 
-Backups/stages preserve supported xattrs, ACLs, flags, UID/GID and mode through the existing paired `lib/transaction.py`. Every source, backup, restoration, pre-write and replacement check remains exact. The utility retains its explicit native exception: macOS-assigned `com.apple.provenance` is not overwritten or compared for copy equality.
+The paired `lib/transaction.py` defines which metadata the writer checks on backups, restoration and replacement. It preserves supported extended attributes, ACLs, ownership, mode and file flags. It leaves macOS-assigned `com.apple.provenance` to the OS. The portable helper excludes the macOS document identity bit `UF_TRACKED` from comparisons. With an older helper that compares all flags, the writer allows a newly created, untracked Mac document to settle until it acquires this bit or reaches one second of age. This happens before taking the baseline fingerprint. All subsequent pre-write comparisons retain the helper's original rules.
 
 A save requires independent exact file readback and a matching one-path private Git checkpoint, with no remotes. Git arguments use literal pathspecs; commit parent and exact changed-path set are verified. Existing staged target work blocks the update. Unrelated staged/dirty work and native Git hooks are preserved.
 
 The final post-checkpoint observation reads one fingerprint and records expected/observed metadata and hashes in private `late-verification.json`. It accepts exact equality or only additive Darwin `stat.UF_TRACKED=0x40`, the documented document-ID bit, with all other fields exact. Removed flags, other changes, unknown definitions and non-Darwin additions reject the save. This narrow final-observation rule never applies before mutation and never changes OS tracking settings. It identifies an allowed observed bit, not the cause/actor of earlier mismatches or a guarantee about future metadata.
 
-Failed readback/checkpoint verification produces no saved receipt. Partial writes retain recovery evidence; do not blindly retry them. Duplicate content requires a matching real checkpoint and no unresolved owning-note transaction. Later user edits remain conflicts. Own-writer locking and immediate preimage checks do not provide kernel-atomic CAS against a noncooperating external editor.
+Failed readback or checkpoint verification produces no saved receipt. When the note points to an incomplete journal, recall and further captures stop. Allow an active writer to finish first. After an interruption, compare the note on disk, the last Git checkpoint, the staged changes and the journal's prior and proposed bytes before choosing a recovery. Preserve independent edits. Duplicate content requires a matching real checkpoint and no unresolved owning-note transaction. An empty private journal left before a write can safely remain in place. Restoring the old file alone leaves a nonempty unfinished journal. Once the owner verifies recovery against Git and the filesystem with no writer running, retain that event directory in a private recovery archive outside the active transactions directory. Keep the full journal for review. An external editor can still change the file between the last check and replacement.
 
 Normal captures do not invoke or launch Obsidian. File readback/checkpoint are mandatory; app indexing is separately `deferred`. Only when the operator knows the app is already open, `--verify-obsidian` records targeted CLI indexing as `verified` or `failed`. Neither status claims GUI rendering.
 

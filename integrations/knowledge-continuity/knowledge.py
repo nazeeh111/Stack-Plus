@@ -21,7 +21,9 @@ import stat
 import subprocess
 import sys
 import tempfile
+import time
 import types
+from urllib.parse import unquote
 
 MAX_INPUT = 65536
 MAX_NOTE = 131072
@@ -166,6 +168,13 @@ def atomic_json(path: Path, data: dict) -> None:
 
 
 def receipt(cfg: dict, host: str, session: str, event: str, status: str, **extra) -> dict:
+    """Serialize standalone diagnostics with captures, including the existing receipt check."""
+    require_enabled(cfg)
+    with writer_lock(safe_absolute(cfg["state"])):
+        return _receipt_locked(cfg, host, session, event, status, **extra)
+
+
+def _receipt_locked(cfg: dict, host: str, session: str, event: str, status: str, **extra) -> dict:
     require_enabled(cfg)
     key = identity(host, session, event)
     if status not in {"saved", "skip", "blocked", "missing"}:
@@ -310,16 +319,20 @@ def prepare_journal(path: Path) -> None:
     try:
         path.mkdir(mode=0o700)
     except FileExistsError:
-        safe_absolute(str(path))
-        fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
-        try:
-            info = os.fstat(fd)
-            if (info.st_uid != os.geteuid() or stat.S_IMODE(info.st_mode) != 0o700
-                    or os.listdir(fd)):
-                raise Rejected("existing event journal requires reviewed recovery")
-        finally:
-            os.close(fd)
+        require_empty_journal(path)
     safe_absolute(str(path))
+
+
+def require_empty_journal(path: Path) -> None:
+    safe_absolute(str(path))
+    fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        info = os.fstat(fd)
+        if (info.st_uid != os.geteuid() or stat.S_IMODE(info.st_mode) != 0o700
+                or os.listdir(fd)):
+            raise Rejected("existing event journal requires reviewed recovery")
+    finally:
+        os.close(fd)
 
 
 def require_completed_duplicate(cfg: dict, vault: Path, target: Path, before: bytes, transactions: Path) -> None:
@@ -335,7 +348,12 @@ def require_completed_duplicate(cfg: dict, vault: Path, target: Path, before: by
         if child.is_symlink() or not child.is_dir() or not HASH.fullmatch(child.name):
             raise Rejected("unknown transaction entry")
         safe_absolute(str(child))
-        record = load_json(child / "transaction.json", 16384)
+        try:
+            record = load_json(child / "transaction.json", 16384)
+        except FileNotFoundError:
+            # Only an empty private journal proves interruption before any write.
+            require_empty_journal(child)
+            continue
         if record.get("note") == rel:
             phase = load_json(child / "stage.json", 4096) if (child / "stage.json").exists() else {}
             if phase.get("stage") != "checkpointed":
@@ -467,8 +485,44 @@ def entry_body(body: str, candidate: dict) -> str:
     return body[:start] + block + body[end:]
 
 
-def recall(cfg: dict, note: str, key: str | None) -> dict:
-    """Return the exact owning note, or one verified entry from that note."""
+def note_checkpoint(cfg: dict, note: str, meta: dict, sha: str) -> str:
+    """Inspect just the saved event. Legacy notes and later edits remain readable."""
+    event = meta.get("capture_event", "")
+    if not HASH.fullmatch(event):
+        return "untracked"
+    journal = safe_absolute(str(Path(cfg["state"]) / "transactions" / event), exists=False)
+    if not journal.exists():
+        return "untracked"
+    try:
+        record = load_json(journal / "transaction.json", 16384)
+        stage = load_json(journal / "stage.json", 4096)
+    except FileNotFoundError:
+        raise Rejected("unresolved transaction; review the note, journal and checkpoint") from None
+    if (record.get("key") != event or not isinstance(record.get("after_sha256"), str)
+            or not HASH.fullmatch(record["after_sha256"])
+            or stage.get("stage") != "checkpointed" or not stage.get("checkpoint")
+            or stage.get("after_sha256") != record.get("after_sha256")):
+        raise Rejected("unresolved transaction; review the note, journal and checkpoint")
+    return "checkpointed" if record.get("note") == note and stage["after_sha256"] == sha else "modified"
+
+
+def verified_source(cfg: dict, raw: str, expected: str, target: Path) -> Path:
+    if not isinstance(expected, str) or not HASH.fullmatch(expected):
+        raise Rejected("invalid file source hash")
+    source_path_allowed(raw, cfg)
+    source = safe_absolute(raw)
+    name = source.name.lower()
+    if name in {"auth.json", "credentials.json", "opencode.json", "opencode.jsonc", "config.toml"} or name.startswith((".env", "credentials", "secrets")) or source.suffix.lower() in {".key", ".pem"}:
+        raise Rejected("credential/config sources excluded")
+    if source == target:
+        raise Rejected("owning source must be separate from note")
+    if digest(regular_bytes(source, 64 * 1024 * 1024)) != expected:
+        raise Rejected("source hash changed")
+    return source
+
+
+def recall(cfg: dict, note: str, key: str | None, *, verify_source: str | None = None) -> dict:
+    """Return the note or an intact keyed entry. Never follow a link without a caller path."""
     require_enabled(cfg)
     if Path(note).parts[:1] != ("Projects",):
         raise Rejected("project owning note required")
@@ -481,14 +535,35 @@ def recall(cfg: dict, note: str, key: str | None) -> dict:
         raise Rejected("owning note is outside the current project set")
     snapshot = {"note": note, "note_id": meta["note_id"], "scope": meta["scope"],
                 "expected_sha256": digest(data), "expected_generation": int(meta["generation"])}
+    snapshot["checkpoint_status"] = note_checkpoint(cfg, note, meta, snapshot["expected_sha256"])
     if key is None:
-        return {**snapshot, "body": body}
-    if not NOTE_ID.fullmatch(key):
-        raise Rejected("invalid entry key")
-    found = {content for name, _, _, content in entries(body) if name == key}
-    if len(found) != 1:
-        raise Rejected("entry missing or ambiguous; read the owning note")
-    return {**snapshot, "key": key, "content": found.pop()}
+        snapshot["body"] = body
+        source = meta.get("source") if meta.get("source_kind", "file") == "file" else None
+        expected = meta.get("source_sha256")
+        revision = meta.get("source_revision")
+    else:
+        if not NOTE_ID.fullmatch(key):
+            raise Rejected("invalid entry key")
+        found = {content for name, _, _, content in entries(body) if name == key}
+        if len(found) != 1:
+            raise Rejected("entry missing or ambiguous; read the owning note")
+        content = found.pop()
+        snapshot.update(key=key, content=content)
+        # Only the final writer-generated line belongs to this key. Ignore links in prose.
+        footer = re.fullmatch(r"\[Evidence\]\((file:///[^)]+)\) · ([\w .+/@:-]{1,240}) · (\S+) · SHA-256 `([0-9a-f]{64})`",
+                              content.rstrip("\n").rpartition("\n")[2])
+        if not footer:
+            raise Rejected("entry evidence missing; read the owning note")
+        dt.date.fromisoformat(footer[3])
+        source = unquote(footer[1].removeprefix("file://"), errors="strict")
+        revision, expected = footer[2], footer[4]
+    snapshot["evidence"] = {"source": source, "sha256": expected, "revision": revision, "verified": False}
+    if verify_source is not None:
+        if source != verify_source:
+            raise Rejected("source path differs from the recorded evidence")
+        verified_source(cfg, verify_source, expected, target)
+        snapshot["evidence"]["verified"] = True
+    return snapshot
 
 
 def prepare(cfg: dict, candidate: dict, host: str, session: str, event_id: str) -> tuple[Path, bytes, bytes, dict]:
@@ -516,17 +591,7 @@ def prepare(cfg: dict, candidate: dict, host: str, session: str, event_id: str) 
     stable_id_available(vault, target, candidate["note_id"])
     source = None
     if candidate["source_kind"] == "file":
-        if not isinstance(candidate["source_sha256"], str) or not HASH.fullmatch(candidate["source_sha256"]):
-            raise Rejected("invalid file source hash")
-        source_path_allowed(candidate["source"], cfg)
-        source = safe_absolute(candidate["source"])
-        source_name = source.name.lower()
-        if source_name in {"auth.json", "credentials.json", "opencode.json", "opencode.jsonc", "config.toml"} or source_name.startswith((".env", "credentials", "secrets")) or source.suffix.lower() in {".key", ".pem"}:
-            raise Rejected("credential/config sources excluded")
-        if digest(regular_bytes(source, 64 * 1024 * 1024)) != candidate["source_sha256"]:
-            raise Rejected("source hash changed")
-        if source == target:
-            raise Rejected("owning source must be separate from note")
+        source = verified_source(cfg, candidate["source"], candidate["source_sha256"], target)
     elif candidate["source_kind"] == "current-context":
         if candidate["source"] != f"{host}:{session}:{event_id}" or candidate["source_sha256"] is not None or candidate["source_revision"] != "current-context":
             raise Rejected("current-context attribution must match this event without invented file hash")
@@ -547,11 +612,12 @@ def prepare(cfg: dict, candidate: dict, host: str, session: str, event_id: str) 
         valid_state = state in {"draft", "current", "historical", "retired"} or legacy_project
         if not isinstance(candidate["expected_sha256"], str) or not HASH.fullmatch(candidate["expected_sha256"]) or digest(before) != candidate["expected_sha256"] or old.get("note_id") != candidate["note_id"] or old.get("generation") != str(generation) or old.get("scope") != candidate["scope"] or old.get("owner") != cfg["owner"] or not valid_state:
             raise Rejected("note ID/scope/generation/hash precondition failed")
+        note_checkpoint(cfg, candidate["note"], old, candidate["expected_sha256"])
         body = entry_body(old_body, candidate) if keyed else candidate["body"].rstrip() + "\n"
         # Keyed entries carry their own evidence even when another entry was saved last.
-        if ((keyed and old_body == body) or
-                (not keyed and old_body.rstrip() == body.rstrip() and
-                 (candidate["source_kind"] == "current-context" or old.get("source_sha256") == candidate["source_sha256"]))):
+        same_source = candidate["source_kind"] == "current-context" or all(
+            old.get(field) == candidate[field] for field in ("source_kind", "source", "source_sha256", "source_revision"))
+        if (keyed and old_body == body) or (not keyed and old_body.rstrip() == body.rstrip() and same_source):
             return target, before, before, {"duplicate": True}
         header = before.decode().split("\n---\n", 1)[0][4:]
         blocks = re.split(r"(?m)(?=^[A-Za-z_][\w-]*:)", header)
@@ -596,6 +662,50 @@ def replacement_stage(target: Path, journal: Path):
         stage.unlink(missing_ok=True)
 
 
+def acquire_writer(fd: int) -> None:
+    """Wait briefly for another writer before validating any candidate. Never retry a write."""
+    deadline = time.monotonic() + 2
+    while True:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return
+        except BlockingIOError:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise
+            time.sleep(min(0.025, remaining))
+
+
+def wait_for_tracking(target: Path) -> None:
+    """Allow Darwin's asynchronous document ID to settle before the first fingerprint."""
+    if sys.platform != "darwin" or getattr(stat, "UF_TRACKED", None) != 0x40:
+        return
+    info = target.lstat()
+    age = time.time() - info.st_birthtime
+    if not 0 <= age < 1 or not stat.S_ISREG(info.st_mode):
+        return
+    deadline = time.monotonic() + 1 - age
+    while not info.st_flags & stat.UF_TRACKED:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            break
+        time.sleep(min(0.025, remaining))
+        info = target.lstat()
+
+
+@contextmanager
+def writer_lock(state: Path):
+    lockpath = state / "writer.lock"
+    fd = os.open(lockpath, os.O_RDWR | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0), 0o600)
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise Rejected("invalid writer lock")
+        acquire_writer(fd)
+        yield
+    finally:
+        os.close(fd)
+
+
 def capture(cfg: dict, candidate: dict, host: str, session: str, event_id: str, *, verify_obsidian: bool = False) -> dict:
     require_enabled(cfg)
     key = identity(host, session, event_id)
@@ -603,12 +713,7 @@ def capture(cfg: dict, candidate: dict, host: str, session: str, event_id: str, 
     vault = safe_absolute(cfg["vault"])
     if state == vault or state.is_relative_to(vault):
         raise Rejected("private state must remain outside the vault")
-    lockpath = state / "writer.lock"
-    fd = os.open(lockpath, os.O_RDWR | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0), 0o600)
-    try:
-        if not stat.S_ISREG(os.fstat(fd).st_mode):
-            raise Rejected("invalid writer lock")
-        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    with writer_lock(state):
         existing = read_receipt(cfg, key)
         if existing and existing["status"] == "saved":
             if existing.get("candidate_sha256") != digest(json.dumps(candidate, sort_keys=True).encode()):
@@ -618,10 +723,14 @@ def capture(cfg: dict, candidate: dict, host: str, session: str, event_id: str, 
         target, before, after, info = prepare(cfg, candidate, host, session, event_id)
         if info["duplicate"]:
             require_completed_duplicate(cfg, vault, target, before, transactions)
-            return receipt(cfg, host, session, event_id, "skip", reason="duplicate", note=candidate["note"], note_sha256=digest(before), candidate_sha256=digest(json.dumps(candidate, sort_keys=True).encode()))
+            return _receipt_locked(cfg, host, session, event_id, "skip", reason="duplicate", note=candidate["note"], note_sha256=digest(before), candidate_sha256=digest(json.dumps(candidate, sort_keys=True).encode()))
         vault = safe_absolute(cfg["vault"])
         head_before = git_preflight(cfg, vault, candidate["note"])
         fs = filesystem_tools()
+        # The private Mac helper preserves all flags. Newer portable helpers
+        # already exclude the tracking bit from their metadata comparisons.
+        if before and not hasattr(fs, "semantic_flags"):
+            wait_for_tracking(target)
         journal = transactions / key
         prepare_journal(journal)
         baseline = fs.fingerprint(target)
@@ -706,9 +815,7 @@ def capture(cfg: dict, candidate: dict, host: str, session: str, event_id: str, 
             raise Rejected("checkpoint bytes mismatch")
         final_observation, late_result = verify_late_checkpoint(fs, target, desired, journal)
         atomic_json(journal / "stage.json", {"stage": "checkpointed", "after_sha256": digest(after), "after_fingerprint": final_observation, "checkpoint": checkpoint, "late_verification": late_result})
-        return receipt(cfg, host, session, event_id, "saved", note=candidate["note"], note_sha256=digest(after), generation=info["generation"], checkpoint=checkpoint, candidate_sha256=digest(json.dumps(candidate, sort_keys=True).encode()), obsidian_index=indexing, late_verification=late_result)
-    finally:
-        os.close(fd)
+        return _receipt_locked(cfg, host, session, event_id, "saved", note=candidate["note"], note_sha256=digest(after), generation=info["generation"], checkpoint=checkpoint, candidate_sha256=digest(json.dumps(candidate, sort_keys=True).encode()), obsidian_index=indexing, late_verification=late_result)
 
 
 def main(argv=None) -> int:
@@ -719,6 +826,7 @@ def main(argv=None) -> int:
     lookup = sub.add_parser("recall", help="read the current project note or one entry with its evidence link")
     lookup.add_argument("--note", required=True)
     lookup.add_argument("--key")
+    lookup.add_argument("--verify-source", metavar="ABSOLUTE_PATH", help="verify this supplied evidence file against the selected entry or latest note source")
     for name in ("capture", "skip", "blocked", "status"):
         item = sub.add_parser(name)
         item.add_argument("--host", choices=("codex", "opencode"), required=True)
@@ -739,7 +847,7 @@ def main(argv=None) -> int:
             payload = json.loads(raw)
             result = event(cfg, payload) if isinstance(payload, dict) else {}
         elif args.command == "recall":
-            result = recall(cfg, args.note, args.key)
+            result = recall(cfg, args.note, args.key, verify_source=args.verify_source)
         elif args.command == "capture":
             result = capture(cfg, load_json(args.candidate), args.host, args.session, args.event, verify_obsidian=args.verify_obsidian)
         elif args.command == "status":

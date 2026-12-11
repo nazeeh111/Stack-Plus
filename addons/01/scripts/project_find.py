@@ -152,7 +152,8 @@ def explicit_only(bundle, meta, receipt=None):
         if expected:
             raise ValueError('The staged invocation policy is missing')
         return False
-    return bool(re.search(r'''(?im)^\s*['"]?allow_implicit_invocation['"]?\s*:\s*['"]?false\b''',text))
+    # The policy may use block YAML or an inline mapping.
+    return bool(re.search(r'''(?im)(?:^|[,{])\s*['"]?allow_implicit_invocation['"]?\s*:\s*['"]?false\b''',text))
 
 
 def publisher_selection(catalog, published):
@@ -327,6 +328,10 @@ def run(args, api=None):
     words = sorted(set(re.findall(r'[^\W_]+', ' '.join(args.query).casefold())))
     if not wanted and not (1 <= len(words) <= 32):
         raise ValueError('Use one to 32 distinct query terms')
+    # A named support path selects only an already eligible document. Never open a caller-supplied path.
+    exact = args.query[0] if args.bundle and len(args.query) == 1 else ''
+    if not exact.startswith(('references/', 'scripts/', 'assets/', '../')) or not Path(exact).suffix:
+        exact = ''
     records = []
     size = 0
     with closing(sqlite3.connect(':memory:')) as db:
@@ -336,7 +341,7 @@ def run(args, api=None):
             local = ((rel, folder/rel) for rel in documents(folder, include_scoped_text))
             support = staged_shelf.shared_files(folder,skill,receipt,row,shared)
             for rel, candidate in itertools.chain(local,support):
-                if wanted and rel != wanted[1]:
+                if (exact and rel != exact) or (wanted and rel != wanted[1]):
                     continue
                 try:
                     if rel=='SKILL.md':
