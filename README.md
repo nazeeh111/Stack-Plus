@@ -71,6 +71,7 @@ Say **turn 01 off** to stop using it earlier. A new chat starts independently. [
 | Investigate a research problem and verify the result | [Stage the X Factor project](docs/stackplus-selections.md#run-an-x-factor-investigation). |
 | Verify a project handoff | [Review the requirements and artifact independently](docs/STACKPLUS-REVIEW.md). |
 | Resume a project with earlier evidence | [Connect the project's decisions and open actions to its owning note](integrations/knowledge-continuity/README.md). |
+| Check a state machine locally | [Run TLC without an RMI listener](recipes/local-tlc/README.md) and reproduce a lost-edit counterexample. |
 | Inspect the behavior yourself | [Run the behavior checks](evals/01/README.md) or [try the two-turn skill discovery exercise](evals/01/late-method/README.md). |
 
 <a name="install-on-a-mac-1"></a><a name="roll-back-from-terminal"></a><a name="verification-and-supported-scope"></a><a name="redistribution"></a>
