@@ -143,6 +143,7 @@ RENAMES = {
 
 # Prior exposure IDs remain lookup/installer metadata, never duplicate skills.
 LEGACY_EXPOSURES = {
+    'cli-anything': 'codex-skill',
     'gstack-product-consultation': 'gstack-office-hours',
     'gstack-test-fix-verify': 'gstack-qa',
     'gstack-diff-review': 'gstack-review',

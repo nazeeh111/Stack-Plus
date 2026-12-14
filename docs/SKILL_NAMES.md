@@ -189,4 +189,8 @@ selection and support routing without another rename or runtime.
 
 November 16 review retained all 204 functional names and 133 aliases: no collisions or duplicate resolved skill entrypoints. Two source-guarded descriptions clarify statistical analysis without unavailable standalone statsmodels/PyMC handoffs and restrict n8n architecture guidance to n8n work. The original methods and notices remain preserved. Relative bundled specialists, such as ML systems-paper-writing, remain valid support even when they are not separate global entries. 01 keeps its invocation name and now displays its single-activation purpose in the picker.
 
-The dynamic composition refinement makes seven existing exposures more explicit. Six earlier exposure IDs join the original source aliases, for 140 compatible lookup aliases across the same 204 methods. [The functional catalog](CAPABILITY_CATALOG.md) provides complete overlapping work, domain and artifact views plus source-backed contribution summaries. No brand, category or alias count establishes method fit.
+The same 204 methods have 141 compatible lookup aliases. The earlier CLI-Anything
+prompt spelling `cli-anything` resolves to `cli-anything-harnesses`. Codex now
+suggests the installed names for that method, `ui-polish` and seven renamed
+Remotion methods. The original CLI commands and source paths stay intact.
+See the [functional catalog](CAPABILITY_CATALOG.md) for each method’s scope.
