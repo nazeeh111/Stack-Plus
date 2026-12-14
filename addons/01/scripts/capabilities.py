@@ -730,18 +730,30 @@ def search_many(state, queries, limit=8, skill_roots=None, host=None, body=False
 def default_skill_roots(home=None, cwd=None, host=None):
     home, cwd = Path(home or Path.home()), Path(cwd or Path.cwd())
     claude = active_host(host) == 'claude'
-    current_user = home.resolve() == Path.home().resolve()
+    physical_home = home.resolve()
+    current_user = physical_home == Path.home().resolve()
     configured = os.environ.get('CLAUDE_CONFIG_DIR') if claude and current_user else None
     claude_home = Path(configured).expanduser().absolute() if configured else home / '.claude'
     configured_codex = os.environ.get('CODEX_HOME') if not claude and current_user else None
     codex_home = Path(configured_codex).expanduser().absolute() if configured_codex else home / '.codex'
     roots = ([claude_home / 'skills'] if claude else
              [home / '.agents/skills', codex_home / 'skills', home / '.config/opencode/skills'])
+    project = []
     for folder in [cwd, *cwd.parents]:
         roots.extend([folder / '.claude/skills'] if claude else
                      [folder / '.agents/skills', folder / '.opencode/skills'])
-        if (folder / '.git').exists() or folder == home:
+        if folder in (home, physical_home, folder.parent):
+            # Outside a Git repository Codex uses the current project directory only.
+            project = project[:1]
             break
+        project.append(folder)
+        if (folder / '.git').exists():
+            break
+    if not claude:
+        for folder in project:
+            root = folder / '.codex/skills'
+            if not root.parent.is_symlink() and not root.is_symlink():
+                roots.append(root)
     return list(dict.fromkeys(roots))
 
 
