@@ -324,6 +324,41 @@ class CurrentSkillDiscoveryTests(unittest.TestCase):
             self.assertEqual([x['name'] for x in run('--state', str(state), '--skills-root', str(root))['matches']], ['later'])
             self.assertEqual([x['name'] for x in run()['matches']], ['later'])
 
+    def test_codex_project_metadata_stops_at_the_repo_and_respects_the_user_root(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp).resolve()
+            project = home / 'outer' / 'repo'
+            nested = project / 'src'
+            nested.mkdir(parents=True)
+            (project / '.git').mkdir()
+            state = home / 'state'; state.mkdir()
+            for folder, name in [(home, 'default-user'), (project.parent, 'outer'),
+                                 (project, 'project'), (nested, 'nested')]:
+                self.skill(folder / '.codex/skills', name, 'Coppercloud readings')
+            self.skill(home / 'custom/skills', 'custom-user', 'Coppercloud readings')
+            env = {**os.environ, 'HOME': str(home), 'CODEX_HOME': str(home / 'custom'),
+                   'STACKPLUS_STATE': str(state), 'CLAUDE_CONFIG_DIR': str(home / 'claude')}
+
+            def names(*args, cwd=nested):
+                command = [sys.executable, str(SCRIPT), *args, 'coppercloud']
+                result = json.loads(subprocess.check_output(command, cwd=cwd, env=env))
+                return sorted(row['name'] for row in result['matches'])
+
+            self.assertEqual(names(), ['custom-user', 'nested', 'project'])
+            self.assertEqual(names('--state', str(state)), [])
+            self.assertEqual(names('--host', 'claude'), [])
+            (project / '.git').rmdir()
+            self.assertEqual(names(), ['custom-user', 'nested'])
+            (nested / '.codex').rename(nested / 'moved')
+            (nested / '.codex').symlink_to(home / '.codex', target_is_directory=True)
+            self.assertEqual(names(), ['custom-user'])
+            alias = home / 'linked-home'
+            alias.symlink_to(home, target_is_directory=True)
+            env['HOME'] = str(alias)
+            (home / '.git').mkdir()
+            self.assertEqual(names(cwd=home), ['custom-user'])
+            self.assertEqual(names(), ['custom-user'])
+
     def test_frontmatter_and_traversal_have_explicit_bounds(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp); state = base / 'state'; state.mkdir(); root = base / 'skills'
