@@ -20,6 +20,7 @@ from transaction import fingerprint
 class SkillNames(unittest.TestCase):
     def test_prior_exposures_resolve_to_functions_without_duplicate_identities(self):
         changes = {
+            'cli-anything': 'cli-anything-harnesses',
             'diagram-design': 'editorial-svg-diagrams',
             'archify-diagrams-and-explainers': 'validated-html-diagrams-and-explainers',
             'colorfigures-interactive-explainers': 'interactive-mechanism-explainers',
@@ -301,6 +302,33 @@ class SkillNames(unittest.TestCase):
             plan['fixture']['guide.md']['1']['edits'][0]['offset'] += 1
             with self.assertRaisesRegex(ValueError, 'offset changed'):
                 names.expose_files('fixture', {'guide.md': (raw, 0o444)})
+
+    def test_selected_interface_invokes_the_installed_name_and_preserves_siblings(self):
+        cases = [
+            ('codex-skill', 'agents/openai.yaml', 'cli-anything',
+             '  default_prompt: "Use $cli-anything to build, refine, test, validate, or list harnesses '
+             'for the user\'s target software or source repository."'),
+            ('remotion-studio', 'packages/skills/skills/remotion-studio/agents/openai.yaml',
+             'remotion-studio', "  default_prompt: '$remotion-studio.'"),
+        ]
+        for source, path, old, prompt in cases:
+            with self.subTest(source=source), patch.object(names, 'HOST_LINES', self.actual_host_lines):
+                lines = ["interface:", "  display_name: '/" + old + "'", "  short_description: Keep $" + old]
+                if source == 'remotion-studio':
+                    lines += [''] * 3
+                raw = ('\n'.join(lines + [prompt]) + '\n').encode()
+                sibling = 'other/agents/openai.yaml'
+                files = {path: (raw, 0o444), sibling: (raw, 0o444)}
+                out = names.expose_files(source, files)
+                exposed = names.canonical(source)
+                self.assertIn(prompt.replace('$' + old, '$' + exposed).encode(), out[path][0])
+                if source == 'remotion-studio':
+                    self.assertIn(("display_name: '/" + exposed + "'").encode(), out[path][0])
+                self.assertIn(lines[2].encode(), out[path][0])
+                self.assertEqual(out[sibling], files[sibling])
+                self.assertEqual(out[names.ORIGINALS + '/' + path + '.original'], files[path])
+                with self.assertRaisesRegex(ValueError, 'preimage changed'):
+                    names.expose_files(source, {path: (raw.replace(b'default_prompt:', b'different:'), 0o444)})
 
     def test_public_line_policy_contains_only_coordinates_tokens_and_hashes(self):
         for source, files in self.actual_host_lines.items():

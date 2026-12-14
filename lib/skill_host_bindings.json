@@ -5451,6 +5451,20 @@
       }
     }
   },
+  "codex-skill": {
+    "agents/openai.yaml": {
+      "4": {
+        "edits": [
+          {
+            "literal": "$cli-anything",
+            "offset": 23,
+            "source": "cli-anything"
+          }
+        ],
+        "sha256": "7feeada0c1f6f4127dbca9f6cb11b617da0581ebceb925a64762c7edff57baef"
+      }
+    }
+  },
   "copywriting": {
     "references/ai-tells.md": {
       "309": {
@@ -7731,6 +7745,174 @@
           }
         ],
         "sha256": "903c74a7e08783d1b9efd2019e3b90c91c1a155cd7829e4447017d221cacd657"
+      }
+    }
+  },
+  "remotion-best-practices": {
+    "packages/skills/skills/remotion-best-practices/agents/openai.yaml": {
+      "2": {
+        "edits": [
+          {
+            "literal": "/remotion-best-practices",
+            "offset": 17,
+            "source": "remotion-best-practices"
+          }
+        ],
+        "sha256": "485f8a27879ad2f67dceccb56bd1b2aad39825af13abf53103de8462f1da85f7"
+      },
+      "7": {
+        "edits": [
+          {
+            "literal": "$remotion-best-practices",
+            "offset": 19,
+            "source": "remotion-best-practices"
+          }
+        ],
+        "sha256": "cacec2e673e93912e2b08ab81f9178285cc3db3c568a190f5b8cad173427df4f"
+      }
+    }
+  },
+  "remotion-create": {
+    "packages/skills/skills/remotion-create/agents/openai.yaml": {
+      "2": {
+        "edits": [
+          {
+            "literal": "/remotion-create",
+            "offset": 17,
+            "source": "remotion-create"
+          }
+        ],
+        "sha256": "96ef9c3c7692e0eddf9b23fe3159b80338192785ad576a4e4b0ba48cbb99b5e9"
+      },
+      "7": {
+        "edits": [
+          {
+            "literal": "$remotion-create",
+            "offset": 19,
+            "source": "remotion-create"
+          }
+        ],
+        "sha256": "0620440ebbfd095d068e570f1320222b08f4c3fe14b3c7cc73ba54ab5ab32138"
+      }
+    }
+  },
+  "remotion-interactivity": {
+    "packages/skills/skills/remotion-interactivity/agents/openai.yaml": {
+      "2": {
+        "edits": [
+          {
+            "literal": "/remotion-interactivity",
+            "offset": 17,
+            "source": "remotion-interactivity"
+          }
+        ],
+        "sha256": "a1d9cd9c7c9d5c2b636f5c14a9bb62d8f8d68344814f700c740a266861701753"
+      },
+      "7": {
+        "edits": [
+          {
+            "literal": "$remotion-interactivity",
+            "offset": 19,
+            "source": "remotion-interactivity"
+          }
+        ],
+        "sha256": "17107894dd628566d8de31438fb856d56e750968efcf6d2653d673a096c2b709"
+      }
+    }
+  },
+  "remotion-markup": {
+    "packages/skills/skills/remotion-markup/agents/openai.yaml": {
+      "2": {
+        "edits": [
+          {
+            "literal": "/remotion-markup",
+            "offset": 17,
+            "source": "remotion-markup"
+          }
+        ],
+        "sha256": "5faac88776d951ae8f527434cc1c5edeeeff7131ca3bf1530fe5e1f59b0db201"
+      },
+      "7": {
+        "edits": [
+          {
+            "literal": "$remotion-markup",
+            "offset": 19,
+            "source": "remotion-markup"
+          }
+        ],
+        "sha256": "7a36e1585af7c82180516099d921aaed1afb1bcfb3f6b7f1f6c1b3cbce2fcd53"
+      }
+    }
+  },
+  "remotion-multimedia": {
+    "packages/skills/skills/remotion-multimedia/agents/openai.yaml": {
+      "2": {
+        "edits": [
+          {
+            "literal": "/remotion-multimedia",
+            "offset": 17,
+            "source": "remotion-multimedia"
+          }
+        ],
+        "sha256": "7557c02dd06f89764804b95dcd135388d49f137182b37b6f76fb8d9a90773ac3"
+      },
+      "7": {
+        "edits": [
+          {
+            "literal": "$remotion-multimedia",
+            "offset": 19,
+            "source": "remotion-multimedia"
+          }
+        ],
+        "sha256": "475616220acb43d73c0a69393ad5ef84752fe2e6a3c2a731bb590f30893e7b52"
+      }
+    }
+  },
+  "remotion-render": {
+    "packages/skills/skills/remotion-render/agents/openai.yaml": {
+      "2": {
+        "edits": [
+          {
+            "literal": "/remotion-render",
+            "offset": 17,
+            "source": "remotion-render"
+          }
+        ],
+        "sha256": "443c6bee85fa6cb1cad02ea65cc9cb10de7168caa059c1dd404a478386d93242"
+      },
+      "7": {
+        "edits": [
+          {
+            "literal": "$remotion-render",
+            "offset": 19,
+            "source": "remotion-render"
+          }
+        ],
+        "sha256": "c3e8beead8cb1dc2644b44e49859d2b04da530716b9b8bd87b71c5ac073161ad"
+      }
+    }
+  },
+  "remotion-studio": {
+    "packages/skills/skills/remotion-studio/agents/openai.yaml": {
+      "2": {
+        "edits": [
+          {
+            "literal": "/remotion-studio",
+            "offset": 17,
+            "source": "remotion-studio"
+          }
+        ],
+        "sha256": "1d3b2e0729cf5a82fee3dd4f06bb4fa2e3fb2f6016f990489ef41af8cd4cee89"
+      },
+      "7": {
+        "edits": [
+          {
+            "literal": "$remotion-studio",
+            "offset": 19,
+            "source": "remotion-studio"
+          }
+        ],
+        "sha256": "148067edfd98bafbeb751d36571d10a5eca2e3f7cbf596eddc06f4b9d205d839"
       }
     }
   },

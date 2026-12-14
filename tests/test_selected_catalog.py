@@ -70,6 +70,8 @@ class SelectedCatalogTests(unittest.TestCase):
         row = next(row for row in data["methods"] if row["name"] == "ui-polish")
         with tempfile.TemporaryDirectory() as temporary:
             entry = catalog.stage(row, data, Path(temporary) / "selected", None)
+            prompt = (entry / "agents/openai.yaml").read_text()
+            self.assertIn('default_prompt: "Use $ui-polish ', prompt)
             for document in [entry / "SKILL.md", *(entry / "references").glob("*.md")]:
                 for target in re.findall(r"\]\(([^)]+)\)", document.read_text()):
                     if "://" in target or target.startswith("#"):
