@@ -4,6 +4,19 @@
 
 **Give your agent a specialist method and a way to check the result.** Stack+ pairs a library of scoped skills with **01**, an optional skill for hard problems where a plausible answer can still be wrong. Use the host directly for everyday work. Select a method when it adds evidence, a tool or a check that matters.
 
+**What that looks like.** A venue's cheapest crew, Lark, finishes at 09:15. Then the rule changes: the room must be ready for an audience by 09:32, and the desk releases a booking only with signed observations. Wren now qualifies at $125. Whether the desk may book Wren depends on a duty-office signature that may be missing or altered. The [opening-desk example](evals/01/acceptance-handoff/README.md) checks whether an agent keeps the filed dispatch, follows the new rule and tells the desk to release or hold.
+
+**Check the grader without installing or calling a model (Git, Python 3.11+, OpenSSH `ssh-keygen -Y verify`):**
+
+```sh
+git clone https://github.com/nazeeh111/Stack-Plus.git
+cd Stack-Plus
+python3 evals/01/acceptance-handoff/case.py selftest
+```
+
+**What the recorded comparison shows.** On three frozen cases, Stack+ and a native text-only Codex control each returned all four required answers. Stack+ took longer in total (63.059 s vs 36.192 s). One trial per arm per case; the record reports no answer-quality advantage on this sample. [Results and limits](evals/01/outcome-bench/RESULTS.md).
+
+
 [Codex](docs/ONBOARDING.md) · [OpenCode](docs/OPENCODE.md) · [Claude Code](docs/CLAUDE.md) · [225 methods](docs/stackplus-selections.md) · [Results and limits](evals/01/outcome-bench/RESULTS.md)
 
 <a name="opencode"></a><a name="use-it-in-a-project"></a><a name="explore-before-installing"></a><a name="first-unfamiliar-task"></a><a name="what-changes-when-the-goal-changes"></a>
